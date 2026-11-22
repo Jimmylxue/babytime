@@ -8,6 +8,11 @@ const DEFAULT_CONFIG: SystemClientConfig = {
 	communityEnabled: false,
 	// 养娃账本默认关：与瞬间/育娃圈同一套「配置接口失败按关处理」的安全降级
 	expenseEnabled: false,
+	// 以下三个默认关/关：配图入口隐藏、分享面板禁用（改仅保存）、提审模式视为关
+	// —— 任何一项在真实配置里为开的值会覆盖这里的默认
+	recordImageUploadEnabled: false,
+	shareEnabled: false,
+	reviewMode: false,
 };
 
 let cached: { at: number; data: SystemClientConfig } | null = null;

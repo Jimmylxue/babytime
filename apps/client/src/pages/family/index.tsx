@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { useBabyStore } from '../../stores/babyStore'
 import { familyApi } from '../../utils/request'
+import { getSystemConfig } from '../../utils/systemConfig'
 import { CDN_ASSETS } from '../../config/assets'
 const familyIllustration = CDN_ASSETS.familyIllustration
 import personPinkIcon from '../../assets/icons/person-pink.svg'
@@ -61,6 +62,8 @@ export default function FamilyPage() {
   const [isOwner, setIsOwner] = useState(false)
 
   // Invite & Join state
+  // 分享面板总闸（一键提审模式强制关）：关闭时隐藏邀请卡分享按钮，复制邀请码仍可用
+  const [shareEnabled, setShareEnabled] = useState(false)
   const [inviteInfo, setInviteInfo] = useState<InviteInfo | null>(null)
   const [inputInviteCode, setInputInviteCode] = useState('')
 
@@ -99,6 +102,9 @@ export default function FamilyPage() {
   }
 
   useDidShow(() => {
+		getSystemConfig()
+			.then(config => setShareEnabled(config.shareEnabled))
+			.catch(() => setShareEnabled(false))
     init()
   })
 
@@ -443,9 +449,11 @@ export default function FamilyPage() {
               <Text className="invite-expiry">
                 有效期至 {formatExpiry(inviteInfo.expiresAt)}，卡片可分享给多位家人
               </Text>
+              {shareEnabled && (
               <Button className="invite-share-btn" openType="share">
                 <Text className="invite-share-btn-text">微信分享邀请卡</Text>
               </Button>
+              )}
               <View className="invite-regen" onClick={handleRegenerate}>
                 <Text className="invite-regen-text">重新生成（旧卡立即失效）</Text>
               </View>

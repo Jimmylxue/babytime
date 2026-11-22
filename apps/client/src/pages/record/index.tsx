@@ -1,8 +1,9 @@
 import { View, Text, Picker, Image, Textarea } from '@tarojs/components'
 import Taro, { useRouter, useDidShow } from '@tarojs/taro'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRecordStore } from '../../stores/recordStore'
 import { recordApi, trackEvent } from '../../utils/request'
+import { getSystemConfig } from '../../utils/systemConfig'
 import { chooseAndUploadImages } from '../../utils/upload'
 import { formatDate, formatHM } from '../../utils/date'
 import calendarCoralIcon from '../../assets/icons/calendar-coral.svg'
@@ -133,6 +134,8 @@ export default function RecordPage() {
 	const [note, setNote] = useState('')
 	// 记录配图（所有类型通用，最多 9 张）。尿布另有专用那张 diaperImage，互不影响
 	const [photoUrls, setPhotoUrls] = useState<string[]>([])
+	// 后台「允许记录配图」总闸（一键提审模式强制关）：关闭时整张配图卡不渲染
+	const [imagesEnabled, setImagesEnabled] = useState(false)
 	const [startTime, setStartTime] = useState(formatHM(new Date()))
 	const [recordDate, setRecordDate] = useState(formatDate(new Date()))
 	const today = formatDate(new Date())
@@ -204,6 +207,12 @@ export default function RecordPage() {
 			// 错误提示由全局拦截器统一 toast
 		}
 	}
+
+	useEffect(() => {
+		getSystemConfig(true)
+			.then(config => setImagesEnabled(config.recordImageUploadEnabled))
+			.catch(() => setImagesEnabled(false))
+	}, [])
 
 	// 记录配图：选图 → 上传 → 追加。微信单次最多 9 张，这里按剩余额度限制
 	const handleAddPhotos = async () => {
@@ -452,7 +461,9 @@ export default function RecordPage() {
 				/>
 			)}
 
-			{/* 配图卡（所有类型通用，最多 9 张）：给记录留一张现场图，比纯文字更好回看 */}
+			{/* 配图卡（所有类型通用，最多 9 张）：后台总闸关闭时整卡不渲染；
+			    编辑已有配图的记录时保存仍会保留原图（服务端剥离字段，不误删） */}
+			{imagesEnabled && (
 			<View className="record-card">
 				<View className="record-card-label-row">
 					<Text className="record-card-label">
@@ -485,6 +496,7 @@ export default function RecordPage() {
 					)}
 				</View>
 			</View>
+			)}
 
 			{/* 备注卡（所有类型共用，UI 稿样式） */}
 			<View className="record-card">

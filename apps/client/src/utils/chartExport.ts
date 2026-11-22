@@ -1,5 +1,6 @@
 /** 图表导出：生成分享海报并保存/分享 */
 import Taro from '@tarojs/taro'
+import { getSystemConfig } from './systemConfig'
 import {
   renderChartPoster,
   ChartPosterOptions,
@@ -94,6 +95,14 @@ async function saveToAlbum(filePath: string) {
 }
 
 async function shareImage(filePath: string) {
+  // 分享面板总闸（一键提审模式会强制视为关闭）：关闭时所有海报只保存到相册，
+  // 导出能力保留——「分享给好友/朋友圈」才是审核点名的社交传播特征
+  const config = await getSystemConfig()
+  if (!config.shareEnabled) {
+    await saveToAlbum(filePath)
+    Taro.showToast({ title: '已保存到相册（分享暂未开启）', icon: 'none' })
+    return
+  }
   // 低版本基础库不支持分享图片菜单时，退化为保存到相册
   if (!Taro.canIUse('showShareImageMenu')) {
     await saveToAlbum(filePath)

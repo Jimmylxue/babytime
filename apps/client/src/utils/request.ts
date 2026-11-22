@@ -495,6 +495,12 @@ export interface SystemClientConfig {
 	communityEnabled: boolean
 	/** 养娃账本是否开启 */
 	expenseEnabled: boolean
+	/** 记录配图是否开启 */
+	recordImageUploadEnabled: boolean
+	/** 内容分享面板是否开启 */
+	shareEnabled: boolean
+	/** 一键提审模式是否开启（开启时上述开关全部强制按关下发） */
+	reviewMode: boolean
 }
 
 export const systemApi = {

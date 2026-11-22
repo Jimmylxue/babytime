@@ -6,6 +6,7 @@ import { CreateRecordDto } from './dto/create-record.dto';
 import { UpdateRecordDto } from './dto/update-record.dto';
 import { BabyService } from '../baby/baby.service';
 import { ContentSecurityService } from '../content-security/content-security.service';
+import { SystemSettingsService } from '../system-settings/system-settings.service';
 import { CdnCleanupService } from '../upload/cdn-cleanup.service';
 import { RecordQueryService } from './record-query.service';
 
@@ -25,6 +26,7 @@ export class RecordService {
     private contentSecurity: ContentSecurityService,
     private queryService: RecordQueryService,
     private cleanup: CdnCleanupService,
+    private systemSettings: SystemSettingsService,
   ) {}
 
   // 记录里允许用户自由填写的文本字段，创建/更新时统一过内容安全检测
@@ -52,6 +54,9 @@ export class RecordService {
   }
 
   async create(userId: string, createRecordDto: CreateRecordDto) {
+    const imageUploadEnabled = await this.systemSettings.isEnabled(
+      'record.imageUploadEnabled',
+    );
     await this.babyService.findOne(createRecordDto.babyId, userId);
     // 只读成员（viewer）不能新增记录
     await this.babyService.assertCanWrite(createRecordDto.babyId, userId);
@@ -79,7 +84,10 @@ export class RecordService {
 
     const record = this.recordRepository.create({
       ...createRecordDto,
-      photoUrls: this.normalizePhotoUrls(createRecordDto.photoUrls) as any,
+      // 配图总闸关闭时静默置空：客户端入口已隐藏，避免在途编辑被 403 卡死
+      photoUrls: imageUploadEnabled
+        ? (this.normalizePhotoUrls(createRecordDto.photoUrls) as any)
+        : null,
       actorUserId: userId,
     });
     return this.recordRepository.save(record);
@@ -140,6 +148,11 @@ export class RecordService {
   }
 
   async update(id: string, userId: string, updateRecordDto: UpdateRecordDto) {
+    const imageUploadEnabled = await this.systemSettings.isEnabled(
+      'record.imageUploadEnabled',
+    );
+    // 总闸关闭时剥离配图字段：本次编辑不改配图，已有配图原样保留
+    if (!imageUploadEnabled) delete updateRecordDto.photoUrls;
     const record = await this.findOne(id, userId);
     await this.babyService.assertCanWrite(record.babyId, userId);
     if (updateRecordDto.startTime) {
