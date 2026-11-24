@@ -177,6 +177,7 @@ export default function ExpenseEditPage() {
 			}
 			if (isEdit && id) {
 				await expenseApi.update(id, payload)
+				void trackEvent('expense_edit', { category })
 			} else {
 				await expenseApi.create({ babyId: currentBaby.id, ...payload })
 				void trackEvent('expense_add', { category })
@@ -207,6 +208,7 @@ export default function ExpenseEditPage() {
 		if (!res.confirm) return
 		try {
 			await expenseApi.remove(id)
+			void trackEvent('expense_delete')
 			Taro.setStorageSync('expense:focusMonth', expenseDate.slice(0, 7))
 			Taro.showToast({ title: '已删除', icon: 'success', duration: 900 })
 			setTimeout(goBack, 500)

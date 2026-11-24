@@ -115,6 +115,13 @@ export class AdminController {
   }
 
   @UseGuards(AdminJwtGuard)
+  @Get('stats/expense')
+  async getExpenseMetrics() {
+    const data = await this.adminStatsService.getExpenseMetrics();
+    return data;
+  }
+
+  @UseGuards(AdminJwtGuard)
   @Get('stats/milestones')
   async getMilestoneMetrics(@Query('days') days?: string) {
     const data = await this.adminStatsService.getMilestoneMetrics(Number(days) || 30);

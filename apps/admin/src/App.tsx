@@ -10,6 +10,7 @@ import Analytics from './pages/Analytics';
 import Milestones from './pages/Milestones';
 import Community from './pages/Community';
 import MiniApps from './pages/MiniApps';
+import ExpenseStats from './pages/ExpenseStats';
 import Settings from './pages/Settings';
 import Announcements from './pages/Announcements';
 import Subscriptions from './pages/Subscriptions';
@@ -42,6 +43,7 @@ export default function App() {
 				<Route path="milestones" element={<Milestones />} />
 				<Route path="community" element={<Community />} />
 				<Route path="mini-apps" element={<MiniApps />} />
+				<Route path="expense" element={<ExpenseStats />} />
 				<Route path="settings" element={<Settings />} />
 				<Route path="announcements" element={<Announcements />} />
 				<Route path="notifications" element={<Subscriptions />} />

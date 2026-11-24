@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { expenseCategoryLabel } from '@baby-time/shared';
+import { SystemSettingsService } from '../system-settings/system-settings.service';
 
 const ACTIVE_USER_FROM = `
   FROM records r
@@ -27,7 +29,10 @@ export class AdminStatsService {
    */
   private readonly cache = new Map<string, { at: number; pending: Promise<unknown> }>();
 
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly systemSettings: SystemSettingsService,
+  ) {}
 
   private cached<T>(key: string, loader: () => Promise<T>): Promise<T> {
     const hit = this.cache.get(key);
@@ -620,6 +625,150 @@ export class AdminStatsService {
       usageRate: activeUsers7 > 0 ? Math.round((toolUsers7 / activeUsers7) * 1000) / 10 : 0,
       apps,
       daily14,
+    };
+  }
+
+  // 养娃账本使用情况。所有人看的是「有多少人用、记了多少笔」，
+  // 故意不返回任何金额/项目名/备注——后台隐私红线（只统计使用量）。
+  getExpenseMetrics() {
+    return this.cached('expense', () => this.loadExpenseMetrics());
+  }
+
+  private async loadExpenseMetrics() {
+    const round1 = (value: number) => Math.round(value * 10) / 10;
+
+    // 表还没建（例如生产先发管理端、后跑 SQL）时给页面一个可读状态，不让整个看板 500
+    const [tableRow] = await this.dataSource.query(
+      `SELECT COUNT(*) AS n FROM information_schema.tables
+       WHERE table_schema = DATABASE() AND table_name IN ('expenses', 'expense_budgets')`,
+    );
+    const available = Number(tableRow?.n) === 2;
+    const enabled = await this.systemSettings.isEnabled('expense.enabled');
+    if (!available) {
+      return {
+        available,
+        enabled,
+        totals: null,
+        funnel: null,
+        events7: null,
+        daily14: [],
+        categories: [],
+      };
+    }
+
+    const [summaryRows, budgetRows, eventRows, dailyRows, categoryRows] = await Promise.all([
+      this.dataSource.query(
+        `SELECT COUNT(*) AS totalRecords,
+                COUNT(DISTINCT actor_user_id) AS totalUsers,
+                COALESCE(SUM(created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)), 0) AS records7,
+                COUNT(DISTINCT CASE WHEN created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+                                    THEN actor_user_id END) AS users7,
+                COALESCE(SUM(created_at >= DATE_SUB(CURDATE(), INTERVAL 29 DAY)), 0) AS records30,
+                COUNT(DISTINCT CASE WHEN created_at >= DATE_SUB(CURDATE(), INTERVAL 29 DAY)
+                                    THEN actor_user_id END) AS users30
+         FROM expenses`,
+      ),
+      this.dataSource.query(`SELECT COUNT(*) AS n FROM expense_budgets`),
+      this.dataSource.query(
+        `SELECT name, COUNT(*) AS count, COUNT(DISTINCT user_id) AS users
+         FROM user_events
+         WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+           AND (
+             name IN ('expense_add', 'expense_edit', 'expense_delete', 'expense_export', 'expense_budget_set')
+             OR (name IN ('tool_view', 'tool_click')
+                 AND JSON_UNQUOTE(JSON_EXTRACT(properties, '$.name')) = 'expense')
+           )
+         GROUP BY name`,
+      ),
+      this.dataSource.query(
+        `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS date,
+                COUNT(*) AS records,
+                COUNT(DISTINCT actor_user_id) AS users
+         FROM expenses
+         WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY)
+         GROUP BY DATE_FORMAT(created_at, '%Y-%m-%d')`,
+      ),
+      this.dataSource.query(
+        `SELECT category, COUNT(*) AS count FROM expenses GROUP BY category`,
+      ),
+    ]);
+
+    const summary = summaryRows[0] || {};
+    const totalRecords = Number(summary.totalRecords) || 0;
+    const totalUsers = Number(summary.totalUsers) || 0;
+    const records7 = Number(summary.records7) || 0;
+    const users7 = Number(summary.users7) || 0;
+    const records30 = Number(summary.records30) || 0;
+    const users30 = Number(summary.users30) || 0;
+
+    const eventMap = new Map<string, { count: number; users: number }>(
+      eventRows.map((row: any): [string, { count: number; users: number }] => [
+        row.name,
+        { count: Number(row.count) || 0, users: Number(row.users) || 0 },
+      ]),
+    );
+    const eventStat = (name: string) => eventMap.get(name) || { count: 0, users: 0 };
+    const events7 = {
+      open: eventStat('tool_view'),
+      click: eventStat('tool_click'),
+      add: eventStat('expense_add'),
+      edit: eventStat('expense_edit'),
+      delete: eventStat('expense_delete'),
+      export: eventStat('expense_export'),
+      budgetSet: eventStat('expense_budget_set'),
+    };
+
+    const dailyMap = new Map<string, { records: number; users: number }>(
+      dailyRows.map((row: any): [string, { records: number; users: number }] => [
+        row.date,
+        { records: Number(row.records) || 0, users: Number(row.users) || 0 },
+      ]),
+    );
+    const today = new Date();
+    const daily14: { date: string; records: number; users: number }[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const key = this.formatDate(d);
+      daily14.push({ date: key, ...(dailyMap.get(key) || { records: 0, users: 0 }) });
+    }
+
+    const categories = categoryRows
+      .map((row: any) => {
+        const count = Number(row.count) || 0;
+        return {
+          category: row.category,
+          label: expenseCategoryLabel(row.category),
+          count,
+          percent: totalRecords > 0 ? round1((count / totalRecords) * 100) : 0,
+        };
+      })
+      .sort((a: any, b: any) => b.count - a.count);
+
+    const pct = (part: number, whole: number) =>
+      whole > 0 ? round1((part / whole) * 100) : 0;
+
+    return {
+      available,
+      enabled,
+      totals: {
+        totalUsers,
+        totalRecords,
+        users7,
+        records7,
+        users30,
+        records30,
+        budgets: Number(budgetRows[0]?.n) || 0,
+      },
+      funnel: {
+        openUsers7: events7.open.users,
+        recordUsers7: users7,
+        exportUsers7: events7.export.users,
+        recordRate: pct(users7, events7.open.users),
+        exportRate: pct(events7.export.users, users7),
+      },
+      events7,
+      daily14,
+      categories,
     };
   }
 

@@ -575,3 +575,46 @@ export interface CommunityInteractions {
 	likes: CommunityLikeUser[];
 	comments: CommunityInteractionComment[];
 }
+
+// 养娃账本使用情况（只统计使用量，不含任何金额/项目名/备注）
+export interface ExpenseEventStat {
+	count: number;
+	users: number;
+}
+
+export interface ExpenseMetrics {
+	/** 生产表是否已初始化（expenses + expense_budgets） */
+	available: boolean;
+	/** 后台「开启养娃账本」是否开启（一键提审模式会强制视为关闭） */
+	enabled: boolean;
+	totals: {
+		totalUsers: number;
+		totalRecords: number;
+		users7: number;
+		records7: number;
+		users30: number;
+		records30: number;
+		/** 设置过每月预算的宝宝数 */
+		budgets: number;
+	} | null;
+	funnel: {
+		openUsers7: number;
+		recordUsers7: number;
+		exportUsers7: number;
+		/** 记账用户 / 打开用户 */
+		recordRate: number;
+		/** 导出用户 / 记账用户 */
+		exportRate: number;
+	} | null;
+	events7: {
+		open: ExpenseEventStat;
+		click: ExpenseEventStat;
+		add: ExpenseEventStat;
+		edit: ExpenseEventStat;
+		delete: ExpenseEventStat;
+		export: ExpenseEventStat;
+		budgetSet: ExpenseEventStat;
+	} | null;
+	daily14: { date: string; records: number; users: number }[];
+	categories: { category: string; label: string; count: number; percent: number }[];
+}

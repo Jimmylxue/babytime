@@ -303,6 +303,7 @@ export default function ExpensePage() {
 		setBudgetSaving(true)
 		try {
 			await expenseApi.setBudget(currentBaby.id, Math.round(value * 100) / 100)
+			void trackEvent('expense_budget_set', { action: 'set' })
 			setBudgetOpen(false)
 			setRefreshKey(key => key + 1)
 			Taro.showToast({ title: '预算已设置', icon: 'success' })
@@ -318,6 +319,7 @@ export default function ExpensePage() {
 		setBudgetSaving(true)
 		try {
 			await expenseApi.setBudget(currentBaby.id, null)
+			void trackEvent('expense_budget_set', { action: 'clear' })
 			setBudgetOpen(false)
 			setRefreshKey(key => key + 1)
 			Taro.showToast({ title: '已清除预算', icon: 'success' })

@@ -12,6 +12,7 @@ import {
 	TrophyOutlined,
 	SettingOutlined,
 	LogoutOutlined,
+	WalletOutlined,
 } from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { clearAuth, getUsername } from '../auth';
@@ -26,6 +27,7 @@ const MENU_ITEMS = [
 	{ key: '/milestones', icon: <TrophyOutlined />, label: '成长里程碑' },
 	{ key: '/community', icon: <GlobalOutlined />, label: '育娃圈' },
 	{ key: '/mini-apps', icon: <AppstoreOutlined />, label: '小应用' },
+	{ key: '/expense', icon: <WalletOutlined />, label: '养娃账本' },
 	{ key: '/settings', icon: <SettingOutlined />, label: '系统设置' },
 	{ key: '/announcements', icon: <NotificationOutlined />, label: '公告管理' },
 	{ key: '/notifications', icon: <BellOutlined />, label: '订阅消息' },
