@@ -12,6 +12,7 @@ import { formatMomentTime } from '../../../utils/momentTime';
 import CommunityPostCard from '../../../components/CommunityPostCard';
 import { getSystemConfig } from '../../../utils/systemConfig';
 import { useSeniorMode } from '../../../stores/settingsStore'
+import PageLoading from '../../../components/PageLoading';
 import './index.scss';
 
 const REPORT_LABELS = ['垃圾广告', '不友善内容', '侵犯隐私', '其他'];
@@ -35,6 +36,8 @@ export default function CommunityDetailPage() {
   const [inputFocus, setInputFocus] = useState(false);
   const [sending, setSending] = useState(false);
   const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
+  // 配置确认前不渲染详情：提审模式/关闭时，跳转前也不会先闪出圈子内容
+  const [enabled, setEnabled] = useState(false);
 
   const load = async () => {
     if (!id) {
@@ -61,6 +64,8 @@ export default function CommunityDetailPage() {
         Taro.switchTab({ url: '/pages/index/index' });
         return;
       }
+      setEnabled(true);
+      void Taro.setNavigationBarTitle({ title: '瞬间详情' });
       load();
     })();
   }, [id]);
@@ -257,6 +262,11 @@ export default function CommunityDetailPage() {
       )}
     </View>
   );
+
+  // 配置确认前只渲染中性加载态：直达页面路径也不会先闪出圈子内容，也不是白屏
+  if (!enabled) {
+    return <PageLoading />;
+  }
 
   if (loading) {
     return (

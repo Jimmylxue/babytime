@@ -10,6 +10,7 @@ const familyIllustration = CDN_ASSETS.familyIllustration
 import personPinkIcon from '../../assets/icons/person-pink.svg'
 import logoutWhiteIcon from '../../assets/icons/logout-white.svg'
 import { useSeniorMode } from '../../stores/settingsStore'
+import PageLoading from '../../components/PageLoading'
 import './index.scss'
 
 definePageConfig({
@@ -117,8 +118,9 @@ export default function FamilyPage() {
 				setReviewMode(config.reviewMode)
 				setFamilyAvailable(available)
 				if (!available) {
-					// 提审模式：连右上角「···」的转发菜单也藏掉，避免邀请链路继续传播
+					// 提审模式：不展示「暂未开放」页（仍会暴露家庭共享），直接回首页
 					Taro.hideShareMenu()
+					Taro.switchTab({ url: '/pages/index/index' })
 				}
 				setConfigReady(true)
 				// 提审模式不拉成员、不生成邀请码
@@ -131,6 +133,7 @@ export default function FamilyPage() {
 				setFamilyAvailable(false)
 				setConfigReady(true)
 				Taro.hideShareMenu()
+				Taro.switchTab({ url: '/pages/index/index' })
 			})
   })
 
@@ -368,27 +371,10 @@ export default function FamilyPage() {
     marginBottom: '14px',
   }
 
-  // 默认关闭：配置确认不是提审模式后才渲染家庭共享内容。
-  // 网络慢/配置失败时保持关闭，避免审核抢先点进来看到邀请与成员列表。
+  // 配置确认不是提审模式前只渲染中性加载态：直达页面路径也不会看到任何家庭共享内容。
+  // 提审模式/配置失败时上面会直接 switchTab 回首页。
   if (!familyAvailable) {
-    return (
-      <View className={`family-page${seniorMode ? ' senior-mode' : ''}`}>
-        <View className="family-back" style={backStyle} onClick={handleBack}>
-          <Text className="family-back-icon">‹</Text>
-        </View>
-        <View className="family-navbar" style={navbarStyle}>
-          <Text className="family-navbar-title">家庭成员</Text>
-        </View>
-        <View className="family-card members-empty">
-          <Text className="members-empty-text">
-            {configReady ? '功能暂未开放' : '加载中…'}
-          </Text>
-          {configReady && (
-            <Text className="members-empty-desc">请稍后再试</Text>
-          )}
-        </View>
-      </View>
-    )
+    return <PageLoading />
   }
 
   return (

@@ -9,6 +9,7 @@ import {
 import CommunityPostCard from '../../components/CommunityPostCard';
 import { getSystemConfig } from '../../utils/systemConfig';
 import { useSeniorMode } from '../../stores/settingsStore'
+import PageLoading from '../../components/PageLoading';
 import './index.scss';
 
 const PAGE_SIZE = 10;
@@ -24,6 +25,8 @@ export default function CommunityPage() {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  // 配置确认前不渲染圈子内容：提审模式/关闭时，跳转前也不会先闪出育娃圈
+  const [enabled, setEnabled] = useState(false);
   const previewingRef = useRef(false);
 
   useDidShow(() => {
@@ -41,6 +44,8 @@ export default function CommunityPage() {
       Taro.switchTab({ url: '/pages/index/index' });
       return;
     }
+    setEnabled(true);
+    void Taro.setNavigationBarTitle({ title: '育娃圈' });
     fetchFirstPage();
   };
 
@@ -128,6 +133,11 @@ export default function CommunityPage() {
   const openDetail = (post: CommunityPost) => {
     Taro.navigateTo({ url: `/pages/community/detail/index?id=${post.id}` });
   };
+
+  // 配置确认前只渲染中性加载态：直达页面路径也不会先闪出育娃圈，也不是白屏
+  if (!enabled) {
+    return <PageLoading />;
+  }
 
   return (
     <View className={`community-page${seniorMode ? ' senior-mode' : ''}`}>

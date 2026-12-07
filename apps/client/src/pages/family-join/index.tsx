@@ -7,6 +7,7 @@ import { getSystemConfig } from '../../utils/systemConfig'
 import babyFacePink from '../../assets/icons/baby-face-pink.svg'
 import babyFaceBlue from '../../assets/icons/baby-face-blue.svg'
 import { useSeniorMode } from '../../stores/settingsStore'
+import PageLoading from '../../components/PageLoading'
 import './index.scss'
 
 /**
@@ -45,16 +46,20 @@ export default function FamilyJoinPage() {
         setReviewMode(config.reviewMode)
         setConfigReady(true)
         if (config.reviewMode) {
+          // 提审模式：不展示「暂未开放」页（仍会暴露家庭共享），直接回首页
           Taro.hideShareMenu()
+          Taro.switchTab({ url: '/pages/index/index' })
           return
         }
+        void Taro.setNavigationBarTitle({ title: '加入家庭' })
         if (isLoggedIn && inviteCode) fetchInviteInfo()
       })
       .catch(() => {
-        // 配置失败按关闭处理，避免提审期间漏出邀请信息
+        // 配置失败按关闭处理：同样直接回首页，避免提审期间漏出邀请信息
         setReviewMode(true)
         setConfigReady(true)
         Taro.hideShareMenu()
+        Taro.switchTab({ url: '/pages/index/index' })
       })
   })
 
@@ -98,28 +103,6 @@ export default function FamilyJoinPage() {
   }
 
   const renderBody = () => {
-    // 配置回来前先显示加载态，避免正常模式先闪一下「暂未开放」
-    if (!configReady) {
-      return (
-        <View className="fj-state">
-          <Text className="fj-state-desc">正在加载...</Text>
-        </View>
-      )
-    }
-
-    // 一键提审模式：不展示任何邀请信息，也不允许加入
-    if (reviewMode) {
-      return (
-        <View className="fj-state">
-          <Text className="fj-state-title">家庭共享暂未开放</Text>
-          <Text className="fj-state-desc">宝宝的记录仍可正常使用，稍后再邀请家人吧</Text>
-          <View className="fj-primary-btn" onClick={goHome}>
-            <Text className="fj-primary-btn-text">进入首页</Text>
-          </View>
-        </View>
-      )
-    }
-
     // 未登录（文案对准长辈：先说能看到什么，再说登录）
     if (!isLoggedIn) {
       return (
@@ -227,6 +210,11 @@ export default function FamilyJoinPage() {
         )}
       </View>
     )
+  }
+
+  // 配置回来前/提审模式下只显示中性加载态：提审模式会直接跳首页，既不会暴露家庭共享，也不是白屏
+  if (!configReady || reviewMode) {
+    return <PageLoading />
   }
 
   return (

@@ -7,6 +7,7 @@ import { getSystemConfig } from '../../utils/systemConfig';
 import { useBabyStore } from '../../stores/babyStore';
 import { MAX_BATCH_COUNT, uploadLocalImages } from '../../utils/upload';
 import { useSeniorMode } from '../../stores/settingsStore'
+import PageLoading from '../../components/PageLoading';
 import './index.scss';
 
 const CONTENT_MAX = 500;
@@ -361,9 +362,10 @@ export default function PhotoEditPage() {
     ? images.find((photo) => photo.id === dragId)
     : undefined;
 
-  // 配置未回来或后台已关闭发布时，不渲染任何发布 UI（避免审核看到一闪而过的发布页）
+  // 配置未回来或后台已关闭发布时，不渲染任何发布 UI（避免审核看到一闪而过的发布页），
+  // 但也不能给白屏，统一显示中性加载态
   if (!configReady || !momentPublishEnabled) {
-    return <View className={`publish-page${seniorMode ? ' senior-mode' : ''}`} />;
+    return <PageLoading />;
   }
 
   return (

@@ -18,6 +18,7 @@ import noteIcon from '../../assets/icons/note-edit-dark.svg'
 import saveIcon from '../../assets/icons/save-white.svg'
 import trashIcon from '../../assets/icons/trash-coral.svg'
 import { useSeniorMode } from '../../stores/settingsStore'
+import PageLoading from '../../components/PageLoading'
 import './edit.scss'
 
 function localDateStr(date: Date): string {
@@ -48,6 +49,8 @@ export default function ExpenseEditPage() {
 	const [saving, setSaving] = useState(false)
 	const [loading, setLoading] = useState(isEdit)
 	const [loadError, setLoadError] = useState(false)
+	// 配置确认前不渲染表单、不加载账目：提审模式/总闸关闭时，跳转前也不会闪出「记一笔」
+	const [enabled, setEnabled] = useState(false)
 
 	const today = localDateStr(new Date())
 	const amountValue = Number(amount)
@@ -60,8 +63,9 @@ export default function ExpenseEditPage() {
 	const unitOptions: string[] = [...EXPENSE_UNITS]
 
 	useEffect(() => {
+		if (!enabled) return
 		void Taro.setNavigationBarTitle({ title: isEdit ? '编辑花费' : '记一笔' })
-	}, [isEdit])
+	}, [enabled, isEdit])
 
 	// 深链兜底：后台总闸关闭时（配置强刷）直接回首页，与账本首页同一套兜底
 	useDidShow(() => {
@@ -72,7 +76,9 @@ export default function ExpenseEditPage() {
 		const config = await getSystemConfig(true)
 		if (!config.expenseEnabled) {
 			Taro.switchTab({ url: '/pages/index/index' })
+			return
 		}
+		setEnabled(true)
 	}
 
 	useEffect(() => {
@@ -80,7 +86,7 @@ export default function ExpenseEditPage() {
 	}, [])
 
 	useEffect(() => {
-		if (!id) return
+		if (!enabled || !id) return
 		const load = async () => {
 			setLoading(true)
 			try {
@@ -105,7 +111,7 @@ export default function ExpenseEditPage() {
 			}
 		}
 		void load()
-	}, [id])
+	}, [enabled, id])
 
 	const handleAmountInput = (value: string) => {
 		const raw = value.replace(/[^\d.]/g, '')
@@ -217,6 +223,11 @@ export default function ExpenseEditPage() {
 		} catch (err) {
 			// 错误提示由全局拦截器统一 toast
 		}
+	}
+
+	// 配置确认前只渲染中性加载态：直达页面路径也不会先闪出表单，也不是白屏
+	if (!enabled) {
+		return <PageLoading />
 	}
 
 	if (loading) {

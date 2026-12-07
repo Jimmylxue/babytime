@@ -1,0 +1,33 @@
+// 页面级加载态：中性品牌色 + 转圈，避免提审配置确认前出现白屏
+.page-loading {
+  min-height: 100vh;
+  background: #FFFAF9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  box-sizing: border-box;
+  padding-bottom: 120px;
+}
+
+.page-loading-ring {
+  width: 56px;
+  height: 56px;
+  border: 6px solid #FFE4E9;
+  border-top-color: #FFA5B4;
+  border-radius: 50%;
+  animation: page-loading-spin 0.9s linear infinite;
+}
+
+.page-loading-text {
+  font-size: var(--fs-24);
+  color: #A8A59E;
+  letter-spacing: 1px;
+}
+
+@keyframes page-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

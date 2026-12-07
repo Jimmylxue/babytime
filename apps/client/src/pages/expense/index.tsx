@@ -19,6 +19,7 @@ import emptyWalletIcon from '../../assets/expense-icons/empty-wallet.svg'
 import downloadIcon from '../../assets/icons/download.svg'
 import plusWhiteIcon from '../../assets/icons/plus-white.svg'
 import { useSeniorMode } from '../../stores/settingsStore'
+import PageLoading from '../../components/PageLoading'
 import './index.scss'
 
 const PAGE_SIZE = 50
@@ -130,6 +131,8 @@ export default function ExpensePage() {
 	const [budgetOpen, setBudgetOpen] = useState(false)
 	const [budgetInput, setBudgetInput] = useState('')
 	const [budgetSaving, setBudgetSaving] = useState(false)
+	// 配置确认前不渲染账本内容：提审模式/总闸关闭时，跳转前也不会闪出记账 UI
+	const [enabled, setEnabled] = useState(false)
 
 	const firstShowRef = useRef(true)
 	const trackedViewRef = useRef(false)
@@ -200,11 +203,16 @@ export default function ExpensePage() {
 	}
 
 	useEffect(() => {
-		if (!isLoggedIn || !currentBaby) return
+		if (!enabled) return
+		void Taro.setNavigationBarTitle({ title: '养娃账本' })
+	}, [enabled])
+
+	useEffect(() => {
+		if (!enabled || !isLoggedIn || !currentBaby) return
 		void load(1, false)
 		// load 依赖 month/category/currentBaby，故意只在这些值变化时重跑
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [month, category, currentBaby?.id, refreshKey, isLoggedIn])
+	}, [enabled, month, category, currentBaby?.id, refreshKey, isLoggedIn])
 
 	useDidShow(() => {
 		void checkEnabledThenShow()
@@ -221,6 +229,7 @@ export default function ExpensePage() {
 			Taro.switchTab({ url: '/pages/index/index' })
 			return
 		}
+		setEnabled(true)
 
 		void fetchBabies()
 
@@ -383,6 +392,11 @@ export default function ExpensePage() {
 		} finally {
 			setExporting(false)
 		}
+	}
+
+	// 配置确认前只渲染中性加载态：直达页面路径也不会先闪出记账 UI，也不是白屏
+	if (!enabled) {
+		return <PageLoading />
 	}
 
 	return (
