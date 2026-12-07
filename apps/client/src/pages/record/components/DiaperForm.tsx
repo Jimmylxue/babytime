@@ -27,7 +27,7 @@ export function buildLastHint(last: any): string {
 }
 
 const DiaperForm = forwardRef<RecordFormHandle, RecordFormProps>(
-	function DiaperForm({ initialRecord, lastRecord }, ref) {
+	function DiaperForm({ initialRecord, lastRecord, diaperPhotoEnabled = false }, ref) {
 		const [diaperStatus, setDiaperStatus] = useState('wet')
 		const [diaperImage, setDiaperImage] = useState('')
 
@@ -87,6 +87,8 @@ const DiaperForm = forwardRef<RecordFormHandle, RecordFormProps>(
 					</View>
 				</View>
 
+				{/* 尿布照片：一键提审模式关闭时整卡不渲染（编辑已有照片仍保留原图） */}
+				{diaperPhotoEnabled && (
 				<View className="record-card">
 					<View className="record-card-label-row">
 						<Text className="record-card-label">照片 (可选)</Text>
@@ -141,6 +143,7 @@ const DiaperForm = forwardRef<RecordFormHandle, RecordFormProps>(
 						</View>
 					)}
 				</View>
+				)}
 			</>
 		)
 	},

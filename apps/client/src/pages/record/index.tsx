@@ -138,6 +138,8 @@ export default function RecordPage() {
 	const [photoUrls, setPhotoUrls] = useState<string[]>([])
 	// 后台「允许记录配图」总闸（一键提审模式强制关）：关闭时整张配图卡不渲染
 	const [imagesEnabled, setImagesEnabled] = useState(false)
+	// 尿布专用照片：一键提审模式关闭（同样属于 UGC 图片上传），配置回来前默认不渲染
+	const [diaperPhotoEnabled, setDiaperPhotoEnabled] = useState(false)
 	const [startTime, setStartTime] = useState(formatHM(new Date()))
 	const [recordDate, setRecordDate] = useState(formatDate(new Date()))
 	const today = formatDate(new Date())
@@ -212,8 +214,14 @@ export default function RecordPage() {
 
 	useEffect(() => {
 		getSystemConfig(true)
-			.then(config => setImagesEnabled(config.recordImageUploadEnabled))
-			.catch(() => setImagesEnabled(false))
+			.then(config => {
+				setImagesEnabled(config.recordImageUploadEnabled)
+				setDiaperPhotoEnabled(!config.reviewMode)
+			})
+			.catch(() => {
+				setImagesEnabled(false)
+				setDiaperPhotoEnabled(false)
+			})
 	}, [])
 
 	// 记录配图：选图 → 上传 → 追加。微信单次最多 9 张，这里按剩余额度限制
@@ -460,6 +468,7 @@ export default function RecordPage() {
 					babyId={babyId}
 					scheduleItemId={scheduleItemId}
 					isEdit={isEdit}
+					diaperPhotoEnabled={diaperPhotoEnabled}
 				/>
 			)}
 

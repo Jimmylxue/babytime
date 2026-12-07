@@ -89,6 +89,8 @@ export default function Index() {
 	const [photosReady, setPhotosReady] = useState(false)
 	// 后台「允许发布瞬间」关闭时，首页不再引导发布，照片入口退化为看相册
 	const [momentPublishEnabled, setMomentPublishEnabled] = useState(false)
+	// 一键提审模式会强制关掉分享总闸：交接班（转发记录摘要）也一并隐藏
+	const [shareEnabled, setShareEnabled] = useState(false)
 	const announcementCheckingRef = useRef(false)
 	const notificationTrackedRef = useRef(false)
 	const momentsPreviewRef = useRef(false)
@@ -101,9 +103,10 @@ export default function Index() {
 	}, [])
 
 	useEffect(() => {
-		getSystemConfig().then(config => {
-			setMomentPublishEnabled(config.momentPublishEnabled)
-		})
+getSystemConfig().then(config => {
+				setMomentPublishEnabled(config.momentPublishEnabled)
+				setShareEnabled(config.shareEnabled)
+			})
 	}, [])
 
 	const showAnnouncementIfNeeded = async () => {
@@ -226,7 +229,8 @@ export default function Index() {
 	})
 
 	const openHandoff = () => {
-		if (!currentBaby) return
+		// 提审模式/分享关闭时不允许转发记录摘要
+		if (!currentBaby || !shareEnabled) return
 		const payload = buildHandoff({
 			summary,
 			latestTemperature,
@@ -486,6 +490,7 @@ export default function Index() {
 						summary={summary}
 						rhythm={rhythm}
 						now={now}
+						handoffEnabled={shareEnabled}
 						onOpenHandoff={openHandoff}
 					/>
 				)}

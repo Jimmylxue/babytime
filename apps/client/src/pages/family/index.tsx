@@ -64,8 +64,12 @@ export default function FamilyPage() {
   const [isOwner, setIsOwner] = useState(false)
 
   // Invite & Join state
-  // 分享面板总闸（一键提审模式强制关）：关闭时隐藏邀请卡分享按钮，复制邀请码仍可用
-  const [shareEnabled, setShareEnabled] = useState(false)
+	// 分享面板总闸（一键提审模式强制关）：关闭时隐藏邀请卡分享按钮，复制邀请码仍可用
+	const [shareEnabled, setShareEnabled] = useState(false)
+	// 一键提审模式：家庭共享属于「把记录分享给他人」，提审期间整块隐藏（入口/邀请/加入）
+	const [reviewMode, setReviewMode] = useState(false)
+	// 配置回来前不渲染邀请区，避免提审模式下先闪一下邀请卡
+	const [configReady, setConfigReady] = useState(false)
   const [inviteInfo, setInviteInfo] = useState<InviteInfo | null>(null)
   const [inputInviteCode, setInputInviteCode] = useState('')
 
@@ -105,9 +109,22 @@ export default function FamilyPage() {
 
   useDidShow(() => {
 		getSystemConfig()
-			.then(config => setShareEnabled(config.shareEnabled))
-			.catch(() => setShareEnabled(false))
-    init()
+			.then(config => {
+				setShareEnabled(config.shareEnabled)
+				setReviewMode(config.reviewMode)
+				if (config.reviewMode) {
+					// 提审模式：连右上角「···」的转发菜单也藏掉，避免邀请链路继续传播
+					Taro.hideShareMenu()
+				}
+				setConfigReady(true)
+				init(config.reviewMode)
+			})
+			.catch(() => {
+				setShareEnabled(false)
+				setReviewMode(false)
+				setConfigReady(true)
+				init(false)
+			})
   })
 
   // 列表展示名：优先本家庭备注名，其次微信昵称
@@ -152,12 +169,12 @@ export default function FamilyPage() {
     }
   }
 
-  const init = async () => {
+  const init = async (blockInvite = false) => {
     await fetchBabies()
-    await loadData()
+    await loadData(blockInvite)
   }
 
-  const loadData = async () => {
+  const loadData = async (blockInvite = reviewMode) => {
     try {
       const [membersRes, bindingRes] = await Promise.all([
         familyApi.getMembers(),
@@ -170,8 +187,8 @@ export default function FamilyPage() {
       // 未绑定说明没有家庭成员，自己就是创建者；已绑定且 reason 是 owner 也是创建者
       const owner = !bound || reason === 'owner'
       setIsOwner(owner)
-      // 创建者自动准备邀请卡（分享按钮即点即用）
-      if (owner) {
+      // 创建者自动准备邀请卡（分享按钮即点即用）；提审模式下不生成、不下发邀请码
+      if (owner && !blockInvite) {
         prepareInvite()
       }
     } catch (error) {
@@ -181,6 +198,8 @@ export default function FamilyPage() {
 
   // 生成/复用邀请卡（force=true 时作废旧卡重新生成）
   const prepareInvite = async (force = false) => {
+    // 提审模式不生成邀请码（入口已隐藏，兜底防事件残留）
+    if (reviewMode) return
     const { currentBaby: baby, babies: list } = useBabyStore.getState()
     const target = baby || list[0]
     if (!target) return
@@ -375,7 +394,11 @@ export default function FamilyPage() {
       {members.length === 0 ? (
         <View className="family-card members-empty">
           <Text className="members-empty-text">暂无其他成员</Text>
-          <Text className="members-empty-desc">分享邀请卡给家人，一起看宝宝长大</Text>
+          <Text className="members-empty-desc">
+            {reviewMode
+              ? '家庭共享功能在提审期间暂未开放'
+              : '分享邀请卡给家人，一起看宝宝长大'}
+          </Text>
         </View>
       ) : (
         <View className="family-members">
@@ -433,8 +456,8 @@ export default function FamilyPage() {
         </View>
       )}
 
-      {/* 邀请家人 - only for owner */}
-      {isOwner && (
+      {/* 邀请家人 - only for owner；一键提审模式整块隐藏 */}
+      {configReady && !reviewMode && isOwner && (
         <View className="family-card invite-card">
           <View className="edit-label-row">
             <View className="edit-label-dot" />
@@ -468,8 +491,8 @@ export default function FamilyPage() {
         </View>
       )}
 
-      {/* Join family - hidden if already bound */}
-      {!isBound && (
+      {/* Join family - hidden if already bound；一键提审模式整块隐藏 */}
+      {configReady && !reviewMode && !isBound && (
         <View className="family-card invite-card">
           <View className="edit-label-row">
             <View className="edit-label-dot" />

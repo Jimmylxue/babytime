@@ -14,6 +14,8 @@ interface NowCardProps {
 	summary: TodaySummary | null
 	rhythm: FeedingRhythm | null
 	now: number
+	/** 提审模式/分享关闭时隐藏「交接给家人」入口 */
+	handoffEnabled: boolean
 	onOpenHandoff: () => void
 }
 
@@ -22,6 +24,7 @@ export default function NowCard({
 	summary,
 	rhythm,
 	now,
+	handoffEnabled,
 	onOpenHandoff,
 }: NowCardProps) {
 	const minutesSince = (value?: string | null) => {
@@ -103,10 +106,12 @@ export default function NowCard({
 			<View className="now-card-copy">
 				<View className="now-card-title-row">
 					<Text className={`now-insight ${insightTone}`}>{insight}</Text>
-					<View className="now-handoff" onClick={onOpenHandoff}>
-						<Text className="now-handoff-text">交接给家人</Text>
-						<Text className="now-handoff-arrow">›</Text>
-					</View>
+					{handoffEnabled && (
+						<View className="now-handoff" onClick={onOpenHandoff}>
+							<Text className="now-handoff-text">交接给家人</Text>
+							<Text className="now-handoff-arrow">›</Text>
+						</View>
+					)}
 				</View>
 				<Text className="now-insight-detail">{insightDetail}</Text>
 			</View>

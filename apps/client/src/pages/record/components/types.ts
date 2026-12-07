@@ -25,6 +25,8 @@ export interface RecordFormProps {
 	/** height_weight 拉取上次测量用 */
 	babyId?: string
 	isEdit?: boolean
+	/** 尿布专用照片入口：一键提审模式关闭时隐藏（默认关，避免配置未回来前先闪出上传框） */
+	diaperPhotoEnabled?: boolean
 }
 
 export type RecordFormComponent = ForwardRefExoticComponent<

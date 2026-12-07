@@ -18,6 +18,7 @@ import { BabyService } from '../baby/baby.service';
 import { User } from '../user/entities/user.entity';
 import { ContentSecurityService } from '../content-security/content-security.service';
 import { RateLimitService } from '../../common/rate-limit.service';
+import { SystemSettingsService } from '../system-settings/system-settings.service';
 
 // 成员卡片对外只露这几个字段。整 User 实体一旦随成员列表发出去，同家庭的每个账号
 // 就拿到了彼此的 openId / unionId / acquisitionSource / lastSeenAt —— unionId 是
@@ -80,7 +81,18 @@ export class FamilyService {
     private babyService: BabyService,
     private contentSecurity: ContentSecurityService,
     private rateLimit: RateLimitService,
+    private systemSettings: SystemSettingsService,
   ) {}
+
+  /**
+   * 一键提审模式：家庭共享 = 把宝宝记录分享给其他账号，属于审核点名的
+   * 「UGC 记录分享」面。提审期间邀请/加入接口一律拒绝，过审关闭提审模式即恢复。
+   */
+  private async assertFamilyShareAvailable() {
+    if (await this.systemSettings.isEnabled('app.reviewMode')) {
+      throw new BadRequestException('家庭共享暂未开放');
+    }
+  }
 
   /**
    * 邀请码 = 别人宝宝全部数据的入场券，所以必须不可猜。
@@ -97,6 +109,7 @@ export class FamilyService {
 
   // 创建（或复用）邀请卡：一张卡在有效期内可让多位家人加入
   async createInvite(userId: string, createInviteDto: CreateInviteDto) {
+    await this.assertFamilyShareAvailable();
     const { babyId, force } = createInviteDto;
 
     // 验证宝宝属于当前用户（仅创建者可邀请）
@@ -160,6 +173,11 @@ export class FamilyService {
   // 查询邀请卡信息（供落地页展示与状态判断）
   async getInviteInfo(userId: string, inviteCode: string) {
     this.rateLimit.assert('family-invite-lookup', userId);
+
+    // 提审模式下不暴露邀请卡信息（对外表现与无效卡一致）
+    if (await this.systemSettings.isEnabled('app.reviewMode')) {
+      return { valid: false, reason: 'invalid', ...FamilyService.HIDDEN_PARTY };
+    }
 
     const invite = await this.inviteRepository.findOne({
       where: { inviteCode },
@@ -243,6 +261,7 @@ export class FamilyService {
   async acceptInvite(userId: string, inviteCode: string, role?: MemberRole) {
     // 命中即获得该宝宝的全部记录与照片，是爆破真正想拿的东西，所以比查询卡面限得更紧
     this.rateLimit.assert('family-invite-accept', userId);
+    await this.assertFamilyShareAvailable();
 
     const invite = await this.inviteRepository.findOne({
       where: { inviteCode },

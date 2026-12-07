@@ -95,6 +95,8 @@ export default function MinePage() {
 	const [deleteConfirm, setDeleteConfirm] = useState('')
 	const [deleteBusy, setDeleteBusy] = useState(false)
 	const [expenseEnabled, setExpenseEnabled] = useState(false)
+	// 一键提审模式：家庭共享（邀请/加入）整块关闭，入口一并隐藏
+	const [reviewMode, setReviewMode] = useState(false)
 	const deleteSubmittingRef = useRef(false)
 	const deletePreviewLoadingRef = useRef(false)
 	const deleteConfirmingRef = useRef(false)
@@ -103,9 +105,15 @@ export default function MinePage() {
 		if (isLoggedIn) {
 			fetchProfile()
 			fetchBabies()
-			getSystemConfig()
-				.then(config => setExpenseEnabled(config.expenseEnabled))
-				.catch(() => setExpenseEnabled(false))
+getSystemConfig()
+					.then(config => {
+						setExpenseEnabled(config.expenseEnabled)
+						setReviewMode(config.reviewMode)
+					})
+					.catch(() => {
+						setExpenseEnabled(false)
+						setReviewMode(false)
+					})
 			notificationApi
 				.getConfig()
 				.then(res => {
@@ -590,21 +598,24 @@ export default function MinePage() {
 						<Text className="mi-arrow">›</Text>
 					</View>
 				</View>
-				<View
-					className="mine-item"
-					onClick={() => Taro.navigateTo({ url: '/pages/family/index' })}
-				>
-					<View className="mi-icon mi-icon-2">
-						<Image className="mi-icon-img" src={familyFilledIcon} />
+				{/* 一键提审模式下家庭共享关闭，入口一并隐藏 */}
+				{!reviewMode && (
+					<View
+						className="mine-item"
+						onClick={() => Taro.navigateTo({ url: '/pages/family/index' })}
+					>
+						<View className="mi-icon mi-icon-2">
+							<Image className="mi-icon-img" src={familyFilledIcon} />
+						</View>
+						<View className="mi-copy">
+							<Text className="mi-title">家庭成员</Text>
+							<Text className="mi-sub">管理家庭成员信息</Text>
+						</View>
+						<View className="mi-right">
+							<Text className="mi-arrow">›</Text>
+						</View>
 					</View>
-					<View className="mi-copy">
-						<Text className="mi-title">家庭成员</Text>
-						<Text className="mi-sub">管理家庭成员信息</Text>
-					</View>
-					<View className="mi-right">
-						<Text className="mi-arrow">›</Text>
-					</View>
-				</View>
+				)}
 				<View className="mine-item" onClick={handleAlbum}>
 					<View className="mi-icon mi-icon-3">
 						<Image className="mi-icon-img" src={albumPinkIcon} />

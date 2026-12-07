@@ -57,6 +57,9 @@ export class RecordService {
     const imageUploadEnabled = await this.systemSettings.isEnabled(
       'record.imageUploadEnabled',
     );
+    // 一键提审模式：尿布专用照片同样是 UGC 图片上传，提审期间不接受新图
+    const reviewMode = await this.systemSettings.isEnabled('app.reviewMode');
+    if (reviewMode) delete createRecordDto.diaperImage;
     await this.babyService.findOne(createRecordDto.babyId, userId);
     // 只读成员（viewer）不能新增记录
     await this.babyService.assertCanWrite(createRecordDto.babyId, userId);
@@ -151,8 +154,11 @@ export class RecordService {
     const imageUploadEnabled = await this.systemSettings.isEnabled(
       'record.imageUploadEnabled',
     );
+    const reviewMode = await this.systemSettings.isEnabled('app.reviewMode');
     // 总闸关闭时剥离配图字段：本次编辑不改配图，已有配图原样保留
     if (!imageUploadEnabled) delete updateRecordDto.photoUrls;
+    // 提审模式连尿布专用照片一起剥离（同样是「本次不改」，原图保留）
+    if (reviewMode) delete updateRecordDto.diaperImage;
     const record = await this.findOne(id, userId);
     await this.babyService.assertCanWrite(record.babyId, userId);
     if (updateRecordDto.startTime) {

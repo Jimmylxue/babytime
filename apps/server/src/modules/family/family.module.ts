@@ -7,12 +7,14 @@ import { FamilyService } from './family.service';
 import { FamilyController } from './family.controller';
 import { BabyModule } from '../baby/baby.module';
 import { ContentSecurityModule } from '../content-security/content-security.module';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([FamilyMember, FamilyInvite, FamilyMemberAlias]),
     BabyModule,
     ContentSecurityModule,
+    SystemSettingsModule,
   ],
   controllers: [FamilyController],
   providers: [FamilyService],

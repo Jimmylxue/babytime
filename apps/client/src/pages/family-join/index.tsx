@@ -3,6 +3,7 @@ import Taro, { useDidShow, useShareAppMessage, useRouter } from '@tarojs/taro'
 import { useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { familyApi } from '../../utils/request'
+import { getSystemConfig } from '../../utils/systemConfig'
 import babyFacePink from '../../assets/icons/baby-face-pink.svg'
 import babyFaceBlue from '../../assets/icons/baby-face-blue.svg'
 import { useSeniorMode } from '../../stores/settingsStore'
@@ -18,6 +19,8 @@ export default function FamilyJoinPage() {
   const inviteCode = router.params.invite || ''
 
   const { isLoggedIn } = useAuthStore()
+  // 一键提审模式：家庭共享整块关闭，邀请落地页也不再允许加入
+  const [reviewMode, setReviewMode] = useState(false)
   const [loading, setLoading] = useState(false)
   const [joining, setJoining] = useState(false)
   const [info, setInfo] = useState<{
@@ -35,8 +38,19 @@ export default function FamilyJoinPage() {
   }))
 
   useDidShow(() => {
-    if (!isLoggedIn || !inviteCode) return
-    fetchInviteInfo()
+    getSystemConfig()
+      .then(config => {
+        setReviewMode(config.reviewMode)
+        if (config.reviewMode) {
+          Taro.hideShareMenu()
+          return
+        }
+        if (isLoggedIn && inviteCode) fetchInviteInfo()
+      })
+      .catch(() => {
+        setReviewMode(false)
+        if (isLoggedIn && inviteCode) fetchInviteInfo()
+      })
   })
 
   const fetchInviteInfo = async () => {
@@ -62,7 +76,7 @@ export default function FamilyJoinPage() {
   }
 
   const handleJoin = async () => {
-    if (joining) return
+    if (joining || reviewMode) return
     setJoining(true)
     try {
       await familyApi.acceptInvite(inviteCode)
@@ -79,6 +93,19 @@ export default function FamilyJoinPage() {
   }
 
   const renderBody = () => {
+    // 一键提审模式：不展示任何邀请信息，也不允许加入
+    if (reviewMode) {
+      return (
+        <View className="fj-state">
+          <Text className="fj-state-title">家庭共享暂未开放</Text>
+          <Text className="fj-state-desc">宝宝的记录仍可正常使用，稍后再邀请家人吧</Text>
+          <View className="fj-primary-btn" onClick={goHome}>
+            <Text className="fj-primary-btn-text">进入首页</Text>
+          </View>
+        </View>
+      )
+    }
+
     // 未登录（文案对准长辈：先说能看到什么，再说登录）
     if (!isLoggedIn) {
       return (
@@ -191,8 +218,8 @@ export default function FamilyJoinPage() {
   return (
     <View className={`fj-page${seniorMode ? ' senior-mode' : ''}`}>
       {renderBody()}
-      {/* 仅供微信里长按转发用，正常界面不展示分享按钮 */}
-      {isLoggedIn && info?.valid && (
+      {/* 仅供微信里长按转发用，正常界面不展示分享按钮；提审模式不提供转发 */}
+      {!reviewMode && isLoggedIn && info?.valid && (
         <Button
           className="fj-share-fallback"
           openType="share"
