@@ -95,8 +95,9 @@ export default function MinePage() {
 	const [deleteConfirm, setDeleteConfirm] = useState('')
 	const [deleteBusy, setDeleteBusy] = useState(false)
 	const [expenseEnabled, setExpenseEnabled] = useState(false)
-	// 一键提审模式：家庭共享（邀请/加入）整块关闭，入口一并隐藏
-	const [reviewMode, setReviewMode] = useState(false)
+	// 一键提审模式：家庭共享（邀请/加入）整块关闭，入口一并隐藏。
+	// 默认按隐藏处理，配置确认不是提审模式后才展示——网络慢时不能先露出来
+	const [reviewMode, setReviewMode] = useState(true)
 	const deleteSubmittingRef = useRef(false)
 	const deletePreviewLoadingRef = useRef(false)
 	const deleteConfirmingRef = useRef(false)
@@ -111,8 +112,9 @@ getSystemConfig()
 						setReviewMode(config.reviewMode)
 					})
 					.catch(() => {
+						// 配置失败按关闭处理：宁可少展示，也不在提审期间漏出入口
 						setExpenseEnabled(false)
-						setReviewMode(false)
+						setReviewMode(true)
 					})
 			notificationApi
 				.getConfig()

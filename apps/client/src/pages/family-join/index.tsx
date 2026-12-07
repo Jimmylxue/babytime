@@ -19,8 +19,10 @@ export default function FamilyJoinPage() {
   const inviteCode = router.params.invite || ''
 
   const { isLoggedIn } = useAuthStore()
-  // 一键提审模式：家庭共享整块关闭，邀请落地页也不再允许加入
-  const [reviewMode, setReviewMode] = useState(false)
+  // 一键提审模式：家庭共享整块关闭，邀请落地页也不再允许加入。
+  // 默认按关闭处理，配置确认不是提审模式后才展示邀请内容
+  const [reviewMode, setReviewMode] = useState(true)
+  const [configReady, setConfigReady] = useState(false)
   const [loading, setLoading] = useState(false)
   const [joining, setJoining] = useState(false)
   const [info, setInfo] = useState<{
@@ -41,6 +43,7 @@ export default function FamilyJoinPage() {
     getSystemConfig()
       .then(config => {
         setReviewMode(config.reviewMode)
+        setConfigReady(true)
         if (config.reviewMode) {
           Taro.hideShareMenu()
           return
@@ -48,8 +51,10 @@ export default function FamilyJoinPage() {
         if (isLoggedIn && inviteCode) fetchInviteInfo()
       })
       .catch(() => {
-        setReviewMode(false)
-        if (isLoggedIn && inviteCode) fetchInviteInfo()
+        // 配置失败按关闭处理，避免提审期间漏出邀请信息
+        setReviewMode(true)
+        setConfigReady(true)
+        Taro.hideShareMenu()
       })
   })
 
@@ -93,6 +98,15 @@ export default function FamilyJoinPage() {
   }
 
   const renderBody = () => {
+    // 配置回来前先显示加载态，避免正常模式先闪一下「暂未开放」
+    if (!configReady) {
+      return (
+        <View className="fj-state">
+          <Text className="fj-state-desc">正在加载...</Text>
+        </View>
+      )
+    }
+
     // 一键提审模式：不展示任何邀请信息，也不允许加入
     if (reviewMode) {
       return (

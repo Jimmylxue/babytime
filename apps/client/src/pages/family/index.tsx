@@ -67,7 +67,9 @@ export default function FamilyPage() {
 	// 分享面板总闸（一键提审模式强制关）：关闭时隐藏邀请卡分享按钮，复制邀请码仍可用
 	const [shareEnabled, setShareEnabled] = useState(false)
 	// 一键提审模式：家庭共享属于「把记录分享给他人」，提审期间整块隐藏（入口/邀请/加入）
-	const [reviewMode, setReviewMode] = useState(false)
+	// 默认按关闭处理：配置确认不是提审模式后才允许展示，避免网络慢时先闪出内容
+	const [reviewMode, setReviewMode] = useState(true)
+	const [familyAvailable, setFamilyAvailable] = useState(false)
 	// 配置回来前不渲染邀请区，避免提审模式下先闪一下邀请卡
 	const [configReady, setConfigReady] = useState(false)
   const [inviteInfo, setInviteInfo] = useState<InviteInfo | null>(null)
@@ -110,20 +112,25 @@ export default function FamilyPage() {
   useDidShow(() => {
 		getSystemConfig()
 			.then(config => {
+				const available = !config.reviewMode
 				setShareEnabled(config.shareEnabled)
 				setReviewMode(config.reviewMode)
-				if (config.reviewMode) {
+				setFamilyAvailable(available)
+				if (!available) {
 					// 提审模式：连右上角「···」的转发菜单也藏掉，避免邀请链路继续传播
 					Taro.hideShareMenu()
 				}
 				setConfigReady(true)
-				init(config.reviewMode)
+				// 提审模式不拉成员、不生成邀请码
+				if (available) init(false)
 			})
 			.catch(() => {
+				// 配置失败按关闭处理：宁可少展示，也不让提审期间漏出家庭共享
 				setShareEnabled(false)
-				setReviewMode(false)
+				setReviewMode(true)
+				setFamilyAvailable(false)
 				setConfigReady(true)
-				init(false)
+				Taro.hideShareMenu()
 			})
   })
 
@@ -349,17 +356,47 @@ export default function FamilyPage() {
     return `${d.getMonth() + 1}月${d.getDate()}日`
   }
 
+  const backStyle = {
+    top: `${menuBand.top}px`,
+    left: `${menuBand.leftInset}px`,
+    width: `${menuBand.height}px`,
+    height: `${menuBand.height}px`,
+  }
+  const navbarStyle = {
+    paddingTop: `${menuBand.top}px`,
+    height: `${menuBand.height}px`,
+    marginBottom: '14px',
+  }
+
+  // 默认关闭：配置确认不是提审模式后才渲染家庭共享内容。
+  // 网络慢/配置失败时保持关闭，避免审核抢先点进来看到邀请与成员列表。
+  if (!familyAvailable) {
+    return (
+      <View className={`family-page${seniorMode ? ' senior-mode' : ''}`}>
+        <View className="family-back" style={backStyle} onClick={handleBack}>
+          <Text className="family-back-icon">‹</Text>
+        </View>
+        <View className="family-navbar" style={navbarStyle}>
+          <Text className="family-navbar-title">家庭成员</Text>
+        </View>
+        <View className="family-card members-empty">
+          <Text className="members-empty-text">
+            {configReady ? '功能暂未开放' : '加载中…'}
+          </Text>
+          {configReady && (
+            <Text className="members-empty-desc">请稍后再试</Text>
+          )}
+        </View>
+      </View>
+    )
+  }
+
   return (
     <View className={`family-page${seniorMode ? ' senior-mode' : ''}`}>
       {/* 返回按钮：与微信胶囊同带对称、fixed 不随滚动 */}
       <View
         className="family-back"
-        style={{
-          top: `${menuBand.top}px`,
-          left: `${menuBand.leftInset}px`,
-          width: `${menuBand.height}px`,
-          height: `${menuBand.height}px`,
-        }}
+        style={backStyle}
         onClick={handleBack}
       >
         <Text className="family-back-icon">‹</Text>
@@ -368,11 +405,7 @@ export default function FamilyPage() {
       {/* 导航行：居中标题（高度=胶囊高度，与胶囊垂直居中） */}
       <View
         className="family-navbar"
-        style={{
-          paddingTop: `${menuBand.top}px`,
-          height: `${menuBand.height}px`,
-          marginBottom: '14px',
-        }}
+        style={navbarStyle}
       >
         <Text className="family-navbar-title">家庭成员</Text>
       </View>

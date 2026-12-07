@@ -184,7 +184,18 @@ async function main() {
 	const child = spawn('node', ['dist/main.js'], {
 		cwd: SERVER_DIR,
 		stdio: ['ignore', 'pipe', 'pipe'],
-		env: { ...process.env, ...env, PORT: String(PORT), LISTEN_HOST: '127.0.0.1', OPS_DISABLE_SCHEDULER: '1' },
+		env: {
+			...process.env,
+			...env,
+			PORT: String(PORT),
+			LISTEN_HOST: '127.0.0.1',
+			OPS_DISABLE_SCHEDULER: '1',
+			// 必须和线上 pm2 --env production 对齐：否则 NODE_ENV 缺失且 .env 没写
+			// DB_SYNCHRONIZE 时，探活实例会以 synchronize=true 启动——既可能对生产库
+			// 做 DDL，又可能因为等元数据锁/整库比对而迟迟不监听，看起来像「启动超时」。
+			NODE_ENV: 'production',
+			DB_SYNCHRONIZE: 'false',
+		},
 	})
 	let log = ''
 	child.stdout.on('data', (d) => (log += d))
@@ -233,6 +244,10 @@ async function main() {
 			console.log('\n———— 启动日志尾部 ————\n' + log.split('\n').slice(-25).join('\n'))
 		} else {
 			check('临时实例启动成功并完成监听', health?.status === 200, health ? `${health.status} ${health.err || ''}` : '超时未就绪')
+			// 超时也必须把子进程日志摊开：否则只剩一句 ECONNREFUSED，猜都没法猜
+			if (health?.status !== 200) {
+				console.log('\n———— 启动日志尾部（未就绪）————\n' + log.split('\n').slice(-40).join('\n'))
+			}
 			check('/api/health 查库通过（DB 连接可用）', health?.status === 200 && /"status":"ok"/.test(health.body), `${health?.ms || ''} ${health?.body?.slice(0, 70)}`)
 			check('OPS_DISABLE_SCHEDULER 生效（不会真发订阅消息）', /OPS_DISABLE_SCHEDULER=1/.test(log))
 
