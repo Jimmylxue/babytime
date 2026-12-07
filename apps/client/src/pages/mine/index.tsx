@@ -28,10 +28,12 @@ import albumPinkIcon from '../../assets/icons/album-pink.svg'
 import exportTableIcon from '../../assets/icons/export-table.svg'
 import walletIcon from '../../assets/expense-icons/wallet.svg'
 import sparkleGoldIcon from '../../assets/icons/sparkle-gold.svg'
+import fontLargeIcon from '../../assets/icons/font-large.svg'
 import minePig from '../../assets/mine-pig.jpg'
 import { fetchPosterQrCode } from '../../utils/posterQr'
 import { getSystemConfig } from '../../utils/systemConfig'
 import TabBar from '../../components/TabBar'
+import { useSeniorMode, useSettingsStore } from '../../stores/settingsStore'
 import './index.scss'
 
 interface AccountDeletionPlan {
@@ -68,6 +70,8 @@ function inclusiveDays(start: string, end: string): number {
 }
 
 export default function MinePage() {
+	const seniorMode = useSeniorMode()
+	const setSeniorMode = useSettingsStore(state => state.setSeniorMode)
 	const { isLoggedIn, userInfo, setUserInfo } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const [showEditSheet, setShowEditSheet] = useState(false)
@@ -285,6 +289,17 @@ export default function MinePage() {
 		Taro.navigateTo({ url: '/pages/login/index' })
 	}
 
+	// 大字模式开关：即时生效并持久化，下次启动仍然保留
+	const toggleSeniorMode = () => {
+		const next = !seniorMode
+		setSeniorMode(next)
+		Taro.showToast({
+			title: next ? '已开启大字模式' : '已恢复标准字号',
+			icon: 'none',
+		})
+		void trackEvent('senior_mode_toggle', { enabled: next })
+	}
+
 	const fetchProfile = async () => {
 		try {
 			const res = await userApi.getProfile()
@@ -449,7 +464,7 @@ export default function MinePage() {
 
 	if (!isLoggedIn) {
 		return (
-			<View className="mine-page">
+			<View className={`mine-page${seniorMode ? ' senior-mode' : ''}`}>
 				{/* 未登录：引导卡（同款资料卡皮肤 + 卖点 + 登录按钮） */}
 				<View className="profile-card guest">
 					<Image className="profile-pig" src={minePig} mode="aspectFit" />
@@ -487,6 +502,26 @@ export default function MinePage() {
 					</View>
 				</View>
 
+				{/* 大字模式：未登录也可用，本机生效 */}
+				<View className="mine-card senior-setting-card">
+					<View className="mine-item" onClick={toggleSeniorMode}>
+						<View className="mi-icon mi-icon-1">
+							<Image className="mi-icon-img" src={fontLargeIcon} />
+						</View>
+						<View className="mi-copy">
+							<Text className="mi-title">大字模式</Text>
+							<Text className="mi-sub">
+								{seniorMode ? '已开启，全站字号已放大' : '字更大，家里长辈也能看得清'}
+							</Text>
+						</View>
+						<View className="mi-right">
+							<View className={`senior-switch${seniorMode ? ' on' : ''}`}>
+								<View className="senior-switch-knob" />
+							</View>
+						</View>
+					</View>
+				</View>
+
 				<View className="mine-footer">
 					<Text className="mine-footer-text">育娃手记 v1.0</Text>
 					<Text className="mine-footer-text">用爱记录，用心陪伴</Text>
@@ -498,7 +533,7 @@ export default function MinePage() {
 	}
 
 	return (
-		<View className="mine-page">
+		<View className={`mine-page${seniorMode ? ' senior-mode' : ''}`}>
 			{/* 资料卡：点击打开编辑，右侧小猪插画纯装饰 */}
 			<View className="profile-card" onClick={handleOpenEdit}>
 				<Image className="profile-pig" src={minePig} mode="aspectFit" />
@@ -669,6 +704,23 @@ export default function MinePage() {
 				<Text className="section-label-text">通用</Text>
 			</View>
 			<View className="mine-card">
+				{/* 大字模式：老用户看不清时一键放大全站字号 */}
+				<View className="mine-item" onClick={toggleSeniorMode}>
+					<View className="mi-icon mi-icon-1">
+						<Image className="mi-icon-img" src={fontLargeIcon} />
+					</View>
+					<View className="mi-copy">
+						<Text className="mi-title">大字模式</Text>
+						<Text className="mi-sub">
+							{seniorMode ? '已开启，全站字号已放大' : '字更大，家里长辈也能看得清'}
+						</Text>
+					</View>
+					<View className="mi-right">
+						<View className={`senior-switch${seniorMode ? ' on' : ''}`}>
+							<View className="senior-switch-knob" />
+						</View>
+					</View>
+				</View>
 				<View
 					className="mine-item"
 					onClick={() => Taro.navigateTo({ url: '/pages/agreement/index' })}

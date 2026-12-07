@@ -9,6 +9,7 @@ import { CDN_ASSETS } from '../../config/assets'
 const familyIllustration = CDN_ASSETS.familyIllustration
 import personPinkIcon from '../../assets/icons/person-pink.svg'
 import logoutWhiteIcon from '../../assets/icons/logout-white.svg'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 definePageConfig({
@@ -55,6 +56,7 @@ const ROLE_MAP: Record<string, string> = {
 }
 
 export default function FamilyPage() {
+	const seniorMode = useSeniorMode()
   const { userInfo } = useAuthStore()
   const { fetchBabies } = useBabyStore()
   const [members, setMembers] = useState<Member[]>([])
@@ -329,7 +331,7 @@ export default function FamilyPage() {
   }
 
   return (
-    <View className="family-page">
+    <View className={`family-page${seniorMode ? ' senior-mode' : ''}`}>
       {/* 返回按钮：与微信胶囊同带对称、fixed 不随滚动 */}
       <View
         className="family-back"

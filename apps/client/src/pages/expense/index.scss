@@ -39,7 +39,7 @@
   background: #FFFFFF;
   box-shadow: 0 4px 10px rgba(214, 168, 158, 0.1);
   color: #E58FA2;
-  font-size: 34px;
+  font-size: var(--fs-34);
   line-height: 1;
   font-weight: 600;
 
@@ -63,7 +63,7 @@
 }
 
 .month-title {
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 800;
   color: #33272B;
   line-height: 1.2;
@@ -71,7 +71,7 @@
 
 // 提示「这里可以点，直接选年月」
 .month-caret {
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #C9B8BC;
   line-height: 1;
 }
@@ -102,7 +102,7 @@
 }
 
 .export-text {
-  font-size: 22px;
+  font-size: var(--fs-22);
   font-weight: 600;
   color: #8E6A74;
 }
@@ -160,14 +160,14 @@
 }
 
 .summary-label {
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 700;
   color: #A85A6E;
   letter-spacing: 1px;
 }
 
 .summary-badge {
-  font-size: 18px;
+  font-size: var(--fs-18);
   font-weight: 600;
   color: #E06480;
   background: rgba(255, 255, 255, 0.72);
@@ -201,13 +201,13 @@
 }
 
 .summary-currency {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #B45F74;
 }
 
 .summary-amount {
-  font-size: 64px;
+  font-size: var(--fs-64);
   font-weight: 800;
   color: #3A2A30;
   line-height: 1;
@@ -225,12 +225,12 @@
 }
 
 .summary-meta-text {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #9C6B77;
 }
 
 .summary-meta-dot {
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #C89AA5;
 }
 
@@ -246,7 +246,7 @@
 }
 
 .summary-delta {
-  font-size: 21px;
+  font-size: var(--fs-21);
   font-weight: 600;
   padding: 7px 14px;
   border-radius: 999px;
@@ -266,7 +266,7 @@
 }
 
 .summary-max {
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #A38E94;
 }
 
@@ -287,14 +287,14 @@
 }
 
 .budget-label {
-  font-size: 21px;
+  font-size: var(--fs-21);
   font-weight: 600;
   color: #A85A6E;
 }
 
 .budget-edit {
   flex-shrink: 0;
-  font-size: 20px;
+  font-size: var(--fs-20);
   font-weight: 600;
   color: #E06480;
 }
@@ -327,7 +327,7 @@
 }
 
 .budget-status {
-  font-size: 20px;
+  font-size: var(--fs-20);
   font-weight: 600;
   color: #4F9A6D;
 
@@ -337,7 +337,7 @@
 }
 
 .budget-percent {
-  font-size: 19px;
+  font-size: var(--fs-19);
   color: #A38E94;
 }
 
@@ -355,13 +355,13 @@
 }
 
 .budget-empty-text {
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #A85A6E;
 }
 
 .budget-empty-arrow {
   flex-shrink: 0;
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #C89AA5;
   line-height: 1;
 }
@@ -390,7 +390,7 @@
 
 .budget-dialog-title {
   display: block;
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 800;
   color: #3A3336;
 }
@@ -398,7 +398,7 @@
 .budget-dialog-desc {
   display: block;
   margin-top: 8px;
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #A99AA0;
   line-height: 1.5;
 }
@@ -415,7 +415,7 @@
 }
 
 .budget-input-currency {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #B45F74;
 }
@@ -423,7 +423,7 @@
 .budget-input {
   flex: 1;
   height: 88px;
-  font-size: 40px;
+  font-size: var(--fs-40);
   font-weight: 700;
   color: #3A3336;
   font-variant-numeric: tabular-nums;
@@ -447,7 +447,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 600;
 
   &.is-busy {
@@ -496,7 +496,7 @@
 
 .card-title {
   display: block;
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 800;
   color: #33272B;
   line-height: 1.3;
@@ -505,7 +505,7 @@
 .card-sub {
   display: block;
   margin-top: 4px;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #A99AA0;
   line-height: 1.3;
 }
@@ -561,13 +561,13 @@
 }
 
 .category-name {
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 700;
   color: #3A3336;
 }
 
 .category-amount {
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 700;
   color: #3A3336;
   font-variant-numeric: tabular-nums;
@@ -622,7 +622,7 @@
   flex-shrink: 0;
   width: 56px;
   text-align: right;
-  font-size: 20px;
+  font-size: var(--fs-20);
   font-weight: 600;
   color: #B09AA0;
 }
@@ -635,7 +635,7 @@
 }
 
 .filter-chip-text {
-  font-size: 20px;
+  font-size: var(--fs-20);
   font-weight: 600;
   color: #E06480;
 }
@@ -660,13 +660,13 @@
 }
 
 .day-label {
-  font-size: 22px;
+  font-size: var(--fs-22);
   font-weight: 700;
   color: #8E7C82;
 }
 
 .day-total {
-  font-size: 20px;
+  font-size: var(--fs-20);
   font-weight: 600;
   color: #B79AA2;
   font-variant-numeric: tabular-nums;
@@ -710,7 +710,7 @@
 
 .row-title {
   display: block;
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 600;
   color: #3A3336;
   overflow: hidden;
@@ -721,7 +721,7 @@
 .row-note {
   display: block;
   margin-top: 5px;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #A99AA0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -736,14 +736,14 @@
 }
 
 .row-amount {
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 700;
   color: #3A3336;
   font-variant-numeric: tabular-nums;
 }
 
 .row-arrow {
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #C9C3C9;
   line-height: 1;
 }
@@ -753,7 +753,7 @@
   display: block;
   text-align: center;
   padding: 22px 0 6px;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #C0B2B7;
 }
 
@@ -772,14 +772,14 @@
 
 .list-empty-title {
   margin-top: 8px;
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 800;
   color: #3A3336;
 }
 
 .list-empty-desc {
   margin-top: 8px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #A99AA0;
   line-height: 1.5;
 }
@@ -801,7 +801,7 @@
 }
 
 .list-empty-btn-text {
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -828,7 +828,7 @@
 
 .trend-value {
   height: 24px;
-  font-size: 18px;
+  font-size: var(--fs-18);
   color: #B7A5AA;
   font-variant-numeric: tabular-nums;
 
@@ -863,7 +863,7 @@
 }
 
 .trend-label {
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #A99AA0;
 
   &.is-active {
@@ -883,13 +883,13 @@
 }
 
 .trend-year-label {
-  font-size: 21px;
+  font-size: var(--fs-21);
   font-weight: 600;
   color: #8E7C82;
 }
 
 .trend-year-value {
-  font-size: 22px;
+  font-size: var(--fs-22);
   font-weight: 700;
   color: #3A3336;
   font-variant-numeric: tabular-nums;
@@ -914,14 +914,14 @@
 
 .state-title {
   margin-top: 6px;
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 800;
   color: #3A3336;
 }
 
 .state-desc {
   margin-top: 10px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #A99AA0;
   line-height: 1.6;
 }
@@ -943,7 +943,7 @@
 }
 
 .state-btn-text {
-  font-size: 27px;
+  font-size: var(--fs-27);
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -1001,7 +1001,7 @@
 }
 
 .fab-text {
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: 1px;

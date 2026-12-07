@@ -19,11 +19,13 @@ import {
 	type FeverEpisode,
 	type StoolPattern,
 } from '@baby-time/shared'
+import { useSeniorMode } from '../../../stores/settingsStore'
 import './index.scss'
 
 // 健康分析：把散在记录里的体温/尿布整理成「一次病程」「排便规律」。
 // 只做统计描述与就医提示，不下诊断。
 export default function HealthPage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const [loading, setLoading] = useState(true)
@@ -84,7 +86,7 @@ export default function HealthPage() {
 	const stoolNotice = stool ? stoolNoticeText(stool) : null
 
 	return (
-		<View className="health-page">
+		<View className={`health-page${seniorMode ? ' senior-mode' : ''}`}>
 			{!isLoggedIn || !hasData ? (
 				<View className="health-empty">
 					<Text className="health-empty-title">先添加宝宝档案</Text>

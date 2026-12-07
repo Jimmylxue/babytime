@@ -22,7 +22,7 @@
 }
 
 .fj-invite-hello {
-  font-size: 34px;
+  font-size: var(--fs-34);
   font-weight: 700;
   color: #2D2A2E;
   margin-bottom: 40px;
@@ -54,13 +54,13 @@
 }
 
 .fj-baby-name {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 600;
   color: #2D2A2E;
 }
 
 .fj-invite-desc {
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #8E8B82;
   margin-bottom: 48px;
 }
@@ -76,12 +76,12 @@
 }
 
 .fj-state-icon {
-  font-size: 90px;
+  font-size: var(--fs-90);
   margin-bottom: 30px;
 }
 
 .fj-state-title {
-  font-size: 36px;
+  font-size: var(--fs-36);
   font-weight: 700;
   color: #2D2A2E;
   margin-bottom: 16px;
@@ -89,7 +89,7 @@
 }
 
 .fj-state-desc {
-  font-size: 27px;
+  font-size: var(--fs-27);
   color: #8E8B82;
   line-height: 1.6;
   text-align: center;
@@ -110,7 +110,7 @@
 }
 
 .fj-primary-btn-text {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: 2px;
@@ -122,7 +122,7 @@
   border: none;
   background: transparent;
   color: #FFA5B4;
-  font-size: 26px;
+  font-size: var(--fs-26);
 }
 
 @keyframes fjFadeUp {

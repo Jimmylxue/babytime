@@ -82,7 +82,7 @@
 }
 
 .profile-name {
-  font-size: 38px;
+  font-size: var(--fs-38);
   font-weight: 800;
   color: #2F2E2F;
   max-width: 100%;
@@ -96,7 +96,7 @@
   flex-shrink: 0;
   background: #FDD9E1;
   color: #FB7F96;
-  font-size: 21px;
+  font-size: var(--fs-21);
   font-weight: 600;
   line-height: 1;
   padding: 8px 18px;
@@ -111,7 +111,7 @@
 }
 
 .profile-sub {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #A09E9C;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -119,7 +119,7 @@
 }
 
 .profile-sub-arrow {
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #B9B6BC;
   flex-shrink: 0;
   line-height: 1;
@@ -140,7 +140,7 @@
 }
 
 .section-label-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 700;
   color: #2E2D2E;
   letter-spacing: 1px;
@@ -230,7 +230,7 @@
 
 .mi-title {
   display: block;
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 700;
   color: #2E2D2E;
   line-height: 1.3;
@@ -239,7 +239,7 @@
 .mi-sub {
   display: block;
   margin-top: 6px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #9E9DA2;
   line-height: 1.3;
 }
@@ -253,7 +253,7 @@
 }
 
 .mi-badge {
-  font-size: 21px;
+  font-size: var(--fs-21);
   font-weight: 600;
   color: #FB7F96;
   background: #FEE9EF;
@@ -263,7 +263,7 @@
 }
 
 .mi-arrow {
-  font-size: 32px;
+  font-size: var(--fs-32);
   color: #C6C3C9;
   line-height: 1;
 }
@@ -293,7 +293,7 @@
 }
 
 .mine-footer-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #D3D8DC;
   display: block;
   line-height: 2;
@@ -335,7 +335,7 @@
 }
 
 .perk-text {
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #6D6A6E;
   font-weight: 600;
 }
@@ -359,7 +359,7 @@
 }
 
 .mine-login-btn-text {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: 2px;
@@ -400,7 +400,7 @@
 }
 
 .sheet-title {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 700;
   color: #2E2D2E;
 }
@@ -418,7 +418,7 @@
 }
 
 .edit-label {
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #2E2D2E;
   font-weight: 600;
 }
@@ -444,7 +444,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32px;
+  font-size: var(--fs-32);
 }
 
 .edit-field {
@@ -457,7 +457,7 @@
 .edit-input {
   flex: 1;
   text-align: right;
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #2E2D2E;
 }
 
@@ -472,7 +472,7 @@
   padding: 12px 24px;
   border-radius: 16px;
   background: #F7F4F2;
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #8E8B86;
   transition: all 0.2s;
 
@@ -496,7 +496,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   transition: transform 0.2s;
 
@@ -545,7 +545,7 @@
 .mine-delete-sub {
   display: block;
   margin-top: 4px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #B8A9A6;
 }
 
@@ -572,7 +572,7 @@
 
 .delete-warning-title {
   display: block;
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
   color: #D9534F;
 }
@@ -580,7 +580,7 @@
 .delete-warning-text {
   display: block;
   margin-top: 8px;
-  font-size: 24px;
+  font-size: var(--fs-24);
   line-height: 1.6;
   color: #8C6B68;
 }
@@ -601,14 +601,14 @@
 }
 
 .delete-stat-value {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 700;
   color: #3A383E;
 }
 
 .delete-stat-label {
   margin-top: 6px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #9C9792;
 }
 
@@ -618,7 +618,7 @@
   padding: 16px 20px;
   background: #FFF8EC;
   border-radius: 16px;
-  font-size: 23px;
+  font-size: var(--fs-23);
   line-height: 1.6;
   color: #A17B45;
 }
@@ -626,7 +626,7 @@
 .delete-confirm-label {
   display: block;
   margin-top: 28px;
-  font-size: 25px;
+  font-size: var(--fs-25);
   font-weight: 600;
   color: #3A383E;
 }
@@ -639,7 +639,7 @@
   background: #FAF8F6;
   border: 1px solid #EFE9E5;
   border-radius: 16px;
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #2E2D2E;
 }
 
@@ -678,7 +678,7 @@
 }
 
 .export-quick-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #5A4E53;
   font-weight: 600;
 }
@@ -698,14 +698,14 @@
 
 .export-range-label {
   display: block;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #B8A99A;
 }
 
 .export-range-value {
   display: block;
   margin-top: 6px;
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #3A2E33;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -713,14 +713,14 @@
 
 .export-range-sep {
   flex-shrink: 0;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #B8A99A;
 }
 
 .export-range-hint {
   display: block;
   margin-top: 18px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #A08E94;
   text-align: center;
 
@@ -728,4 +728,36 @@
     color: #E0605A;
     font-weight: 600;
   }
+}
+
+// 大字模式开关（「通用」分组首行 + 未登录页独立卡片）
+.senior-setting-card {
+  margin-top: 24px;
+}
+
+.senior-switch {
+  width: 84px;
+  height: 48px;
+  border-radius: 24px;
+  padding: 4px;
+  box-sizing: border-box;
+  background: #EFEDF0;
+  transition: background 0.25s ease;
+
+  &.on {
+    background: #FFA5B4;
+  }
+}
+
+.senior-switch-knob {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(120, 100, 90, 0.18);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.senior-switch.on .senior-switch-knob {
+  transform: translateX(36px);
 }

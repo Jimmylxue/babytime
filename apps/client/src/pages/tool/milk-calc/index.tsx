@@ -5,6 +5,7 @@ import { useAuthStore } from '../../../stores/authStore'
 import { useBabyStore } from '../../../stores/babyStore'
 import { trackEvent } from '../../../utils/request'
 import { needLogin } from '../../../utils/needLogin'
+import { useSeniorMode } from '../../../stores/settingsStore'
 import './index.scss'
 
 const AGE_OPTIONS = Array.from({ length: 37 }, (_, i) => ({
@@ -77,6 +78,7 @@ function milkReference(ageMonths: number, weightKg?: number): MilkReference {
 }
 
 export default function MilkCalcPage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby } = useBabyStore()
 	const [ageMonths, setAgeMonths] = useState(2)
@@ -107,7 +109,7 @@ export default function MilkCalcPage() {
 	}
 
 	return (
-		<View className="milkcalc-page">
+		<View className={`milkcalc-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="milkcalc-card form-card">
 				<Text className="form-label">宝宝月龄</Text>
 				<Picker

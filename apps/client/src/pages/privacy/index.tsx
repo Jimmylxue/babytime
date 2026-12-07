@@ -1,9 +1,11 @@
 import { View, Text } from '@tarojs/components'
+import { useSeniorMode } from '../../stores/settingsStore'
 import '../agreement/index.scss'
 
 export default function PrivacyPage() {
+	const seniorMode = useSeniorMode()
 	return (
-		<View className="privacy-page">
+		<View className={`privacy-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="privacy-header">
 				<Text className="privacy-title">《育娃手记》隐私政策</Text>
 				<Text className="privacy-update">更新日期：2026年11月21日</Text>

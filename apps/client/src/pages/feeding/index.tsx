@@ -25,6 +25,7 @@ import saveWhiteIcon from '../../assets/icons/feed-save-white.svg'
 import statsCoralIcon from '../../assets/icons/feed-stats-coral.svg'
 import chevronGrayIcon from '../../assets/icons/chevron-gray.svg'
 import BurpCountdownSheet from './components/BurpCountdownSheet'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 const METHOD_OPTIONS = [
@@ -235,6 +236,7 @@ function AmountRuler({
 }
 
 export default function FeedingPage() {
+	const seniorMode = useSeniorMode()
 	const router = useRouter()
 	const { babyId, id } = router.params
 	const isEdit = !!id
@@ -475,7 +477,7 @@ export default function FeedingPage() {
 	}
 
 	return (
-		<View className='feeding-page'>
+		<View className={`feeding-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className='hero'>
 				<View className='hero-title-row'>
 					<Text className='hero-title'>喂奶记录</Text>

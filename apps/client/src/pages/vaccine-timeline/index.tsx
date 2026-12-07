@@ -9,6 +9,7 @@ import { getCurrentVaccineStage, getVaccineReferenceDate, TIMELINE_VACCINE_SCHED
 import vaccineRattle from '../../assets/vaccine-rattle.svg'
 import bellIcon from '../../assets/icons/bell.svg'
 import calendarIcon from '../../assets/icons/calendar-heart.svg'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 interface VaccineRecord {
@@ -28,6 +29,7 @@ function formatVaccineDate(date: string) {
 }
 
 export default function VaccineTimelinePage() {
+  const seniorMode = useSeniorMode()
   const { isLoggedIn } = useAuthStore()
   const { currentBaby } = useBabyStore()
   const [records, setRecords] = useState<VaccineRecord[]>([])
@@ -136,7 +138,7 @@ export default function VaccineTimelinePage() {
   const baby = currentBaby || useBabyStore.getState().currentBaby
   if (!baby) {
     return (
-      <View className="timeline-page timeline-empty">
+      <View className={`timeline-page timeline-empty${seniorMode ? ' senior-mode' : ''}`}>
         <Text className="empty-icon">💉</Text>
         <Text className="empty-title">先添加宝宝信息</Text>
         <Text className="empty-desc">填写出生日期后，即可查看月龄疫苗参考时间轴</Text>
@@ -225,7 +227,7 @@ export default function VaccineTimelinePage() {
   }
 
   return (
-    <View className="timeline-page">
+    <View className={`timeline-page${seniorMode ? ' senior-mode' : ''}`}>
       <View className="timeline-hero">
         <Text className="timeline-baby-name">{baby.name}</Text>
         <Text className="timeline-age">{age.months}个月{age.days}天</Text>

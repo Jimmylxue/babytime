@@ -6,6 +6,7 @@ import { photoApi } from '../../utils/request';
 import { getSystemConfig } from '../../utils/systemConfig';
 import { useBabyStore } from '../../stores/babyStore';
 import { MAX_BATCH_COUNT, uploadLocalImages } from '../../utils/upload';
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss';
 
 const CONTENT_MAX = 500;
@@ -27,6 +28,7 @@ const todayStr = () => {
 };
 
 export default function PhotoEditPage() {
+  const seniorMode = useSeniorMode()
   const router = useRouter();
   const babyId = router.params.babyId || '';
   const [images, setImages] = useState<DraftPhoto[]>([]);
@@ -361,11 +363,11 @@ export default function PhotoEditPage() {
 
   // 配置未回来或后台已关闭发布时，不渲染任何发布 UI（避免审核看到一闪而过的发布页）
   if (!configReady || !momentPublishEnabled) {
-    return <View className="publish-page" />;
+    return <View className={`publish-page${seniorMode ? ' senior-mode' : ''}`} />;
   }
 
   return (
-    <View className="publish-page">
+    <View className={`publish-page${seniorMode ? ' senior-mode' : ''}`}>
       <View
         className="publish-nav"
         style={{ paddingTop: `${menuBand.top}px` }}

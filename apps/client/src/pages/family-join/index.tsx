@@ -5,6 +5,7 @@ import { useAuthStore } from '../../stores/authStore'
 import { familyApi } from '../../utils/request'
 import babyFacePink from '../../assets/icons/baby-face-pink.svg'
 import babyFaceBlue from '../../assets/icons/baby-face-blue.svg'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 /**
@@ -12,6 +13,7 @@ import './index.scss'
  * 流程：未登录 → 去登录（带回流参数）→ 查邀请信息 → 确认加入 → 回首页
  */
 export default function FamilyJoinPage() {
+  const seniorMode = useSeniorMode()
   const router = useRouter()
   const inviteCode = router.params.invite || ''
 
@@ -187,7 +189,7 @@ export default function FamilyJoinPage() {
   }
 
   return (
-    <View className="fj-page">
+    <View className={`fj-page${seniorMode ? ' senior-mode' : ''}`}>
       {renderBody()}
       {/* 仅供微信里长按转发用，正常界面不展示分享按钮 */}
       {isLoggedIn && info?.valid && (

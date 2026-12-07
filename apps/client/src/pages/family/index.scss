@@ -26,7 +26,7 @@
 }
 
 .family-back-icon {
-  font-size: 40px;
+  font-size: var(--fs-40);
   font-weight: 700;
   color: #4A3B3B;
   line-height: 1;
@@ -43,7 +43,7 @@
 
 .family-navbar-title {
   // 与微信默认导航栏标题一致的样式：16pt 常规字重
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 400;
   color: #000000;
 }
@@ -63,7 +63,7 @@
 
 .family-hero-title {
   display: block;
-  font-size: 46px;
+  font-size: var(--fs-46);
   font-weight: 800;
   color: #2D2A2E;
   letter-spacing: 2px;
@@ -72,7 +72,7 @@
 .family-hero-desc {
   display: block;
   margin-top: 18px;
-  font-size: 25px;
+  font-size: var(--fs-25);
   color: #A79292;
   letter-spacing: 1px;
 }
@@ -131,7 +131,7 @@
 }
 
 .member-name {
-  font-size: 33px;
+  font-size: var(--fs-33);
   font-weight: 700;
   color: #2D2A2E;
 }
@@ -164,7 +164,7 @@
 }
 
 .member-access-pill-text {
-  font-size: 21px;
+  font-size: var(--fs-21);
   font-weight: 600;
 }
 
@@ -177,13 +177,13 @@
 }
 
 .member-role-pill-text {
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #F0609E;
   font-weight: 600;
 }
 
 .member-arrow {
-  font-size: 40px;
+  font-size: var(--fs-40);
   color: #C9C4BE;
 }
 
@@ -196,14 +196,14 @@
 }
 
 .members-empty-text {
-  font-size: 29px;
+  font-size: var(--fs-29);
   font-weight: 700;
   color: #3A2E2E;
   margin-bottom: 12px;
 }
 
 .members-empty-desc {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #B8A99A;
 }
 
@@ -225,7 +225,7 @@
 
 .invite-code-text {
   flex: 1;
-  font-size: 34px;
+  font-size: var(--fs-34);
   font-weight: 700;
   color: #FD7690;
   letter-spacing: 3px;
@@ -236,13 +236,13 @@
   color: #fff;
   padding: 12px 28px;
   border-radius: 16px;
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 600;
 }
 
 .invite-expiry {
   margin-top: 14px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #B8A99A;
 }
 
@@ -264,7 +264,7 @@
 }
 
 .invite-share-btn-text {
-  font-size: 29px;
+  font-size: var(--fs-29);
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: 2px;
@@ -277,7 +277,7 @@
 }
 
 .invite-regen-text {
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #B8A99A;
 }
 
@@ -289,7 +289,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 29px;
+  font-size: var(--fs-29);
   font-weight: 700;
   box-shadow: 0 10px 22px rgba(255, 165, 180, 0.32);
 }
@@ -305,7 +305,7 @@
   background: #F7F5F4;
   border-radius: 20px;
   padding: 0 26px;
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #3A2E2E;
   box-sizing: border-box;
 }
@@ -318,7 +318,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
 }
 
@@ -338,7 +338,7 @@
 }
 
 .edit-label {
-  font-size: 29px;
+  font-size: var(--fs-29);
   font-weight: 700;
   color: #3A2E2E;
 }
@@ -367,7 +367,7 @@
 }
 
 .leave-family-text {
-  font-size: 31px;
+  font-size: var(--fs-31);
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: 2px;
@@ -381,7 +381,7 @@
 }
 
 .member-name-badge {
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #F0609E;
   background: #FDE8EE;
   border-radius: 8px;
@@ -392,7 +392,7 @@
   display: block;
   margin-top: 18px;
   padding: 0 6px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #B8A99A;
 }
 
@@ -431,7 +431,7 @@
 }
 
 .sheet-title {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 700;
   color: #2E2D2E;
 }
@@ -439,7 +439,7 @@
 .sheet-subtitle {
   display: block;
   margin-top: 10px;
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #B8A99A;
 }
 
@@ -460,7 +460,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   transition: transform 0.2s;
 
@@ -492,7 +492,7 @@
 }
 
 .member-action-text {
-  font-size: 30px;
+  font-size: var(--fs-30);
   color: #2E2D2E;
   font-weight: 600;
 }
@@ -514,13 +514,13 @@
 
 .rename-input {
   flex: 1;
-  font-size: 30px;
+  font-size: var(--fs-30);
   color: #2E2D2E;
   text-align: left;
 }
 
 .rename-count {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #B8A99A;
 }
 
@@ -531,7 +531,7 @@
 }
 
 .rename-restore-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #F0609E;
 }
 

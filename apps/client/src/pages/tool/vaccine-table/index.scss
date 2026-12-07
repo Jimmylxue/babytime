@@ -14,13 +14,13 @@
 }
 
 .vtable-intro-title {
-  font-size: 40px;
+  font-size: var(--fs-40);
   font-weight: 800;
   color: #2F2E2F;
 }
 
 .vtable-intro-sub {
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #A8A59E;
 }
 
@@ -52,7 +52,7 @@
 }
 
 .vtable-group-age {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 800;
   color: #2F2E2F;
 }
@@ -68,7 +68,7 @@
 }
 
 .vtable-group-badge Text {
-  font-size: 19px;
+  font-size: var(--fs-19);
   font-weight: 600;
   color: #FFFFFF;
 }
@@ -90,14 +90,14 @@
 }
 
 .vtable-chip-name {
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #5A5751;
 }
 
 .vtable-group-note {
   display: block;
   margin-top: 14px;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #C6C2BA;
 }
 
@@ -125,18 +125,18 @@
 }
 
 .vtable-cta-title {
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
   color: #2F2E2F;
 }
 
 .vtable-cta-sub {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #A8A59E;
 }
 
 .vtable-cta-arrow {
-  font-size: 36px;
+  font-size: var(--fs-36);
   color: #C6C2BA;
   line-height: 1;
 }
@@ -145,7 +145,7 @@
   display: block;
   margin-top: 28px;
   text-align: center;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #C6C2BA;
   line-height: 1.6;
 }

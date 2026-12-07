@@ -19,7 +19,7 @@
 
 .form-label {
   display: block;
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 600;
   color: #A8A59E;
   margin-bottom: 16px;
@@ -43,25 +43,25 @@
 }
 
 .form-picker-value {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #2F2E2F;
 }
 
 .form-picker-arrow {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #C6C2BA;
 }
 
 .form-input {
   flex: 1;
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #2F2E2F;
 }
 
 .form-picker-unit {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #C6C2BA;
 }
 
@@ -73,30 +73,30 @@
 }
 
 .result-caption {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #B08A93;
 }
 
 .result-total {
-  font-size: 72px;
+  font-size: var(--fs-72);
   font-weight: 800;
   color: #F2916B;
   line-height: 1.1;
 }
 
 .result-total.pending {
-  font-size: 40px;
+  font-size: var(--fs-40);
   color: #D8A48F;
 }
 
 .result-unit {
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 600;
   color: #B08A93;
 }
 
 .result-hint {
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #A8A59E;
   line-height: 1.5;
 }
@@ -108,12 +108,12 @@
 }
 
 .result-row {
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #2F2E2F;
 }
 
 .result-note {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #C0988A;
 }
 
@@ -130,14 +130,14 @@
 }
 
 .milkcalc-cta-text {
-  font-size: 27px;
+  font-size: var(--fs-27);
   font-weight: 700;
   color: #FB7F96;
 }
 
 .milkcalc-footer {
   text-align: center;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #C6C2BA;
   margin-top: 8px;
 }

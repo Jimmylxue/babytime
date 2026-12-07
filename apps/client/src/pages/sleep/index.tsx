@@ -15,10 +15,12 @@ import starPaleIcon from '../../assets/icons/star-pale.svg'
 import chevronGrayIcon from '../../assets/icons/chevron-gray.svg'
 import saveWhiteIcon from '../../assets/icons/save-solid-white.svg'
 import { getSleepRange } from '../record/components/timeUtils'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 // 睡眠记录独立设计页：入睡/起床时间 + 自动时长，与喂奶独立页同模式
 export default function SleepPage() {
+  const seniorMode = useSeniorMode()
   const router = useRouter()
   const { babyId, id } = router.params
   const isEdit = !!id
@@ -104,7 +106,7 @@ export default function SleepPage() {
   }
 
   return (
-    <View className="sleep-page">
+    <View className={`sleep-page${seniorMode ? ' senior-mode' : ''}`}>
       <View className="sleep-hero">
         <View className="sleep-hero-title-row">
           <Text className="sleep-hero-emoji">😴</Text>

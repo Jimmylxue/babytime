@@ -30,7 +30,7 @@
 }
 
 .edit-currency {
-  font-size: 34px;
+  font-size: var(--fs-34);
   font-weight: 700;
   color: #C97B8E;
   flex-shrink: 0;
@@ -39,7 +39,7 @@
 .edit-amount-input {
   width: 300px;
   height: 112px;
-  font-size: 60px;
+  font-size: var(--fs-60);
   font-weight: 800;
   color: #8C5B6B;
   text-align: center;
@@ -55,7 +55,7 @@
 .edit-amount-hint {
   display: block;
   margin-top: 16px;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #B98E9B;
 }
 
@@ -76,13 +76,13 @@
 }
 
 .edit-card-title {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 800;
   color: #33272B;
 }
 
 .edit-card-sub {
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #A99AA0;
 }
 
@@ -126,7 +126,7 @@
 
 .edit-category-label {
   margin-top: 8px;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #6F6568;
   line-height: 1.2;
 
@@ -146,7 +146,7 @@
   background: linear-gradient(135deg, #FF9CB0 0%, #F0607E 100%);
   border: 2px solid #FFFFFF;
   color: #FFFFFF;
-  font-size: 17px;
+  font-size: var(--fs-17);
   line-height: 28px;
   text-align: center;
   box-sizing: content-box;
@@ -192,13 +192,13 @@
 }
 
 .edit-row-label {
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 600;
   color: #3A3336;
 }
 
 .edit-row-optional {
-  font-size: 18px;
+  font-size: var(--fs-18);
   color: #B7A5AA;
 }
 
@@ -209,13 +209,13 @@
 }
 
 .edit-row-value-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #8E6A74;
   font-variant-numeric: tabular-nums;
 }
 
 .edit-row-arrow {
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #C9C3C9;
   line-height: 1;
 }
@@ -226,7 +226,7 @@
   padding: 0 22px;
   border-radius: 20px;
   background: #FBF7F7;
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #3A3336;
   box-sizing: border-box;
 }
@@ -266,7 +266,7 @@
 }
 
 .edit-unit-chip-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #6F6568;
 
   &.is-active {
@@ -281,7 +281,7 @@
   padding: 18px 22px;
   border-radius: 20px;
   background: #FBF7F7;
-  font-size: 24px;
+  font-size: var(--fs-24);
   line-height: 1.55;
   color: #3A3336;
   box-sizing: border-box;
@@ -290,7 +290,7 @@
 .edit-counter {
   display: block;
   text-align: right;
-  font-size: 18px;
+  font-size: var(--fs-18);
   color: #C0B2B7;
 }
 
@@ -323,7 +323,7 @@
 }
 
 .edit-save-text {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: 1px;
@@ -351,7 +351,7 @@
 }
 
 .edit-delete-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 600;
   color: #E06480;
 }
@@ -396,14 +396,14 @@
 }
 
 .edit-state-title {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 800;
   color: #3A3336;
 }
 
 .edit-state-desc {
   margin-top: 10px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #A99AA0;
 }
 
@@ -420,7 +420,7 @@
 }
 
 .edit-state-btn-text {
-  font-size: 27px;
+  font-size: var(--fs-27);
   font-weight: 700;
   color: #FFFFFF;
 }

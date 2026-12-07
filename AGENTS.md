@@ -26,5 +26,6 @@
 - 生产 SQL 一律用 `run-sql.sh` 执行（执行即登记，库内 `sql_migrations` 表防重复），禁止绕过脚本手动 `mysql < file`；脚本只用于登记历史人工执行过的文件
 - 新增迁移 SQL 尽量写成幂等：`CREATE TABLE IF NOT EXISTS`、`INSERT ... WHERE NOT EXISTS`、加索引前注明先 SHOW INDEX 预检——防止误重复执行造成数据问题
 - 疫苗计划表唯一数据源在 `packages/shared/src/vaccineSchedule.ts`，前后端都从这里 import，禁止再出现第二份拷贝
+- 小程序样式字号一律写 `font-size: var(--fs-N)`（N = 750 设计稿 px 值），禁止写死 `font-size: Npx/Nrpx`——大字模式（老年模式）依赖这套变量。需要新字号时，在 `app.scss` 的 `page` 与 `.senior-mode` 两组变量里同时补一条；新页面根节点要按 `seniorMode ? ' senior-mode' : ''` 挂 class（参照任意页面根节点写法）
 - 部署入口：服务端 `bash server.sh`、小程序 `bash mini.sh`（两者都会先 `pnpm install` 并编译 shared 包）
 - 测试策略：本项目当前不写自动化测试（用户 2026-09 决定暂缓），行为验证用打桩脚本（参照 todo.md 中 /tmp/verify-* 的做法），不要主动引入测试框架

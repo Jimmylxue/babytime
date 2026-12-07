@@ -28,9 +28,11 @@ import WhoSection from './components/WhoSection'
 import DailyBarChart from './components/DailyBarChart'
 import GrowthTrendChart from './components/GrowthTrendChart'
 import TemperatureChart from './components/TemperatureChart'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 export default function StatsPage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby } = useBabyStore()
 	const {
@@ -270,7 +272,7 @@ export default function StatsPage() {
 	}
 
 	return (
-		<View className="page">
+		<View className={`page${seniorMode ? ' senior-mode' : ''}`}>
 			{/* 未登录或未创建宝宝时，正在展示示例数据 */}
 			{(!isLoggedIn || !currentBaby) && (
 				<View className="demo-banner">

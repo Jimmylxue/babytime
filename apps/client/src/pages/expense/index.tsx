@@ -18,6 +18,7 @@ import walletIcon from '../../assets/expense-icons/wallet.svg'
 import emptyWalletIcon from '../../assets/expense-icons/empty-wallet.svg'
 import downloadIcon from '../../assets/icons/download.svg'
 import plusWhiteIcon from '../../assets/icons/plus-white.svg'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 const PAGE_SIZE = 50
@@ -111,6 +112,7 @@ function mergeItems(previous: Expense[], next: Expense[]): Expense[] {
 }
 
 export default function ExpensePage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn, userInfo } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const [month, setMonth] = useState(currentMonth())
@@ -384,7 +386,7 @@ export default function ExpensePage() {
 	}
 
 	return (
-		<View className='expense-page'>
+		<View className={`expense-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className='expense-topbar'>
 				<View className='month-switch'>
 					<View

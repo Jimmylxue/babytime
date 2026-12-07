@@ -12,11 +12,111 @@ $border: #F0EDE6;
 $success: #82D0B4;
 $warning: #FFC570;
 
+/**
+ * 全局字号变量（大字模式 / 老年模式）
+ *
+ * 页面样式里的 font-size 一律通过 var(--fs-N) 取值：
+ * - page 上的默认值 = 设计稿原字号，未开启大字模式时视觉与原版完全一致
+ * - 开启后页面根节点追加 .senior-mode，覆盖为放大字号：
+ *   15–34 → ×1.25，36–48 → ×1.12，50 及以上不放大（大数字/装饰图标）
+ * - 新增字号时，在 page 与 .senior-mode 两组里同时补一条
+ */
+page {
+  --fs-15: 15rpx;
+  --fs-17: 17rpx;
+  --fs-18: 18rpx;
+  --fs-19: 19rpx;
+  --fs-20: 20rpx;
+  --fs-21: 21rpx;
+  --fs-22: 22rpx;
+  --fs-23: 23rpx;
+  --fs-24: 24rpx;
+  --fs-25: 25rpx;
+  --fs-26: 26rpx;
+  --fs-27: 27rpx;
+  --fs-28: 28rpx;
+  --fs-29: 29rpx;
+  --fs-30: 30rpx;
+  --fs-31: 31rpx;
+  --fs-32: 32rpx;
+  --fs-33: 33rpx;
+  --fs-34: 34rpx;
+  --fs-36: 36rpx;
+  --fs-38: 38rpx;
+  --fs-40: 40rpx;
+  --fs-42: 42rpx;
+  --fs-44: 44rpx;
+  --fs-46: 46rpx;
+  --fs-48: 48rpx;
+  --fs-50: 50rpx;
+  --fs-52: 52rpx;
+  --fs-54: 54rpx;
+  --fs-56: 56rpx;
+  --fs-60: 60rpx;
+  --fs-64: 64rpx;
+  --fs-68: 68rpx;
+  --fs-72: 72rpx;
+  --fs-80: 80rpx;
+  --fs-88: 88rpx;
+  --fs-90: 90rpx;
+  --fs-92: 92rpx;
+  --fs-96: 96rpx;
+  --fs-100: 100rpx;
+  --fs-108: 108rpx;
+}
+
+.senior-mode {
+  --fs-15: 19rpx;
+  --fs-17: 21rpx;
+  --fs-18: 23rpx;
+  --fs-19: 24rpx;
+  --fs-20: 25rpx;
+  --fs-21: 26rpx;
+  --fs-22: 28rpx;
+  --fs-23: 29rpx;
+  --fs-24: 30rpx;
+  --fs-25: 31rpx;
+  --fs-26: 33rpx;
+  --fs-27: 34rpx;
+  --fs-28: 35rpx;
+  --fs-29: 36rpx;
+  --fs-30: 38rpx;
+  --fs-31: 39rpx;
+  --fs-32: 40rpx;
+  --fs-33: 41rpx;
+  --fs-34: 43rpx;
+  --fs-36: 40rpx;
+  --fs-38: 43rpx;
+  --fs-40: 45rpx;
+  --fs-42: 47rpx;
+  --fs-44: 49rpx;
+  --fs-46: 52rpx;
+  --fs-48: 54rpx;
+  --fs-50: 50rpx;
+  --fs-52: 52rpx;
+  --fs-54: 54rpx;
+  --fs-56: 56rpx;
+  --fs-60: 60rpx;
+  --fs-64: 64rpx;
+  --fs-68: 68rpx;
+  --fs-72: 72rpx;
+  --fs-80: 80rpx;
+  --fs-88: 88rpx;
+  --fs-90: 90rpx;
+  --fs-92: 92rpx;
+  --fs-96: 96rpx;
+  --fs-100: 100rpx;
+  --fs-108: 108rpx;
+
+  // 兜底：没有显式字号的文本跟随根字号一起放大
+  font-size: var(--fs-28);
+}
+
 page {
   font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'Helvetica Neue', sans-serif;
   background-color: $bg;
   color: $text;
-  font-size: 28px;
+  font-size: var(--fs-28);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -71,7 +171,7 @@ page {
   justify-content: center;
   height: 96px;
   border-radius: 48px;
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 600;
   transition: all 0.3s ease;
 }
@@ -93,7 +193,7 @@ page {
 }
 
 .section-title {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 700;
   color: $text;
   margin-bottom: 24px;

@@ -18,7 +18,7 @@
 }
 
 .health-state-text {
-	font-size: 26px;
+	font-size: var(--fs-26);
 	color: #A08E94;
 }
 
@@ -33,7 +33,7 @@
 
 .health-empty-title {
 	display: block;
-	font-size: 30px;
+	font-size: var(--fs-30);
 	font-weight: 700;
 	color: #33272B;
 }
@@ -41,7 +41,7 @@
 .health-empty-desc {
 	display: block;
 	margin-top: 12px;
-	font-size: 24px;
+	font-size: var(--fs-24);
 	color: #A08E94;
 	line-height: 1.6;
 }
@@ -55,7 +55,7 @@
 }
 
 .health-empty-btn-text {
-	font-size: 26px;
+	font-size: var(--fs-26);
 	color: #fff;
 	font-weight: 600;
 }
@@ -87,14 +87,14 @@
 }
 
 .health-section-title {
-	font-size: 27px;
+	font-size: var(--fs-27);
 	font-weight: 700;
 	color: #33272B;
 }
 
 .health-section-sub {
 	margin-left: auto;
-	font-size: 21px;
+	font-size: var(--fs-21);
 	color: #B8A99A;
 }
 
@@ -126,7 +126,7 @@
 
 .health-empty-line {
 	display: block;
-	font-size: 24px;
+	font-size: var(--fs-24);
 	color: #A08E94;
 }
 
@@ -135,7 +135,7 @@
 }
 
 .health-link-text {
-	font-size: 23px;
+	font-size: var(--fs-23);
 	color: #F0607E;
 	font-weight: 600;
 }
@@ -154,7 +154,7 @@
 }
 
 .health-active-badge {
-	font-size: 20px;
+	font-size: var(--fs-20);
 	color: #C8842E;
 	background: #FFEEDB;
 	padding: 4px 12px;
@@ -164,13 +164,13 @@
 
 .health-active-time {
 	margin-left: auto;
-	font-size: 20px;
+	font-size: var(--fs-20);
 	color: #B8A99A;
 }
 
 .health-active-summary {
 	display: block;
-	font-size: 26px;
+	font-size: var(--fs-26);
 	color: #3A2E33;
 	font-weight: 600;
 	line-height: 1.5;
@@ -182,7 +182,7 @@
 	padding: 14px 16px;
 	border-radius: 12px;
 	background: #FFF3E6;
-	font-size: 22px;
+	font-size: var(--fs-22);
 	color: #C8842E;
 	line-height: 1.6;
 }
@@ -200,7 +200,7 @@
 }
 
 .health-copy-text {
-	font-size: 23px;
+	font-size: var(--fs-23);
 	color: #7A6A70;
 	font-weight: 600;
 }
@@ -213,21 +213,21 @@
 }
 
 .health-episode-when {
-	font-size: 24px;
+	font-size: var(--fs-24);
 	color: #5A4E53;
 	font-weight: 600;
 }
 
 .health-episode-peak {
 	margin-left: auto;
-	font-size: 23px;
+	font-size: var(--fs-23);
 	color: #C8842E;
 	font-weight: 600;
 }
 
 .health-episode-detail {
 	display: block;
-	font-size: 21px;
+	font-size: var(--fs-21);
 	color: #A08E94;
 	line-height: 1.55;
 }
@@ -245,7 +245,7 @@
 
 .health-stool-num {
 	display: block;
-	font-size: 34px;
+	font-size: var(--fs-34);
 	font-weight: 800;
 	color: #B08968;
 	line-height: 1.1;
@@ -254,7 +254,7 @@
 .health-stool-label {
 	display: block;
 	margin-top: 6px;
-	font-size: 20px;
+	font-size: var(--fs-20);
 	color: #A08E94;
 }
 
@@ -263,7 +263,7 @@
 	margin-top: 18px;
 	padding-top: 16px;
 	border-top: 1px solid #F8F1F3;
-	font-size: 23px;
+	font-size: var(--fs-23);
 	color: #5A4E53;
 	text-align: center;
 }
@@ -279,7 +279,7 @@
 	padding: 14px 16px;
 	border-radius: 12px;
 	background: #FFF6EC;
-	font-size: 21px;
+	font-size: var(--fs-21);
 	color: #C8842E;
 	line-height: 1.6;
 }
@@ -287,7 +287,7 @@
 .health-disclaimer {
 	display: block;
 	margin-top: 20px;
-	font-size: 20px;
+	font-size: var(--fs-20);
 	color: #B8A9AE;
 	line-height: 1.75;
 }

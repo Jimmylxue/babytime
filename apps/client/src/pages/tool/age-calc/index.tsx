@@ -5,6 +5,7 @@ import { useAuthStore } from '../../../stores/authStore'
 import { useBabyStore } from '../../../stores/babyStore'
 import { formatDate } from '../../../utils/date'
 import { trackEvent } from '../../../utils/request'
+import { useSeniorMode } from '../../../stores/settingsStore'
 import './index.scss'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -52,6 +53,7 @@ function calcAgeDetail(birthday: string) {
 }
 
 export default function AgeCalcPage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const [birthday, setBirthday] = useState('')
@@ -80,7 +82,7 @@ export default function AgeCalcPage() {
 	const result = birthday ? calcAgeDetail(birthday) : null
 
 	return (
-		<View className="agecalc-page">
+		<View className={`agecalc-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="agecalc-card form-card">
 				<Text className="form-label">宝宝出生日期</Text>
 				<Picker

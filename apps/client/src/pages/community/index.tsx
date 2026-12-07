@@ -8,6 +8,7 @@ import {
 } from '../../utils/request';
 import CommunityPostCard from '../../components/CommunityPostCard';
 import { getSystemConfig } from '../../utils/systemConfig';
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss';
 
 const PAGE_SIZE = 10;
@@ -16,6 +17,7 @@ const REPORT_LABELS = ['垃圾广告', '不友善内容', '侵犯隐私', '其�
 const REPORT_CODES = ['spam', 'abuse', 'privacy', 'other'] as const;
 
 export default function CommunityPage() {
+  const seniorMode = useSeniorMode()
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -128,7 +130,7 @@ export default function CommunityPage() {
   };
 
   return (
-    <View className="community-page">
+    <View className={`community-page${seniorMode ? ' senior-mode' : ''}`}>
       <Text className="community-note">
         公开瞬间由宝宝创建者主动分享，请尊重每个家庭的隐私
       </Text>

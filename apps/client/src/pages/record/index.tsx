@@ -59,6 +59,7 @@ import MedicineForm, {
 } from './components/MedicineForm'
 import VaccineForm from './components/VaccineForm'
 import OutdoorForm from './components/OutdoorForm'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 const recordTypes = {
@@ -115,6 +116,7 @@ const typeSubtitles: Record<string, string> = {
 }
 
 export default function RecordPage() {
+	const seniorMode = useSeniorMode()
 	const router = useRouter()
 	const { type = 'feeding', babyId, id, metric, scheduleItemId } = router.params
 	const isEdit = !!id
@@ -337,7 +339,7 @@ export default function RecordPage() {
 	}
 
 	return (
-		<View className="record-page">
+		<View className={`record-page${seniorMode ? ' senior-mode' : ''}`}>
 			{/* Hero 头部：插画/emoji + 标题 + 星光 + 副标题 + 历史入口 */}
 			<View className="record-hero">
 				{type === 'diaper' ? (

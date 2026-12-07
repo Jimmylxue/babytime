@@ -11,6 +11,7 @@ import {
 	getCheckupReferenceDate,
 	type CheckupScheduleItem,
 } from '@baby-time/shared'
+import { useSeniorMode } from '../../../stores/settingsStore'
 import './index.scss'
 
 // 儿保体检时间表：与国家免疫规划的疫苗时间轴互补（那张管打针，这张管体检）。
@@ -30,6 +31,7 @@ function loadDone(): DoneMap {
 }
 
 export default function CheckupPage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const [done, setDone] = useState<DoneMap>({})
@@ -93,7 +95,7 @@ export default function CheckupPage() {
 	const doneCount = rows.filter(r => r.isDone).length
 
 	return (
-		<View className="ck-page">
+		<View className={`ck-page${seniorMode ? ' senior-mode' : ''}`}>
 			<ScrollView scrollY className="ck-scroll">
 				{/* 未建档提示：时间表本身有参考价值，所以不遮挡，只在顶部提醒 */}
 				{isLoggedIn && !hasBaby && (

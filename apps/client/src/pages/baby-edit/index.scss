@@ -26,7 +26,7 @@
 }
 
 .edit-back-icon {
-  font-size: 40px;
+  font-size: var(--fs-40);
   font-weight: 700;
   color: #4A3B3B;
   line-height: 1;
@@ -48,7 +48,7 @@
 
 .edit-title {
   display: block;
-  font-size: 44px;
+  font-size: var(--fs-44);
   font-weight: 800;
   color: #3A2E2E;
   letter-spacing: 2px;
@@ -57,7 +57,7 @@
 .edit-subtitle {
   display: block;
   margin-top: 16px;
-  font-size: 25px;
+  font-size: var(--fs-25);
   color: #A79292;
   letter-spacing: 1px;
 }
@@ -94,7 +94,7 @@
 }
 
 .edit-label {
-  font-size: 29px;
+  font-size: var(--fs-29);
   font-weight: 700;
   color: #3A2E2E;
 }
@@ -129,7 +129,7 @@
 }
 
 .avatar-upload-text {
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #FD7690;
 }
 
@@ -173,7 +173,7 @@
 }
 
 .avatar-check-icon {
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #fff;
   font-weight: 700;
 }
@@ -190,7 +190,7 @@
 
 .nickname-input {
   flex: 1;
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #3A2E2E;
 }
 
@@ -199,7 +199,7 @@
 }
 
 .nickname-count {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #C0BBB5;
 }
 
@@ -233,7 +233,7 @@
 }
 
 .gender-text {
-  font-size: 29px;
+  font-size: var(--fs-29);
   color: #8E8B82;
   font-weight: 600;
 }
@@ -261,7 +261,7 @@
 
 .date-field-text {
   flex: 1;
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #3A2E2E;
 
   &.placeholder {
@@ -270,7 +270,7 @@
 }
 
 .date-field-arrow {
-  font-size: 36px;
+  font-size: var(--fs-36);
   color: #C9C4BE;
 }
 
@@ -299,7 +299,7 @@
 
 .birth-info-input {
   flex: 1;
-  font-size: 27px;
+  font-size: var(--fs-27);
   color: #3A2E2E;
 }
 
@@ -329,7 +329,7 @@
 }
 
 .edit-submit-text {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: 2px;

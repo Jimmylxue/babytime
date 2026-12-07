@@ -27,7 +27,7 @@
 }
 
 .community-avatar-text {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -41,7 +41,7 @@
 }
 
 .community-name {
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
   color: #4A3B3B;
   overflow: hidden;
@@ -51,21 +51,21 @@
 
 .community-time {
   margin-top: 6px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #C4AEAE;
 }
 
 .community-report {
   flex-shrink: 0;
   padding: 10px 0 10px 20px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #C4AEAE;
 }
 
 .community-content {
   display: block;
   margin-top: 18px;
-  font-size: 28px;
+  font-size: var(--fs-28);
   line-height: 1.65;
   color: #453434;
   white-space: pre-wrap;
@@ -93,7 +93,7 @@
 }
 
 .community-action-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #A79292;
 }
 

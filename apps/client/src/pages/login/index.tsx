@@ -11,9 +11,11 @@ import editIcon from '../../assets/icons/edit.svg'
 import trendingUpIcon from '../../assets/icons/trending-up.svg'
 import familyIcon from '../../assets/icons/family.svg'
 import messageCircleIcon from '../../assets/icons/message-circle.svg'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 export default function LoginPage() {
+	const seniorMode = useSeniorMode()
 	const router = useRouter()
 	const [loading, setLoading] = useState(false)
 	const [agreed, setAgreed] = useState(false)
@@ -78,7 +80,7 @@ export default function LoginPage() {
 	}
 
 	return (
-		<View className="login-page">
+		<View className={`login-page${seniorMode ? ' senior-mode' : ''}`}>
 			{/* 背景装饰 */}
 			<View className="login-deco login-deco-a" />
 			<View className="login-deco login-deco-b" />

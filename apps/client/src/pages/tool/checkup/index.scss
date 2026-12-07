@@ -31,7 +31,7 @@
 
 .ck-hero-num {
 	display: block;
-	font-size: 40px;
+	font-size: var(--fs-40);
 	font-weight: 800;
 	color: #5A86B8;
 	line-height: 1.1;
@@ -44,14 +44,14 @@
 .ck-hero-label {
 	display: block;
 	margin-top: 8px;
-	font-size: 20px;
+	font-size: var(--fs-20);
 	color: #8A9BAA;
 }
 
 .ck-hero-hint {
 	display: block;
 	margin-top: 18px;
-	font-size: 21px;
+	font-size: var(--fs-21);
 	color: #8A9BAA;
 	text-align: center;
 	line-height: 1.5;
@@ -108,7 +108,7 @@
 }
 
 .ck-node-check {
-	font-size: 15px;
+	font-size: var(--fs-15);
 	color: #fff;
 	line-height: 1;
 }
@@ -141,13 +141,13 @@
 }
 
 .ck-age {
-	font-size: 21px;
+	font-size: var(--fs-21);
 	color: #8A9BAA;
 	font-weight: 600;
 }
 
 .ck-badge {
-	font-size: 18px;
+	font-size: var(--fs-18);
 	padding: 3px 9px;
 	border-radius: 6px;
 	font-weight: 600;
@@ -170,7 +170,7 @@
 
 .ck-title {
 	display: block;
-	font-size: 26px;
+	font-size: var(--fs-26);
 	color: #3A2E33;
 	font-weight: 600;
 	line-height: 1.4;
@@ -179,7 +179,7 @@
 .ck-focus {
 	display: block;
 	margin-top: 8px;
-	font-size: 21px;
+	font-size: var(--fs-21);
 	color: #A08E94;
 	line-height: 1.55;
 }
@@ -187,7 +187,7 @@
 .ck-date {
 	display: block;
 	margin-top: 10px;
-	font-size: 20px;
+	font-size: var(--fs-20);
 	color: #B8A99A;
 
 	&.overdue {
@@ -198,7 +198,7 @@
 .ck-disclaimer {
 	display: block;
 	margin-top: 24px;
-	font-size: 20px;
+	font-size: var(--fs-20);
 	color: #B8A9AE;
 	line-height: 1.75;
 }
@@ -216,7 +216,7 @@
 }
 
 .ck-notice-text {
-	font-size: 22px;
+	font-size: var(--fs-22);
 	color: #C8842E;
 	line-height: 1.5;
 }

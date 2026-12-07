@@ -68,7 +68,7 @@
 
 .home-topbar-title {
   color: #33272B;
-  font-size: 36px;
+  font-size: var(--fs-36);
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -83,7 +83,7 @@
   display: block;
   margin-top: 4px;
   color: #BCA4AC;
-  font-size: 23px;
+  font-size: var(--fs-23);
   letter-spacing: 1px;
 }
 
@@ -107,7 +107,7 @@
 
 .daily-pill-text {
   color: #F25E7E;
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 600;
 }
 
@@ -131,12 +131,12 @@
 }
 
 .demo-banner-emoji {
-  font-size: 28px;
+  font-size: var(--fs-28);
 }
 
 .demo-banner-text {
   flex: 1;
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #8A6D3B;
   line-height: 1.4;
 }
@@ -150,7 +150,7 @@
 }
 
 .demo-banner-btn-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -174,7 +174,7 @@
 
 .ebs-title {
   margin-top: 54px;
-  font-size: 38px;
+  font-size: var(--fs-38);
   font-weight: 800;
   color: #3A3A3C;
   text-align: center;
@@ -188,7 +188,7 @@
 }
 
 .ebs-desc-line {
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #9C9993;
   line-height: 1.85;
   text-align: center;
@@ -218,7 +218,7 @@
 }
 
 .ebs-cta-text {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 600;
   color: #FFFFFF;
   letter-spacing: 2px;
@@ -264,14 +264,14 @@
 
 .ebs-feature-name {
   margin-top: 18px;
-  font-size: 27px;
+  font-size: var(--fs-27);
   font-weight: 600;
   color: #3A3A3C;
 }
 
 .ebs-feature-desc {
   margin-top: 8px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #B8B5AE;
 }
 
@@ -301,7 +301,7 @@
 }
 
 .frg-badge-text {
-  font-size: 20px;
+  font-size: var(--fs-20);
   font-weight: 600;
   color: #ffffff;
   letter-spacing: 1px;
@@ -309,7 +309,7 @@
 
 .frg-title {
   flex: 1;
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 800;
   color: #3a3a3c;
 }
@@ -324,14 +324,14 @@
 }
 
 .frg-close-icon {
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #c4c0ba;
 }
 
 .frg-desc {
   display: block;
   margin-top: 16px;
-  font-size: 24px;
+  font-size: var(--fs-24);
   line-height: 1.7;
   color: #8c8780;
 }
@@ -354,19 +354,19 @@
 }
 
 .frg-primary-emoji {
-  font-size: 34px;
+  font-size: var(--fs-34);
 }
 
 .frg-primary-text {
   flex: 1;
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 600;
   color: #ffffff;
   letter-spacing: 1px;
 }
 
 .frg-primary-arrow {
-  font-size: 34px;
+  font-size: var(--fs-34);
   color: rgba(255, 255, 255, 0.85);
 }
 
@@ -379,7 +379,7 @@
 }
 
 .frg-secondary-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #b08a92;
   text-decoration: underline;
 }
@@ -486,7 +486,7 @@
 .baby-name {
   overflow: hidden;
   color: #33272B;
-  font-size: 34px;
+  font-size: var(--fs-34);
   font-weight: 700;
   letter-spacing: 0.5px;
   text-overflow: ellipsis;
@@ -522,7 +522,7 @@
 }
 
 .baby-gender-icon {
-  font-size: 20px;
+  font-size: var(--fs-20);
   font-weight: 700;
   line-height: 1;
 }
@@ -531,7 +531,7 @@
   display: block;
   margin-top: 6px;
   color: #F0607E;
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 600;
   letter-spacing: 0.5px;
 }
@@ -540,7 +540,7 @@
   display: block;
   margin-top: 5px;
   color: #9C948D;
-  font-size: 20px;
+  font-size: var(--fs-20);
 
   &.fever-low {
     color: #D98A36;
@@ -562,7 +562,7 @@
 }
 
 .baby-streak-text {
-  font-size: 19px;
+  font-size: var(--fs-19);
   color: #D4748E;
   font-weight: 600;
   line-height: 1.4;
@@ -574,7 +574,7 @@
   border-radius: 8px;
   background: rgba(45, 42, 46, 0.07);
   color: #8E8B82;
-  font-size: 19px;
+  font-size: var(--fs-19);
 }
 
 // 未建档时的「去创建」按钮
@@ -587,7 +587,7 @@
 }
 
 .baby-create-btn-text {
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -615,7 +615,7 @@
 
 .baby-metric-label {
   color: #A99AA3;
-  font-size: 20px;
+  font-size: var(--fs-20);
 }
 
 .baby-metric-value {
@@ -627,14 +627,14 @@
 .baby-metric-num {
   white-space: nowrap;
   color: #33272B;
-  font-size: 34px;
+  font-size: var(--fs-34);
   font-weight: 700;
 }
 
 .baby-metric-unit {
   margin-left: 3px;
   color: #A99AA3;
-  font-size: 20px;
+  font-size: var(--fs-20);
   font-weight: 600;
 }
 
@@ -648,7 +648,7 @@
   display: block;
   margin-top: 5px;
   color: #E0678C;
-  font-size: 22px;
+  font-size: var(--fs-22);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -701,14 +701,14 @@
 
 .vaccine-reminder-title {
   color: #6f7d66;
-  font-size: 22px;
+  font-size: var(--fs-22);
   font-weight: 500;
 }
 
 .vaccine-days {
   margin-left: 12px;
   color: #4c9b57;
-  font-size: 21px;
+  font-size: var(--fs-21);
   font-weight: 600;
 
   &.off {
@@ -725,7 +725,7 @@
   margin-top: 7px;
   overflow: hidden;
   color: #39432f;
-  font-size: 23px;
+  font-size: var(--fs-23);
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -735,7 +735,7 @@
   display: block;
   margin-top: 7px;
   color: #657161;
-  font-size: 22px;
+  font-size: var(--fs-22);
   line-height: 1.4;
 }
 
@@ -755,7 +755,7 @@
 
 .vaccine-plan-btn-text {
   color: #3f7c33;
-  font-size: 21px;
+  font-size: var(--fs-21);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -764,7 +764,7 @@
   margin-left: 4px;
   color: #3f7c33;
   font-family: Arial, sans-serif;
-  font-size: 25px;
+  font-size: var(--fs-25);
   font-weight: 600;
 }
 
@@ -851,7 +851,7 @@
 .now-insight {
   display: block;
   color: #3a2e33;
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 600;
   line-height: 1.35;
 }
@@ -860,7 +860,7 @@
   display: block;
   margin-top: 7px;
   color: #a38b92;
-  font-size: 22px;
+  font-size: var(--fs-22);
   line-height: 1.5;
 }
 
@@ -877,7 +877,7 @@
 
 .now-handoff-text {
   color: #F0607E;
-  font-size: 23px;
+  font-size: var(--fs-23);
   font-weight: 600;
 }
 
@@ -885,7 +885,7 @@
   margin-left: 4px;
   color: #F0607E;
   font-family: Arial, sans-serif;
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 600;
 }
 
@@ -899,7 +899,7 @@
 }
 
 .handoff-title {
-  font-size: 34px;
+  font-size: var(--fs-34);
   font-weight: 700;
   color: #2d2a2e;
 }
@@ -907,7 +907,7 @@
 .handoff-desc {
   display: block;
   margin-top: 8px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #a8a59e;
 }
 
@@ -928,14 +928,14 @@
 
 .handoff-row-label {
   flex-shrink: 0;
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #9c948d;
 }
 
 .handoff-row-value {
   flex: 1;
   text-align: right;
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 600;
   line-height: 1.45;
   color: #33272b;
@@ -944,7 +944,7 @@
 .handoff-note {
   display: block;
   padding: 20px 0 8px;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #b7ada6;
 }
 
@@ -981,7 +981,7 @@
 }
 
 .handoff-btn-text {
-  font-size: 28px;
+  font-size: var(--fs-28);
 
   &.ghost {
     font-weight: 600;
@@ -1022,7 +1022,7 @@
 
 .section-label {
   color: #33272B;
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 600;
   letter-spacing: 0.5px;
 }
@@ -1045,7 +1045,7 @@
 .section-side-text {
   overflow: hidden;
   color: #BCA4AC;
-  font-size: 22px;
+  font-size: var(--fs-22);
   white-space: nowrap;
 }
 
@@ -1109,7 +1109,7 @@
 
 .action-text {
   color: #4A4247;
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 400;
 }
 
@@ -1124,7 +1124,7 @@
   border-radius: 16px;
   background: #fff0f4;
   color: #b85d72;
-  font-size: 22px;
+  font-size: var(--fs-22);
 }
 
 .review-reminder-entry.enabled {
@@ -1156,11 +1156,11 @@
 }
 
 .today-chip-emoji {
-  font-size: 28px;
+  font-size: var(--fs-28);
 }
 
 .today-chip-text {
-  font-size: 25px;
+  font-size: var(--fs-25);
   color: #6D5A55;
   font-weight: 600;
 }
@@ -1168,7 +1168,7 @@
 .today-empty-tip {
   display: block;
   margin-top: 14px;
-  font-size: 25px;
+  font-size: var(--fs-25);
   color: #B8A99A;
 }
 
@@ -1226,7 +1226,7 @@
 .t-food .stat-value { color: #f0a44a; }
 
 .stat-icon {
-  font-size: 40px;
+  font-size: var(--fs-40);
 }
 
 .stat-main {
@@ -1249,20 +1249,20 @@
 }
 
 .stat-label {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 600;
   color: #2D2A2E;
   margin-right: 12px;
 }
 
 .stat-value {
-  font-size: 36px;
+  font-size: var(--fs-36);
   font-weight: 700;
   color: #FFA5B4;
 }
 
 .stat-unit {
-  font-size: 22px;
+  font-size: var(--fs-22);
   font-weight: 500;
   margin-left: 4px;
 }
@@ -1276,14 +1276,14 @@
 }
 
 .stat-detail {
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #2D2A2E;
   font-weight: 600;
   text-align: right;
 }
 
 .stat-sub {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #8E8B82;
   margin-top: 6px;
   text-align: right;
@@ -1292,7 +1292,7 @@
 .stat-arrow {
   margin-left: 16px;
   color: #D4D2CD;
-  font-size: 40px;
+  font-size: var(--fs-40);
   font-family: Arial, sans-serif;
   padding-bottom: 6px;
 }
@@ -1341,7 +1341,7 @@
 }
 
 .sheet-title {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 600;
   color: #2D2A2E;
 }
@@ -1386,7 +1386,7 @@
 }
 
 .sheet-item-label {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #2D2A2E;
 }
 
@@ -1428,7 +1428,7 @@
 
 .add-guide-title {
   display: block;
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #2D2A2E;
   margin-bottom: 14px;
@@ -1436,7 +1436,7 @@
 
 .add-guide-desc {
   display: block;
-  font-size: 25px;
+  font-size: var(--fs-25);
   color: #8E8B82;
   line-height: 1.6;
   margin-bottom: 26px;
@@ -1453,7 +1453,7 @@
 }
 
 .add-guide-btn-text {
-  font-size: 27px;
+  font-size: var(--fs-27);
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -1506,7 +1506,7 @@
 }
 
 .moments-album-entry-text {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #F0607E;
   font-weight: 600;
 }
@@ -1573,11 +1573,11 @@
 }
 
 .moments-tail-icon {
-  font-size: 44px;
+  font-size: var(--fs-44);
 }
 
 .moments-tail-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #E89BB0;
   font-weight: 600;
 }
@@ -1593,11 +1593,11 @@
 }
 
 .moments-empty-icon {
-  font-size: 48px;
+  font-size: var(--fs-48);
 }
 
 .moments-empty-text {
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #B8909C;
   font-weight: 500;
   line-height: 1.5;
@@ -1631,7 +1631,7 @@
 }
 
 .today-glance-count {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #33272B;
   font-weight: 600;
   white-space: nowrap;
@@ -1640,7 +1640,7 @@
 .today-glance-breakdown {
   flex: 1;
   min-width: 0;
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #A08E94;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1648,7 +1648,7 @@
 }
 
 .today-glance-link {
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #F0607E;
   font-weight: 600;
   white-space: nowrap;
@@ -1681,7 +1681,7 @@
 }
 
 .food-observe-add-text {
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #F0607E;
   font-weight: 600;
 }
@@ -1709,7 +1709,7 @@
 
 .food-observe-name {
   display: block;
-  font-size: 25px;
+  font-size: var(--fs-25);
   color: #3A2E33;
   font-weight: 600;
 }
@@ -1717,14 +1717,14 @@
 .food-observe-desc {
   display: block;
   margin-top: 5px;
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #A08E94;
   line-height: 1.45;
 }
 
 .food-observe-day {
   flex-shrink: 0;
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #C98A9C;
   font-weight: 600;
 }
@@ -1732,6 +1732,6 @@
 .food-observe-more {
   display: block;
   margin-top: 12px;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #B8A99A;
 }

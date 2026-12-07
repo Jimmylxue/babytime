@@ -8,6 +8,7 @@ import { useBabyStore } from '../../../stores/babyStore'
 import { stoolAnalysisApi, trackEvent } from '../../../utils/request'
 import { chooseAndUploadImage } from '../../../utils/upload'
 import { calculateAge } from '../../../utils/date'
+import { useSeniorMode } from '../../../stores/settingsStore'
 import './index.scss'
 
 type StoolAnalysis = {
@@ -33,6 +34,7 @@ const riskLabels: Record<StoolAnalysis['riskLevel'], string> = {
 }
 
 export default function StoolAiPage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const [babiesLoaded, setBabiesLoaded] = useState(false)
@@ -114,7 +116,7 @@ export default function StoolAiPage() {
 	// 门禁在页面自身处理（分享/搜一搜可能直接落到本页，不经过工具 hub）
 	if (!isLoggedIn) {
 		return (
-			<View className="stoolai-page">
+			<View className={`stoolai-page${seniorMode ? ' senior-mode' : ''}`}>
 				<View className="stoolai-gate">
 					<Text className="stoolai-gate-emoji">💩</Text>
 					<Text className="stoolai-gate-title">登录后使用 AI 识别便便</Text>
@@ -129,7 +131,7 @@ export default function StoolAiPage() {
 
 	if (babiesLoaded && !currentBaby) {
 		return (
-			<View className="stoolai-page">
+			<View className={`stoolai-page${seniorMode ? ' senior-mode' : ''}`}>
 				<View className="stoolai-gate">
 					<Text className="stoolai-gate-emoji">🍼</Text>
 					<Text className="stoolai-gate-title">先创建宝宝档案</Text>
@@ -143,7 +145,7 @@ export default function StoolAiPage() {
 	}
 
 	return (
-		<View className="stoolai-page">
+		<View className={`stoolai-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="stoolai-header">
 				<Text className="stoolai-title">AI 识别便便</Text>
 				<Text className="stoolai-sub">

@@ -11,6 +11,7 @@ import { thumbUrl, THUMB_W } from '../../../utils/imageThumb';
 import { formatMomentTime } from '../../../utils/momentTime';
 import CommunityPostCard from '../../../components/CommunityPostCard';
 import { getSystemConfig } from '../../../utils/systemConfig';
+import { useSeniorMode } from '../../../stores/settingsStore'
 import './index.scss';
 
 const REPORT_LABELS = ['垃圾广告', '不友善内容', '侵犯隐私', '其他'];
@@ -23,6 +24,7 @@ interface ReplyTarget {
 }
 
 export default function CommunityDetailPage() {
+  const seniorMode = useSeniorMode()
   const router = useRouter();
   const id = router.params.id || '';
   const [post, setPost] = useState<CommunityPost | null>(null);
@@ -258,7 +260,7 @@ export default function CommunityDetailPage() {
 
   if (loading) {
     return (
-      <View className="cd-page">
+      <View className={`cd-page${seniorMode ? ' senior-mode' : ''}`}>
         <View className="cd-state">
           <Text className="cd-state-text">加载中...</Text>
         </View>
@@ -268,7 +270,7 @@ export default function CommunityDetailPage() {
 
   if (error || !post) {
     return (
-      <View className="cd-page">
+      <View className={`cd-page${seniorMode ? ' senior-mode' : ''}`}>
         <View className="cd-state">
           <Text className="cd-state-title">这条瞬间看不到啦</Text>
           <Text className="cd-state-desc">可能已被删除或设为私密</Text>
@@ -278,7 +280,7 @@ export default function CommunityDetailPage() {
   }
 
   return (
-    <View className="cd-page">
+    <View className={`cd-page${seniorMode ? ' senior-mode' : ''}`}>
       <CommunityPostCard
         post={post}
         onLike={handleLike}

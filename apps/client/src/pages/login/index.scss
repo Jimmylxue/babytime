@@ -81,7 +81,7 @@
 }
 
 .logo-icon {
-  font-size: 80px;
+  font-size: var(--fs-80);
 }
 
 .logo-icon-img {
@@ -90,7 +90,7 @@
 }
 
 .app-title {
-  font-size: 52px;
+  font-size: var(--fs-52);
   font-weight: 800;
   color: #2D2A2E;
   margin-bottom: 14px;
@@ -98,7 +98,7 @@
 }
 
 .app-subtitle {
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #8E8B82;
   letter-spacing: 4px;
 }
@@ -151,14 +151,14 @@
 }
 
 .feature-text {
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #2D2A2E;
   font-weight: 700;
   margin-bottom: 6px;
 }
 
 .feature-desc {
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #B8B5AC;
 }
 
@@ -191,7 +191,7 @@
 }
 
 .login-btn-text {
-  font-size: 34px;
+  font-size: var(--fs-34);
   font-weight: 700;
   color: #fff;
   letter-spacing: 2px;
@@ -202,7 +202,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #A8A59E;
   flex-wrap: wrap;
   animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
@@ -230,18 +230,18 @@
 }
 
 .checkbox-icon {
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #fff;
   font-weight: 700;
 }
 
 .agreement-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #A8A59E;
 }
 
 .agreement-link {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #FFA5B4;
 }
 

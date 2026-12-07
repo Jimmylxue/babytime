@@ -12,7 +12,7 @@
 }
 
 .vc-state-text {
-	font-size: 26px;
+	font-size: var(--fs-26);
 	color: #A08E94;
 }
 
@@ -28,7 +28,7 @@
 
 .vc-empty-title {
 	display: block;
-	font-size: 30px;
+	font-size: var(--fs-30);
 	font-weight: 700;
 	color: #33272B;
 }
@@ -36,7 +36,7 @@
 .vc-empty-desc {
 	display: block;
 	margin-top: 12px;
-	font-size: 24px;
+	font-size: var(--fs-24);
 	color: #A08E94;
 	line-height: 1.6;
 }
@@ -50,7 +50,7 @@
 }
 
 .vc-empty-btn-text {
-	font-size: 26px;
+	font-size: var(--fs-26);
 	color: #fff;
 	font-weight: 600;
 }
@@ -65,7 +65,7 @@
 }
 
 .vc-hero-label {
-	font-size: 24px;
+	font-size: var(--fs-24);
 	color: #B08A94;
 }
 
@@ -77,14 +77,14 @@
 }
 
 .vc-hero-num {
-	font-size: 56px;
+	font-size: var(--fs-56);
 	font-weight: 800;
 	color: #C94F70;
 	line-height: 1;
 }
 
 .vc-hero-total {
-	font-size: 26px;
+	font-size: var(--fs-26);
 	color: #C98A9C;
 	font-weight: 600;
 }
@@ -92,7 +92,7 @@
 .vc-hero-hint {
 	display: block;
 	margin-top: 14px;
-	font-size: 21px;
+	font-size: var(--fs-21);
 	color: #B08A94;
 	line-height: 1.6;
 }
@@ -129,7 +129,7 @@
 }
 
 .vc-section-title {
-	font-size: 26px;
+	font-size: var(--fs-26);
 	font-weight: 700;
 	color: #33272B;
 }
@@ -160,7 +160,7 @@
 
 .vc-row-name {
 	display: block;
-	font-size: 26px;
+	font-size: var(--fs-26);
 	color: #3A2E33;
 	font-weight: 600;
 	line-height: 1.4;
@@ -169,14 +169,14 @@
 .vc-row-date {
 	display: block;
 	margin-top: 6px;
-	font-size: 21px;
+	font-size: var(--fs-21);
 	color: #A08E94;
 }
 
 .vc-row-status {
 	flex-shrink: 0;
 	max-width: 300px;
-	font-size: 21px;
+	font-size: var(--fs-21);
 	line-height: 1.45;
 	text-align: right;
 
@@ -208,7 +208,7 @@
 }
 
 .vc-cta-text {
-	font-size: 25px;
+	font-size: var(--fs-25);
 	color: #C8842E;
 	font-weight: 600;
 }
@@ -219,7 +219,7 @@
 }
 
 .vc-link-text {
-	font-size: 23px;
+	font-size: var(--fs-23);
 	color: #C98A9C;
 }
 
@@ -233,7 +233,7 @@
 
 .vc-allgood-title {
 	display: block;
-	font-size: 27px;
+	font-size: var(--fs-27);
 	font-weight: 700;
 	color: #2E7D52;
 }
@@ -241,7 +241,7 @@
 .vc-allgood-desc {
 	display: block;
 	margin-top: 10px;
-	font-size: 22px;
+	font-size: var(--fs-22);
 	color: #5E9377;
 	line-height: 1.6;
 }
@@ -249,7 +249,7 @@
 .vc-disclaimer {
 	display: block;
 	margin-top: 30px;
-	font-size: 20px;
+	font-size: var(--fs-20);
 	color: #B8A9AE;
 	line-height: 1.7;
 }

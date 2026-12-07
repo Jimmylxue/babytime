@@ -27,7 +27,7 @@
 }
 
 .album-back-icon {
-  font-size: 40px;
+  font-size: var(--fs-40);
   font-weight: 700;
   color: #F56A93;
   line-height: 1;
@@ -61,7 +61,7 @@
 }
 
 .album-title {
-  font-size: 52px;
+  font-size: var(--fs-52);
   font-weight: 800;
   color: #3A2E2E;
   letter-spacing: 4px;
@@ -79,7 +79,7 @@
 .album-subtitle {
   display: block;
   margin-top: 16px;
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #A79292;
   letter-spacing: 1px;
 }
@@ -110,7 +110,7 @@
 }
 
 .album-cta-text {
-  font-size: 34px;
+  font-size: var(--fs-34);
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: 4px;
@@ -138,13 +138,13 @@
 }
 
 .album-section-label {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 800;
   color: #4A3B3B;
 }
 
 .album-count {
-  font-size: 25px;
+  font-size: var(--fs-25);
   color: #C4AEAE;
 }
 
@@ -183,7 +183,7 @@
 }
 
 .moment-avatar-text {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -197,7 +197,7 @@
 }
 
 .moment-name {
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
   color: #4A3B3B;
   overflow: hidden;
@@ -207,7 +207,7 @@
 
 .moment-time {
   margin-top: 6px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #C4AEAE;
 }
 
@@ -218,7 +218,7 @@
   padding: 2px 10px;
   border-radius: 999px;
   background: #FFF0F4;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #E56A8B;
 }
 
@@ -228,7 +228,7 @@
 }
 
 .moment-visibility-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #F56A93;
 }
 
@@ -238,7 +238,7 @@
 }
 
 .moment-delete-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #C4AEAE;
 }
 
@@ -246,7 +246,7 @@
 .moment-content {
   display: block;
   margin-top: 20px;
-  font-size: 28px;
+  font-size: var(--fs-28);
   line-height: 1.65;
   color: #453434;
   white-space: pre-wrap;
@@ -309,7 +309,7 @@
 }
 
 .timeline-footer-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #D3BDBD;
 }
 
@@ -324,24 +324,24 @@
 }
 
 .album-state-text {
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #C4AEAE;
 }
 
 .album-state-icon {
-  font-size: 88px;
+  font-size: var(--fs-88);
   margin-bottom: 24px;
 }
 
 .album-state-title {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 700;
   color: #6B5555;
   margin-bottom: 14px;
 }
 
 .album-state-desc {
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #C4AEAE;
 }
 
@@ -373,12 +373,12 @@
 }
 
 .moment-action-icon {
-  font-size: 28px;
+  font-size: var(--fs-28);
   line-height: 1;
 }
 
 .moment-action-text {
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #A08E94;
 }
 
@@ -432,7 +432,7 @@
 }
 
 .sheet-title {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 700;
   color: #2E2D2E;
 }
@@ -440,7 +440,7 @@
 .sheet-subtitle {
   display: block;
   margin-top: 10px;
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #B8A99A;
 }
 
@@ -456,7 +456,7 @@
   display: block;
   padding: 48px 0;
   text-align: center;
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #B8A99A;
 }
 
@@ -486,7 +486,7 @@
 }
 
 .comment-avatar-text {
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #F0607E;
   font-weight: 600;
 }
@@ -498,7 +498,7 @@
 
 .comment-name {
   display: block;
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #9C8A90;
   font-weight: 600;
 }
@@ -506,7 +506,7 @@
 .comment-content {
   display: block;
   margin-top: 6px;
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #3A2E33;
   line-height: 1.5;
   word-break: break-all;
@@ -514,7 +514,7 @@
 
 .comment-delete {
   flex-shrink: 0;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #C0AEB4;
   padding: 4px 0 4px 12px;
 }
@@ -535,7 +535,7 @@
   padding: 0 24px;
   background: #FBF6F7;
   border-radius: 36px;
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #3A2E33;
 }
 
@@ -555,7 +555,7 @@
 }
 
 .comment-send-text {
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #fff;
   font-weight: 600;
 }

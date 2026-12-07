@@ -20,6 +20,7 @@ import toolHealthIcon from '../../assets/tool-icons/tool-health.svg'
 import toolWalletIcon from '../../assets/tool-icons/tool-wallet.svg'
 import toolTipsIcon from '../../assets/tool-icons/tool-tips.svg'
 import toolCommunityIcon from '../../assets/tool-icons/tool-community.svg'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 interface ToolItem {
@@ -107,6 +108,7 @@ const communityTool: ToolItem = {
 }
 
 export default function ToolsPage() {
+	const seniorMode = useSeniorMode()
 	const { currentBaby } = useBabyStore()
 	const [showTips, setShowTips] = useState(false)
 	const [communityEnabled, setCommunityEnabled] = useState(false)
@@ -143,7 +145,7 @@ export default function ToolsPage() {
 	}
 
 	return (
-		<View className="tools-page">
+		<View className={`tools-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="tools-grid">
 				{toolItems.map((tool, index) => (
 					<View

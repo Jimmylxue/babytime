@@ -15,11 +15,13 @@ const albumBaby = CDN_ASSETS.albumBaby;
 import cameraIcon from '../../assets/icons/camera-white.svg';
 import albumPinkIcon from '../../assets/icons/album-pink.svg';
 import heartIcon from '../../assets/icons/heart-pink.svg';
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss';
 
 const PAGE_SIZE = 20;
 
 export default function PhotoPage() {
+  const seniorMode = useSeniorMode()
   const router = useRouter();
   const babyId = router.params.babyId || '';
   const [items, setItems] = useState<MomentFeedItem[]>([]);
@@ -318,7 +320,7 @@ export default function PhotoPage() {
   };
 
   return (
-    <View className="album-page">
+    <View className={`album-page${seniorMode ? ' senior-mode' : ''}`}>
       {/* 返回按钮：自定义导航无系统返回，与微信胶囊同带对称、fixed 不随滚动 */}
       <View
         className="album-back"

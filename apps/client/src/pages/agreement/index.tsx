@@ -1,9 +1,11 @@
 import { View, Text } from '@tarojs/components'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 export default function AgreementPage() {
+	const seniorMode = useSeniorMode()
 	return (
-		<View className="agreement-page">
+		<View className={`agreement-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="agreement-header">
 				<Text className="agreement-title">《育娃手记》用户协议</Text>
 				<Text className="agreement-update">更新日期：2026年5月1日</Text>

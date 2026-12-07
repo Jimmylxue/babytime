@@ -19,6 +19,7 @@ import { fetchPosterQrCode } from '../../utils/posterQr'
 import { thumbUrl, THUMB_W } from '../../utils/imageThumb'
 import { trackEvent } from '../../utils/request'
 import calendarHeartIcon from '../../assets/icons/calendar-heart.svg'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 function dateText(date: string) {
@@ -41,6 +42,7 @@ function growthDisplay(growth: WeeklyGrowthValue, unit: string) {
 }
 
 export default function WeeklyReportPage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const [data, setData] = useState<WeeklyReportData | null>(null)
@@ -115,7 +117,7 @@ export default function WeeklyReportPage() {
 
 	if (loading) {
 		return (
-			<View className="weekly-page">
+			<View className={`weekly-page${seniorMode ? ' senior-mode' : ''}`}>
 				<View className="weekly-state">
 					<Text className="weekly-state-title">正在整理上周的成长...</Text>
 				</View>
@@ -125,7 +127,7 @@ export default function WeeklyReportPage() {
 
 	if (!isLoggedIn || error || !data) {
 		return (
-			<View className="weekly-page">
+			<View className={`weekly-page${seniorMode ? ' senior-mode' : ''}`}>
 				<View className="weekly-state">
 					<Text className="weekly-state-title">
 						{error ? '周报加载失败' : isLoggedIn ? '先添加宝宝档案' : '登录后查看成长周报'}
@@ -176,7 +178,7 @@ export default function WeeklyReportPage() {
 	]
 
 	return (
-		<View className="weekly-page">
+		<View className={`weekly-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="weekly-hero">
 				<View className="weekly-hero-top">
 					{data.avatarUrl ? (

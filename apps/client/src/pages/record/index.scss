@@ -62,7 +62,7 @@
 }
 
 .record-hero-title {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 800;
   color: #2E2D2E;
   line-height: 1.15;
@@ -77,7 +77,7 @@
 .record-hero-sub {
   display: block;
   margin-top: 12px;
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #85828A;
 }
 
@@ -100,7 +100,7 @@
 }
 
 .record-pill-text {
-  font-size: 22px;
+  font-size: var(--fs-22);
   font-weight: 600;
   color: #F56A6A;
   white-space: nowrap;
@@ -123,7 +123,7 @@
 }
 
 .record-card-label {
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
   color: #2E2D2E;
 }
@@ -185,7 +185,7 @@ Picker + Picker::before {
 }
 
 .record-row-label {
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 600;
   color: #2E2D2E;
   margin-left: 24px;
@@ -193,13 +193,13 @@ Picker + Picker::before {
 
 .record-row-value {
   margin-left: auto;
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #2E2D2E;
 }
 
 .record-row-arrow {
   margin-left: 16px;
-  font-size: 30px;
+  font-size: var(--fs-30);
   color: #C6C3C9;
   line-height: 1;
 }
@@ -241,7 +241,7 @@ Picker + Picker::before {
 
 .diaper-option-label {
   margin-top: 22px;
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
   color: #2E2D2E;
   line-height: 1.2;
@@ -249,7 +249,7 @@ Picker + Picker::before {
 
 .diaper-option-sub {
   margin-top: 10px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #9C999E;
   line-height: 1.2;
 }
@@ -270,7 +270,7 @@ Picker + Picker::before {
 }
 
 .diaper-check-mark {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #fff;
   line-height: 1;
   margin-top: -2px;
@@ -308,7 +308,7 @@ Picker + Picker::before {
 }
 
 .diaper-upload-text {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #9C999E;
 }
 
@@ -326,7 +326,7 @@ Picker + Picker::before {
 }
 
 .diaper-photo-hint-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #F56A8B;
 }
 
@@ -342,7 +342,7 @@ Picker + Picker::before {
 .note-area-input {
   width: 100%;
   min-height: 90px;
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #2E2D2E;
   line-height: 1.5;
 }
@@ -351,7 +351,7 @@ Picker + Picker::before {
   position: absolute;
   right: 24px;
   bottom: 14px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #B8B5B8;
 }
 
@@ -364,7 +364,7 @@ Picker + Picker::before {
 }
 
 .form-label {
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
   color: #2E2D2E;
   margin-bottom: 16px;
@@ -377,7 +377,7 @@ Picker + Picker::before {
   background: #FEF5F5;
   border-radius: 20px;
   padding: 0 24px;
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #2D2A2E;
   box-sizing: border-box;
   transition: all 0.3s;
@@ -411,13 +411,13 @@ Picker + Picker::before {
 .vaccine-stage-tip {
   margin-bottom: 14px;
   color: #d85b75;
-  font-size: 22px;
+  font-size: var(--fs-22);
 }
 
 .last-measurement-tip {
   margin-bottom: 14px;
   color: #999;
-  font-size: 22px;
+  font-size: var(--fs-22);
 }
 
 .vaccine-chip-grid {
@@ -438,13 +438,13 @@ Picker + Picker::before {
 
 .selected-vaccine-label {
   color: #A66E79;
-  font-size: 22px;
+  font-size: var(--fs-22);
 }
 
 .selected-vaccine-name {
   margin-left: 12px;
   color: #D85B75;
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 600;
 }
 
@@ -457,7 +457,7 @@ Picker + Picker::before {
   border: 2px solid transparent;
   border-radius: 16px;
   color: #5f5a55;
-  font-size: 23px;
+  font-size: var(--fs-23);
 
   &.active {
     background: #fff0ed;
@@ -470,11 +470,11 @@ Picker + Picker::before {
 .vaccine-search-wrap { position: relative; margin-top: 18px; }
 .vaccine-search-input { margin: 0; }
 .vaccine-search-results { position: absolute; z-index: 5; top: 104px; left: 0; right: 0; max-height: 360px; overflow-y: auto; background: #fff; border: 1px solid #eeeae3; border-radius: 16px; box-shadow: 0 10px 24px rgba(80, 60, 50, 0.12); }
-.vaccine-search-item { display: flex; justify-content: space-between; padding: 22px 24px; border-bottom: 1px solid #f2eee8; color: #3f3b3d; font-size: 24px; }
+.vaccine-search-item { display: flex; justify-content: space-between; padding: 22px 24px; border-bottom: 1px solid #f2eee8; color: #3f3b3d; font-size: var(--fs-24); }
 .vaccine-search-item:last-child { border-bottom: 0; }
-.vaccine-search-item Text:last-child { color: #a8a59e; font-size: 20px; }
-.vaccine-no-result { display: block; padding: 22px 24px; color: #8e8b82; font-size: 22px; }
-.vaccine-custom-trigger { margin-top: 16px; color: #8e8b82; font-size: 23px; }
+.vaccine-search-item Text:last-child { color: #a8a59e; font-size: var(--fs-20); }
+.vaccine-no-result { display: block; padding: 22px 24px; color: #8e8b82; font-size: var(--fs-22); }
+.vaccine-custom-trigger { margin-top: 16px; color: #8e8b82; font-size: var(--fs-23); }
 .vaccine-custom-trigger.active { color: #d85b75; }
 .vaccine-custom-input { margin-top: 14px; }
 
@@ -487,7 +487,7 @@ Picker + Picker::before {
   justify-content: center;
   background: #F9F9F9;
   border-radius: 20px;
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #8E8B82;
   border: 2px solid transparent;
   transition: all 0.2s;
@@ -521,12 +521,12 @@ Picker + Picker::before {
 }
 
 .image-picker-icon {
-  font-size: 44px;
+  font-size: var(--fs-44);
   margin-bottom: 8px;
 }
 
 .image-picker-text {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #A8A59E;
 }
 
@@ -554,7 +554,7 @@ Picker + Picker::before {
   background: #2D2A2E;
   color: #fff;
   border-radius: 50%;
-  font-size: 28px;
+  font-size: var(--fs-28);
   line-height: 1;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
@@ -593,7 +593,7 @@ Picker + Picker::before {
 }
 
 .submit-text {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 700;
   color: #fff;
 }
@@ -612,7 +612,7 @@ Picker + Picker::before {
 
 .last-record-hint-label {
   flex-shrink: 0;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #FFFFFF;
   background: #FC8B9E;
   border-radius: 10px;
@@ -622,7 +622,7 @@ Picker + Picker::before {
 
 .last-record-hint-text {
   flex: 1;
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #9C7A80;
   overflow: hidden;
   white-space: nowrap;
@@ -631,14 +631,14 @@ Picker + Picker::before {
 
 .last-record-hint-tip {
   flex-shrink: 0;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #D9A7B0;
 }
 
 // ── 记录配图（所有类型通用，最多 9 张） ──────────────────────────────────
 .record-photo-count {
   margin-left: auto;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #B8A99A;
 }
 
@@ -677,7 +677,7 @@ Picker + Picker::before {
 }
 
 .record-photo-remove-text {
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #fff;
   line-height: 1;
 }
@@ -700,20 +700,20 @@ Picker + Picker::before {
 }
 
 .record-photo-add-icon {
-  font-size: 40px;
+  font-size: var(--fs-40);
   color: #E8AFBD;
   line-height: 1;
 }
 
 .record-photo-add-text {
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #C0AEB4;
 }
 
 // ── 辅食新食物观察（3 天） ────────────────────────────────────────────────
 .record-card-hint {
   margin-left: auto;
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #B8A99A;
 }
 
@@ -747,13 +747,13 @@ Picker + Picker::before {
 }
 
 .food-reaction-label {
-  font-size: 25px;
+  font-size: var(--fs-25);
   color: #3A2E33;
   font-weight: 600;
 }
 
 .food-reaction-sub {
-  font-size: 18px;
+  font-size: var(--fs-18);
   color: #A08E94;
   text-align: center;
   line-height: 1.3;
@@ -791,13 +791,13 @@ Picker + Picker::before {
 }
 
 .food-new-check-mark {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #fff;
   line-height: 1;
 }
 
 .food-new-text {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #5A4E53;
 }
 
@@ -807,7 +807,7 @@ Picker + Picker::before {
   padding: 14px 16px;
   border-radius: 12px;
   background: #FFF6EC;
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #C8842E;
   line-height: 1.6;
 }

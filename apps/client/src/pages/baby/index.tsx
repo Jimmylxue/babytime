@@ -14,9 +14,11 @@ import chevronGray from '../../assets/icons/chevron-gray.svg';
 import chevronDark from '../../assets/icons/chevron-dark.svg';
 import pencilCoral from '../../assets/icons/pencil-coral.svg';
 import cameraPeriwinkle from '../../assets/icons/camera-periwinkle.svg';
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss';
 
 export default function BabyPage() {
+  const seniorMode = useSeniorMode()
   const { babies, fetchBabies, deleteBaby, setCurrentBaby } = useBabyStore();
   // 微信胶囊矩形（pt）：返回按钮与其同带，导航标题与其垂直同轴
   const [menuBand] = useState(() => {
@@ -74,7 +76,7 @@ export default function BabyPage() {
   };
 
   return (
-    <View className="baby-page">
+    <View className={`baby-page${seniorMode ? ' senior-mode' : ''}`}>
       {/* 返回按钮：裸箭头（按 UI 稿），与微信胶囊同带、fixed 不随滚动 */}
       <View
         className="baby-back"

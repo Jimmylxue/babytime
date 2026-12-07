@@ -39,7 +39,7 @@
 .tips-sheet-title {
   display: block;
   color: #2d2a2e;
-  font-size: 34px;
+  font-size: var(--fs-34);
   font-weight: 700;
 }
 
@@ -47,7 +47,7 @@
   display: block;
   margin-top: 8px;
   color: #98958d;
-  font-size: 23px;
+  font-size: var(--fs-23);
 }
 
 .tips-sheet-count {
@@ -55,7 +55,7 @@
   border-radius: 12px;
   background: #f3f6e8;
   color: #788f57;
-  font-size: 21px;
+  font-size: var(--fs-21);
   font-weight: 600;
 }
 
@@ -80,7 +80,7 @@
   flex-shrink: 0;
   color: #a4b089;
   font-family: Arial, sans-serif;
-  font-size: 22px;
+  font-size: var(--fs-22);
   font-weight: 700;
   line-height: 1.55;
 }
@@ -94,13 +94,13 @@
   display: block;
   margin-bottom: 6px;
   color: #52613e;
-  font-size: 25px;
+  font-size: var(--fs-25);
   font-weight: 700;
 }
 
 .tips-sheet-content {
   color: #68655f;
-  font-size: 25px;
+  font-size: var(--fs-25);
   line-height: 1.6;
 }
 
@@ -108,7 +108,7 @@
   display: block;
   padding-top: 24px;
   color: #a8a59e;
-  font-size: 21px;
+  font-size: var(--fs-21);
   line-height: 1.55;
 }
 

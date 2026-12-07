@@ -10,6 +10,7 @@ import {
 import { calculateAge } from '../../../utils/date'
 import { trackEvent } from '../../../utils/request'
 import { needLogin } from '../../../utils/needLogin'
+import { useSeniorMode } from '../../../stores/settingsStore'
 import './index.scss'
 
 // 静态数据直接在模块层分好组，页面不依赖登录态
@@ -24,6 +25,7 @@ VACCINE_SCHEDULE.forEach(item => {
 })
 
 export default function VaccineTablePage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 
@@ -54,7 +56,7 @@ export default function VaccineTablePage() {
 	}
 
 	return (
-		<View className="vtable-page">
+		<View className={`vtable-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="vtable-intro">
 				<Text className="vtable-intro-title">国家免疫规划疫苗</Text>
 				<Text className="vtable-intro-sub">

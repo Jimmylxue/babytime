@@ -22,6 +22,7 @@ import {
 } from '../../utils/milestonePoster'
 import { fetchPosterQrCode } from '../../utils/posterQr'
 import { needLogin } from '../../utils/needLogin'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
@@ -71,6 +72,7 @@ interface SheetState {
 }
 
 export default function MilestonesPage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby } = useBabyStore()
 	const [items, setItems] = useState<Milestone[]>([])
@@ -349,7 +351,7 @@ export default function MilestonesPage() {
 
 	if (!loaded) {
 		return (
-			<View className="milestone-page">
+			<View className={`milestone-page${seniorMode ? ' senior-mode' : ''}`}>
 				<View className="ms-loading">
 					<Text className="ms-loading-text">加载中…</Text>
 				</View>
@@ -359,7 +361,7 @@ export default function MilestonesPage() {
 
 	if (!baby) {
 		return (
-			<View className="milestone-page">
+			<View className={`milestone-page${seniorMode ? ' senior-mode' : ''}`}>
 				<View className="ms-empty-page">
 					<Text className="ms-empty-emoji">🌟</Text>
 					<Text className="ms-empty-title">还没有宝宝档案</Text>
@@ -380,7 +382,7 @@ export default function MilestonesPage() {
 	const sheetPreset = sheet?.code ? findMilestone(sheet.code) : undefined
 
 	return (
-		<View className="milestone-page">
+		<View className={`milestone-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="ms-hero">
 				<Text className="ms-hero-title">{baby.name} 的第一次</Text>
 				<Text className="ms-hero-sub">

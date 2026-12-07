@@ -15,6 +15,7 @@ import cameraPinkIcon from '../../assets/icons/camera-pink.svg';
 import calendarPinkIcon from '../../assets/icons/calendar-pink.svg';
 import scaleGrayIcon from '../../assets/icons/scale-gray.svg';
 import rulerGrayIcon from '../../assets/icons/ruler-gray.svg';
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss';
 
 // 预设头像（男宝/女宝）：avatar 状态存 'preset:xxx' 标记，保存时落成真实 URL
@@ -47,6 +48,7 @@ const uploadPresetAvatar = async (key: string): Promise<string> => {
 };
 
 export default function BabyEditPage() {
+	const seniorMode = useSeniorMode()
   const router = useRouter();
   const { babyId } = router.params;
   const isEdit = !!babyId;
@@ -243,7 +245,7 @@ export default function BabyEditPage() {
   };
 
   return (
-    <View className="edit-page">
+    <View className={`edit-page${seniorMode ? ' senior-mode' : ''}`}>
       {/* 返回按钮：与微信胶囊同带对称、fixed 不随滚动 */}
       <View
         className="edit-back"

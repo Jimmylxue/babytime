@@ -13,19 +13,19 @@
 }
 
 .cd-state-text {
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #C4AEAE;
 }
 
 .cd-state-title {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 700;
   color: #6B5555;
   margin-bottom: 12px;
 }
 
 .cd-state-desc {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #C4AEAE;
 }
 
@@ -38,7 +38,7 @@
 
 .cd-comments-title {
   display: block;
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
   color: #4A3B3B;
   margin-bottom: 8px;
@@ -48,7 +48,7 @@
   display: block;
   padding: 30px 0 16px;
   text-align: center;
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #C4AEAE;
 }
 
@@ -78,7 +78,7 @@
 }
 
 .cd-comment-avatar-text {
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -97,7 +97,7 @@
 }
 
 .cd-comment-name {
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 700;
   color: #5A4444;
   overflow: hidden;
@@ -107,14 +107,14 @@
 
 .cd-comment-time {
   flex-shrink: 0;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #C4AEAE;
 }
 
 .cd-comment-content {
   display: block;
   margin-top: 8px;
-  font-size: 26px;
+  font-size: var(--fs-26);
   line-height: 1.6;
   color: #453434;
   white-space: pre-wrap;
@@ -131,7 +131,7 @@
 .cd-comment-reply,
 .cd-comment-delete,
 .cd-comment-report {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #C4AEAE;
 }
 
@@ -171,7 +171,7 @@
 
 .cd-reply-content {
   display: block;
-  font-size: 24px;
+  font-size: var(--fs-24);
   line-height: 1.6;
   color: #5A4444;
   word-break: break-word;
@@ -194,7 +194,7 @@
 }
 
 .cd-reply-action {
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #C4AEAE;
 }
 
@@ -225,7 +225,7 @@
 }
 
 .cd-reply-tip-text {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #A79292;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -235,7 +235,7 @@
 .cd-reply-tip-cancel {
   flex-shrink: 0;
   margin-left: 16px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #F56A93;
 }
 
@@ -251,7 +251,7 @@
   padding: 0 24px;
   border-radius: 35px;
   background: #F8F0F2;
-  font-size: 26px;
+  font-size: var(--fs-26);
   color: #4A3B3B;
   box-sizing: border-box;
 }
@@ -272,7 +272,7 @@
 }
 
 .cd-send-text {
-  font-size: 26px;
+  font-size: var(--fs-26);
   font-weight: 700;
   color: #FFFFFF;
 }

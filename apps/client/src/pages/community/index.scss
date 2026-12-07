@@ -9,7 +9,7 @@
   display: block;
   margin: 4px 0 18px;
   text-align: center;
-  font-size: 21px;
+  font-size: var(--fs-21);
   color: #B9A2A6;
 }
 
@@ -26,19 +26,19 @@
 }
 
 .community-state-text {
-  font-size: 28px;
+  font-size: var(--fs-28);
   color: #C4AEAE;
 }
 
 .community-state-title {
-  font-size: 30px;
+  font-size: var(--fs-30);
   font-weight: 700;
   color: #6B5555;
   margin-bottom: 12px;
 }
 
 .community-state-desc {
-  font-size: 24px;
+  font-size: var(--fs-24);
   color: #C4AEAE;
 }
 
@@ -49,6 +49,6 @@
 }
 
 .community-footer-text {
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #D3BDBD;
 }

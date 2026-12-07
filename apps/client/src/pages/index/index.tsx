@@ -34,9 +34,11 @@ import NowCard from './components/NowCard'
 import HandoffSheet from './components/HandoffSheet'
 import { buildDailyPosterData } from './dailyReportData'
 import { HandoffPayload, buildHandoff } from './handoffData'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
 export default function Index() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const {
@@ -405,7 +407,7 @@ export default function Index() {
 	}
 
 	return (
-		<View className="page">
+		<View className={`page${seniorMode ? ' senior-mode' : ''}`}>
 			{/* 背景装饰爱心：只在头部区域若隐若现，随页面一起滚动 */}
 			<Image className="bg-heart bg-heart-1" src={heartBlushIcon} />
 			<Image className="bg-heart bg-heart-2" src={heartBlushIcon} />

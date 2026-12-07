@@ -14,13 +14,13 @@
 }
 
 .stoolai-title {
-  font-size: 40px;
+  font-size: var(--fs-40);
   font-weight: 800;
   color: #2F2E2F;
 }
 
 .stoolai-sub {
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #A8A59E;
 }
 
@@ -45,18 +45,18 @@
 }
 
 .stoolai-gate-emoji {
-  font-size: 72px;
+  font-size: var(--fs-72);
   line-height: 1;
 }
 
 .stoolai-gate-title {
-  font-size: 32px;
+  font-size: var(--fs-32);
   font-weight: 700;
   color: #2F2E2F;
 }
 
 .stoolai-gate-sub {
-  font-size: 23px;
+  font-size: var(--fs-23);
   color: #A8A59E;
   text-align: center;
   line-height: 1.6;
@@ -75,7 +75,7 @@
 }
 
 .stoolai-gate-btn Text {
-  font-size: 27px;
+  font-size: var(--fs-27);
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -92,14 +92,14 @@
 }
 
 .stool-photo-tips-title {
-  font-size: 24px;
+  font-size: var(--fs-24);
   font-weight: 600;
   color: #5F5A55;
 }
 
 .stool-photo-tips-content {
   margin-top: 8px;
-  font-size: 22px;
+  font-size: var(--fs-22);
   line-height: 1.6;
   color: #8E8B82;
 }
@@ -122,12 +122,12 @@
 }
 
 .image-picker-icon {
-  font-size: 44px;
+  font-size: var(--fs-44);
   margin-bottom: 8px;
 }
 
 .image-picker-text {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: #A8A59E;
 }
 
@@ -155,7 +155,7 @@
   background: #2D2A2E;
   color: #fff;
   border-radius: 50%;
-  font-size: 28px;
+  font-size: var(--fs-28);
   line-height: 1;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
@@ -171,7 +171,7 @@
   border: 1px solid #FFA5B4;
   border-radius: 20px;
   color: #D85B75;
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 600;
 
   &.disabled {
@@ -207,7 +207,7 @@
 }
 
 .stool-result-title {
-  font-size: 28px;
+  font-size: var(--fs-28);
   font-weight: 700;
   color: #2D2A2E;
 }
@@ -216,7 +216,7 @@
 .stool-result-feature,
 .stool-result-guidance {
   margin-top: 12px;
-  font-size: 24px;
+  font-size: var(--fs-24);
   line-height: 1.6;
   color: #5F5A55;
 }
@@ -227,7 +227,7 @@
 
 .stool-result-disclaimer {
   margin-top: 16px;
-  font-size: 20px;
+  font-size: var(--fs-20);
   line-height: 1.5;
   color: #8E8B82;
 }
@@ -248,7 +248,7 @@
 }
 
 .stoolai-record-cta-text {
-  font-size: 27px;
+  font-size: var(--fs-27);
   font-weight: 700;
   color: #FB7F96;
 }
@@ -257,7 +257,7 @@
   display: block;
   margin-top: 28px;
   text-align: center;
-  font-size: 20px;
+  font-size: var(--fs-20);
   color: #C6C2BA;
   line-height: 1.6;
 }

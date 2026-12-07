@@ -7,9 +7,11 @@ import { detailTypeTabs, detailTypeInfo, getRecordMainText, getIntervalShortText
 import { MOCK_DETAIL } from '../../utils/mock';
 import { recordApi } from '../../utils/request';
 import { thumbUrl, THUMB_W } from '../../utils/imageThumb';
+import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss';
 
 export default function RecordDetailPage() {
+  const seniorMode = useSeniorMode()
   const router = useRouter();
   const { babyId, type = 'feeding', metric } = router.params;
   // 身高/体重独立入口，metric 决定当前展示哪项指标
@@ -147,7 +149,7 @@ export default function RecordDetailPage() {
   const avgIntervalText = summary?.avgIntervalMinutes != null ? getIntervalShortText(summary.avgIntervalMinutes) : '-';
 
   return (
-    <View className="detail-page">
+    <View className={`detail-page${seniorMode ? ' senior-mode' : ''}`}>
       <View className="detail-header">
         <Image className="detail-header-icon" src={typeInfo.icon} />
         <Text className="detail-header-title">{typeInfo.label}明细</Text>

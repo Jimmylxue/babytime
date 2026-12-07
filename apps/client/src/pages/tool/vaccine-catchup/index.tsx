@@ -11,11 +11,13 @@ import {
 	overdueText,
 	type VaccineScheduleEntry,
 } from '@baby-time/shared'
+import { useSeniorMode } from '../../../stores/settingsStore'
 import './index.scss'
 
 // 补种 / 逾期提醒。
 // 只做时间提醒，不给接种方案 —— 补种间隔涉及减毒/灭活差异，必须由接种门诊决定。
 export default function VaccineCatchUpPage() {
+	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const [loading, setLoading] = useState(true)
@@ -105,7 +107,7 @@ export default function VaccineCatchUpPage() {
 	)
 
 	return (
-		<View className="vc-page">
+		<View className={`vc-page${seniorMode ? ' senior-mode' : ''}`}>
 			{!isLoggedIn || !hasBaby ? (
 				<View className="vc-empty">
 					<Text className="vc-empty-title">先添加宝宝档案</Text>

@@ -17,6 +17,7 @@ import scaleIcon from '../../assets/icons/scale-gray.svg'
 import noteIcon from '../../assets/icons/note-edit-dark.svg'
 import saveIcon from '../../assets/icons/save-white.svg'
 import trashIcon from '../../assets/icons/trash-coral.svg'
+import { useSeniorMode } from '../../stores/settingsStore'
 import './edit.scss'
 
 function localDateStr(date: Date): string {
@@ -31,6 +32,7 @@ function defaultCategory(): ExpenseCategoryCode {
 }
 
 export default function ExpenseEditPage() {
+	const seniorMode = useSeniorMode()
 	const router = useRouter()
 	const id = router.params.id
 	const isEdit = Boolean(id)
@@ -219,7 +221,7 @@ export default function ExpenseEditPage() {
 
 	if (loading) {
 		return (
-			<View className='expense-edit-page'>
+			<View className={`expense-edit-page${seniorMode ? ' senior-mode' : ''}`}>
 				<View className='edit-skeleton'>
 					<View className='es-hero' />
 					<View className='es-card' />
@@ -231,7 +233,7 @@ export default function ExpenseEditPage() {
 
 	if (loadError) {
 		return (
-			<View className='expense-edit-page'>
+			<View className={`expense-edit-page${seniorMode ? ' senior-mode' : ''}`}>
 				<View className='edit-state'>
 					<Text className='edit-state-title'>没找到这笔花费</Text>
 					<Text className='edit-state-desc'>可能已经被删除了</Text>
@@ -244,7 +246,7 @@ export default function ExpenseEditPage() {
 	}
 
 	return (
-		<View className='expense-edit-page'>
+		<View className={`expense-edit-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className='edit-hero'>
 				<View className='edit-amount-capsule'>
 					<Text className='edit-currency'>¥</Text>
