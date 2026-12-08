@@ -2,7 +2,6 @@ import { Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } fro
 
 @Entity('announcements')
 export class Announcement {
-  // 公告 ID 同时用作客户端已读状态的版本号；发布新公告时请使用新 ID。
   @PrimaryColumn({ length: 64 })
   id: string;
 
@@ -14,6 +13,9 @@ export class Announcement {
 
   @Column({ name: 'is_active', default: true, comment: '是否对用户展示' })
   isActive: boolean;
+
+  @Column({ name: 'force_popup', default: true, comment: '是否弹窗强提醒（全局仅一条启用公告可开）' })
+  forcePopup: boolean;
 
   @Column({ name: 'published_at', type: 'datetime', default: () => 'CURRENT_TIMESTAMP' })
   publishedAt: Date;

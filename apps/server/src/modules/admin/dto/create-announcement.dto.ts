@@ -14,4 +14,8 @@ export class CreateAnnouncementDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  forcePopup?: boolean;
 }

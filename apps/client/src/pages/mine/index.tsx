@@ -4,7 +4,8 @@ import { useRef, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { useBabyStore } from '../../stores/babyStore'
 import { useRecordStore } from '../../stores/recordStore'
-import { userApi, recordApi, notificationApi, trackEvent } from '../../utils/request'
+import { userApi, recordApi, notificationApi, announcementApi, trackEvent } from '../../utils/request'
+import { isAnnouncementLocallyRead } from '../../utils/announcementRead'
 import { chooseAndUploadImage } from '../../utils/upload'
 import { fetchAlbumData } from '../../utils/albumData'
 import { deliverAlbumPoster } from '../../utils/chartExport'
@@ -95,6 +96,8 @@ export default function MinePage() {
 	const [deleteConfirm, setDeleteConfirm] = useState('')
 	const [deleteBusy, setDeleteBusy] = useState(false)
 	const [expenseEnabled, setExpenseEnabled] = useState(false)
+	// 消息中心未读角标：登录态读服务端计数，游客按本机已读记录算
+	const [unreadCount, setUnreadCount] = useState(0)
 	// 一键提审模式：家庭共享（邀请/加入）整块关闭，入口一并隐藏。
 	// 默认按隐藏处理，配置确认不是提审模式后才展示——网络慢时不能先露出来
 	const [reviewMode, setReviewMode] = useState(true)
@@ -103,6 +106,7 @@ export default function MinePage() {
 	const deleteConfirmingRef = useRef(false)
 
 	useDidShow(() => {
+		fetchUnreadCount()
 		if (isLoggedIn) {
 			fetchProfile()
 			fetchBabies()
@@ -310,6 +314,22 @@ getSystemConfig()
 		void trackEvent('senior_mode_toggle', { enabled: next })
 	}
 
+	// 未读角标：登录态读服务端已读表；游客扫本机已读记录（公告量小，拉首页即可）
+	const fetchUnreadCount = async () => {
+		try {
+			if (useAuthStore.getState().isLoggedIn) {
+				const res = await announcementApi.getUnreadCount()
+				setUnreadCount(res.data?.count || 0)
+			} else {
+				const res = await announcementApi.list(1, 20)
+				const items = res.data?.items || []
+				setUnreadCount(items.filter(item => !isAnnouncementLocallyRead(item.id)).length)
+			}
+		} catch (error) {
+			// 角标失败不影响页面其他功能
+		}
+	}
+
 	const fetchProfile = async () => {
 		try {
 			const res = await userApi.getProfile()
@@ -509,6 +529,30 @@ getSystemConfig()
 
 					<View className="mine-login-btn" onClick={goLogin}>
 						<Text className="mine-login-btn-text">微信一键登录</Text>
+					</View>
+				</View>
+
+				{/* 消息中心：未登录也可看，已读记在本机 */}
+				<View className="mine-card">
+					<View
+						className="mine-item"
+						onClick={() => Taro.navigateTo({ url: '/pages/message-center/index' })}
+					>
+						<View className="mi-icon mi-icon-7">
+							<Image className="mi-icon-img" src={bellIcon} />
+						</View>
+						<View className="mi-copy">
+							<Text className="mi-title">消息中心</Text>
+							<Text className="mi-sub">查看系统公告与提醒</Text>
+						</View>
+						<View className="mi-right">
+							{unreadCount > 0 && (
+								<View className="mi-unread">
+									{unreadCount > 99 ? '99+' : unreadCount}
+								</View>
+							)}
+							<Text className="mi-arrow">›</Text>
+						</View>
 					</View>
 				</View>
 
@@ -717,6 +761,26 @@ getSystemConfig()
 				<Text className="section-label-text">通用</Text>
 			</View>
 			<View className="mine-card">
+				<View
+					className="mine-item"
+					onClick={() => Taro.navigateTo({ url: '/pages/message-center/index' })}
+				>
+					<View className="mi-icon mi-icon-7">
+						<Image className="mi-icon-img" src={bellIcon} />
+					</View>
+					<View className="mi-copy">
+						<Text className="mi-title">消息中心</Text>
+						<Text className="mi-sub">查看系统公告与提醒</Text>
+					</View>
+					<View className="mi-right">
+						{unreadCount > 0 && (
+							<View className="mi-unread">
+								{unreadCount > 99 ? '99+' : unreadCount}
+							</View>
+						)}
+						<Text className="mi-arrow">›</Text>
+					</View>
+				</View>
 				{/* 大字模式：老用户看不清时一键放大全站字号 */}
 				<View className="mine-item" onClick={toggleSeniorMode}>
 					<View className="mi-icon mi-icon-1">

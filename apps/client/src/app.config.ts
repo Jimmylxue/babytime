@@ -30,6 +30,8 @@ export default defineAppConfig({
 		'pages/family-join/index',
 		'pages/agreement/index',
 		'pages/privacy/index',
+		'pages/message-center/index',
+		'pages/message-detail/index',
 	],
 	tabBar: {
 		custom: true,

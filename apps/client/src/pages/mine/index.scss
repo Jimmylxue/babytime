@@ -262,6 +262,23 @@
   line-height: 1;
 }
 
+// 消息中心未读角标：红底白字计数，99+ 封顶
+.mi-unread {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #FC5D68;
+  color: #FFFFFF;
+  font-size: var(--fs-20);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
 .mi-arrow {
   font-size: var(--fs-32);
   color: #C6C3C9;

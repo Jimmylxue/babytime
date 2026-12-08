@@ -11,6 +11,10 @@ import { useRecordStore } from '../../stores/recordStore'
 import { calculateAge, formatHM } from '../../utils/date'
 import { needLogin } from '../../utils/needLogin'
 import { announcementApi, photoApi, trackEvent } from '../../utils/request'
+import {
+	isAnnouncementLocallyRead,
+	markAnnouncementLocallyRead,
+} from '../../utils/announcementRead'
 import { getSystemConfig } from '../../utils/systemConfig'
 import { MOCK_BABY, MOCK_STATS } from '../../utils/mock'
 import {
@@ -113,12 +117,26 @@ getSystemConfig().then(config => {
 		if (announcementCheckingRef.current) return
 		announcementCheckingRef.current = true
 		try {
-			const res = await announcementApi.getCurrent()
+			// 弹窗候选 = 后台唯一开启「强提醒」的公告（互斥，全局只有一条）
+			const res = await announcementApi.getPopup()
 			const announcement = res.data
 			if (!announcement) return
 
-			const storageKey = `announcement:seen:${announcement.id}`
-			if (Taro.getStorageSync(storageKey)) return
+			const locallyRead = isAnnouncementLocallyRead(announcement.id)
+			// 登录态以服务端已读为准，本机记录只做弹窗去重兜底（老版本写下的键）
+			if (isLoggedIn) {
+				if (announcement.readByMe) {
+					markAnnouncementLocallyRead(announcement.id)
+					return
+				}
+				if (locallyRead) {
+					// 本机看过但服务端没记录（老版本升级上来）：静默补一条，不再弹
+					announcementApi.markRead(announcement.id).catch(() => {})
+					return
+				}
+			} else if (locallyRead) {
+				return
+			}
 
 			await Taro.showModal({
 				title: announcement.title,
@@ -126,7 +144,10 @@ getSystemConfig().then(config => {
 				showCancel: false,
 				confirmText: '知道了',
 			})
-			Taro.setStorageSync(storageKey, true)
+			markAnnouncementLocallyRead(announcement.id)
+			if (isLoggedIn) {
+				announcementApi.markRead(announcement.id).catch(() => {})
+			}
 		} catch (error) {
 			// 公告加载失败不干扰首页的正常使用。
 			console.warn('获取公告失败', error)

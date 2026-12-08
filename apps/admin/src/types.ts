@@ -303,6 +303,7 @@ export interface Announcement {
 	title: string;
 	content: string;
 	isActive: boolean;
+	forcePopup: boolean;
 	publishedAt: string;
 	createdAt: string;
 	updatedAt: string;
@@ -312,6 +313,7 @@ export interface AnnouncementPayload {
 	title: string;
 	content: string;
 	isActive: boolean;
+	forcePopup: boolean;
 }
 
 export interface NotificationSubscription {

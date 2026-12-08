@@ -476,11 +476,33 @@ export const stoolAnalysisApi = {
 		request<any>({ url: '/stool-analysis', method: 'POST', data }),
 }
 
+export interface AnnouncementItem {
+	id: string
+	title: string
+	content: string
+	publishedAt: string
+	forcePopup: boolean
+	/** 登录态由服务端已读表得出；游客恒为 false，客户端用本机记录兜底 */
+	readByMe: boolean
+}
+
 export const announcementApi = {
-	getCurrent: () => request<{ id: string; title: string; content: string } | null>({
-		url: '/announcement/current',
-		needToken: false,
-	}),
+	// popup/list/detail 是可选登录接口：带 token 时返回 readByMe
+	// 弹窗候选 = 唯一的强提醒公告（后台互斥，全局只有一条）
+	getPopup: () => request<AnnouncementItem | null>({ url: '/announcement/popup' }),
+	list: (page = 1, pageSize = 20) =>
+		request<{
+			items: AnnouncementItem[]
+			total: number
+			page: number
+			pageSize: number
+			hasMore: boolean
+		}>({ url: `/announcement/list?page=${page}&pageSize=${pageSize}` }),
+	getDetail: (id: string) =>
+		request<AnnouncementItem | null>({ url: `/announcement/${id}` }),
+	markRead: (id: string) =>
+		request<{ success: boolean }>({ url: `/announcement/${id}/read`, method: 'POST' }),
+	getUnreadCount: () => request<{ count: number }>({ url: '/announcement/unread-count' }),
 }
 
 // 后台系统设置里向小程序公开的配置；接口不可用时调用方按安全默认值降级

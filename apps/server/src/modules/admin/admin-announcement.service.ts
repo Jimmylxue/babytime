@@ -18,15 +18,17 @@ export class AdminAnnouncementService {
   }
 
   async create(dto: CreateAnnouncementDto) {
-    // 公告 ID 同时是客户端已读状态的版本号，新公告必须使用新 ID。
     const announcement = this.announcementRepository.create({
       id: `admin-${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`,
       title: dto.title,
       content: dto.content,
       isActive: dto.isActive ?? true,
+      forcePopup: dto.forcePopup ?? true,
       publishedAt: new Date(),
     });
-    return this.announcementRepository.save(announcement);
+    const saved = await this.announcementRepository.save(announcement);
+    await this.demoteOtherPopups(saved);
+    return saved;
   }
 
   async update(id: string, dto: UpdateAnnouncementDto) {
@@ -36,6 +38,23 @@ export class AdminAnnouncementService {
     }
 
     Object.assign(announcement, dto);
-    return this.announcementRepository.save(announcement);
+    const saved = await this.announcementRepository.save(announcement);
+    await this.demoteOtherPopups(saved);
+    return saved;
+  }
+
+  /**
+   * 弹窗强提醒全局互斥：强提醒位只有一个，开启某条（且启用）后自动关掉其它条，
+   * 避免多条强提醒排队轰炸用户。停用/仅列表保存时不处理，弹窗位等管理员显式转移。
+   */
+  private async demoteOtherPopups(kept: Announcement) {
+    if (!kept.forcePopup || !kept.isActive) return;
+    await this.announcementRepository
+      .createQueryBuilder()
+      .update(Announcement)
+      .set({ forcePopup: false })
+      .where('id != :id', { id: kept.id })
+      .andWhere('force_popup = 1')
+      .execute();
   }
 }
