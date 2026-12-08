@@ -9,6 +9,7 @@
 		"dev:client": "npm --prefix apps/client run dev",
 		"dev:server": "npm --prefix apps/server run start:dev",
 		"dev:admin": "npm --prefix apps/admin run dev",
+		"dev:local": "concurrently -k -n server,client,admin -c cyan,green,magenta \"npm run dev:server\" \"npm run dev:client\" \"npm run dev:admin\"",
 		"build:client": "npm run build:shared && npm --prefix apps/client run build",
 		"build:server": "npm run build:shared && npm --prefix apps/server run build",
 		"build:admin": "npm --prefix apps/admin run build",
@@ -17,6 +18,7 @@
 		"check:family:clean": "node apps/server/scripts/family-nickname-check.js clean"
 	},
 	"devDependencies": {
+		"concurrently": "^10.1.0",
 		"typescript": "^5.4.5"
 	},
 	"engines": {
