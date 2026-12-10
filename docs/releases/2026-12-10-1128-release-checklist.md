@@ -2,7 +2,13 @@
 
 > 本文件记录 2026-12-10 的发布项。同一天有多次发布时续写本文件；不同日期请新建文件。
 >
-> 状态：**待发布**（代码已写入本地工作区，尚未 commit / 部署生产）
+> 状态：**✅ 服务端已发布 2026-12-11 06:35（小程序上传/提审以微信后台实际版本为准）**
+>
+> 发布记录（2026-12-11 06:35，服务器 124.221.162.65）：
+> - 代码推送 `66a6a07`，服务器 `git pull` 后 `bash server.sh` 部署完成，探活 12 项全过、验收通过、`pm2` online
+> - `bash run-sql.sh --yes docs/sql/records-start-time-2026-12.sql` 已执行并登记，`SHOW INDEX` 确认 `idx_records_start_time`；`EXPLAIN` 走 Backward index scan
+> - 生产接口实测：`/api/health` 200、`/admin/` 200；登录后 `stats/active-users`（21 人）、`stats/records`（18543 条）、`stats/photos`（278 张）均 200
+> - 注：验证时调用照片库接口，按设计在 `admin_audit_logs` 落了一条 `view_photo_gallery` 真实查看记录
 >
 > 背景：明细页（如「喂奶明细」）每天第一条记录的「间隔」列显示 `-`——原规则「间隔不跨天」（060142d 引入），用户要求跨天也补上间隔。
 
