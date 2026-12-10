@@ -515,6 +515,7 @@ export class RecordQueryService {
 
   // 计算与上一条同类型记录的间隔分钟数。
   // 睡眠记录算的是"清醒间隔"：上一次睡醒到这一次入睡；喂奶/尿布算的是两次记录起始时间的间隔。
+  // 跨天照常计算：明细里每天第一条记录的间隔就是与前一天最后一条的间隔（如隔夜那顿）。
   private calcIntervalMinutes(
     type: RecordType,
     current: Record,
@@ -527,11 +528,6 @@ export class RecordQueryService {
 
     if (type === RecordType.SLEEP && previous.duration) {
       previousAnchor += previous.duration * 60 * 1000;
-    }
-
-    // 按天维度计算间隔：锚点时间和当前记录不在同一天，就不计入间隔（不跨天）
-    if (this.getLocalDateStr(new Date(previousAnchor)) !== this.getLocalDateStr(new Date(currentStart))) {
-      return null;
     }
 
     const diffMs = currentStart - previousAnchor;
@@ -922,20 +918,13 @@ export class RecordQueryService {
     }
 
     // 对每条记录关联其上一条同类型记录，仅由数据库返回平均值。
-    // 睡眠按上次醒来时间计算；跨天或时间倒流的记录不纳入平均值，规则与列表一致。
+    // 睡眠按上次醒来时间计算；跨天间隔照常计入（与明细列表一致），仅时间倒流的记录不纳入平均值。
     const metricSql = metric ? ` AND candidate.${metric} IS NOT NULL` : '';
     const currentMetricSql = metric ? ` AND current_record.${metric} IS NOT NULL` : '';
     const [intervalAggregate] = await this.recordRepository.query(
       `SELECT AVG(
         CASE
           WHEN previous_record.id IS NULL THEN NULL
-          WHEN DATE(current_record.start_time) != DATE(
-            CASE
-              WHEN ? = 'sleep' AND previous_record.duration IS NOT NULL
-                THEN DATE_ADD(previous_record.start_time, INTERVAL previous_record.duration MINUTE)
-              ELSE previous_record.start_time
-            END
-          ) THEN NULL
           WHEN current_record.start_time <
             CASE
               WHEN ? = 'sleep' AND previous_record.duration IS NOT NULL
@@ -968,7 +957,7 @@ export class RecordQueryService {
         AND current_record.type = ?
         AND current_record.start_time BETWEEN ? AND ?
         ${currentMetricSql}`,
-      [type, type, type, babyId, type, startDate, endDate],
+      [type, type, babyId, type, startDate, endDate],
     );
     summary.avgIntervalMinutes = intervalAggregate.avgIntervalMinutes == null
       ? null
