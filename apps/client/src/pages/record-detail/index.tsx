@@ -272,7 +272,10 @@ export default function RecordDetailPage() {
                       />
                     )}
                   </View>
-                  <Text className="table-cell cell-interval">{getIntervalShortText(item.intervalMinutes)}</Text>
+                  <View className="table-cell cell-interval cell-interval-stack">
+                    <Text className="cell-interval-value">{getIntervalShortText(item.intervalMinutes)}</Text>
+                    {item.intervalCrossDay && <Text className="cell-interval-crossday">隔天</Text>}
+                  </View>
                 </View>
               ))}
             {babyId && detailPagination && detailPagination.page < detailPagination.totalPages && (

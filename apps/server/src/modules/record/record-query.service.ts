@@ -513,6 +513,15 @@ export class RecordQueryService {
     };
   }
 
+  // 间隔的锚点：睡眠是上一次睡醒时间，其余类型是上一条记录的起始时间
+  private getIntervalAnchor(type: RecordType, previous: Record): number {
+    const anchor = new Date(previous.startTime).getTime();
+    if (type === RecordType.SLEEP && previous.duration) {
+      return anchor + previous.duration * 60 * 1000;
+    }
+    return anchor;
+  }
+
   // 计算与上一条同类型记录的间隔分钟数。
   // 睡眠记录算的是"清醒间隔"：上一次睡醒到这一次入睡；喂奶/尿布算的是两次记录起始时间的间隔。
   // 跨天照常计算：明细里每天第一条记录的间隔就是与前一天最后一条的间隔（如隔夜那顿）。
@@ -523,14 +532,7 @@ export class RecordQueryService {
   ): number | null {
     if (!previous) return null;
 
-    const currentStart = new Date(current.startTime).getTime();
-    let previousAnchor = new Date(previous.startTime).getTime();
-
-    if (type === RecordType.SLEEP && previous.duration) {
-      previousAnchor += previous.duration * 60 * 1000;
-    }
-
-    const diffMs = currentStart - previousAnchor;
+    const diffMs = new Date(current.startTime).getTime() - this.getIntervalAnchor(type, previous);
     if (diffMs < 0) return null;
     return Math.round(diffMs / 60000);
   }
@@ -829,8 +831,14 @@ export class RecordQueryService {
     let prev: Record | null = previousRecord || null;
     const items = chronologicalRecords.map((record) => {
       const intervalMinutes = this.calcIntervalMinutes(type, record, prev);
+      // 「隔天」标识：锚点与本次记录不在同一天（间隔跨越午夜），前端在间隔旁展示小标签
+      const intervalCrossDay =
+        intervalMinutes != null &&
+        prev != null &&
+        this.getLocalDateStr(new Date(this.getIntervalAnchor(type, prev))) !==
+          this.getLocalDateStr(new Date(record.startTime));
       prev = record;
-      return { ...record, intervalMinutes };
+      return { ...record, intervalMinutes, intervalCrossDay };
     }).reverse();
 
     return { items, page, pageSize, total, totalPages: Math.ceil(total / pageSize) };

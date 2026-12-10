@@ -452,8 +452,24 @@
 }
 
 .timeline-interval {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeline-interval-text {
   font-size: var(--fs-22);
   color: #A8A59E;
+}
+
+// 跨天间隔的「隔天」小标识
+.timeline-interval-crossday {
+  font-size: var(--fs-20);
+  line-height: 1;
+  color: #EF8296;
+  background: #FFF0F3;
+  border-radius: 8px;
+  padding: 4px 10px;
 }
 
 .timeline-text-row {

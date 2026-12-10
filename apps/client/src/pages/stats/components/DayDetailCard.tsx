@@ -291,9 +291,14 @@ export default function DayDetailCard({
 									<Text className="timeline-time">
 										{formatHM(item.startTime)}
 									</Text>
-									<Text className="timeline-interval">
-										{getIntervalText(activeType, item.intervalMinutes)}
-									</Text>
+									<View className="timeline-interval">
+										<Text className="timeline-interval-text">
+											{getIntervalText(activeType, item.intervalMinutes)}
+										</Text>
+										{item.intervalCrossDay && (
+											<Text className="timeline-interval-crossday">隔天</Text>
+										)}
+									</View>
 								</View>
 								<View className="timeline-text-row">
 									<View className="timeline-text-content">

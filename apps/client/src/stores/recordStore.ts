@@ -107,6 +107,8 @@ export interface TemperatureTrendPoint {
 // 明细记录：在 Record 基础上附带与上一条同类型记录的间隔分钟数
 export interface DetailRecord extends Record {
   intervalMinutes: number | null;
+  /** 间隔锚点与本次记录跨天（跨午夜）时为 true，用于「隔天」小标识 */
+  intervalCrossDay?: boolean;
 }
 
 export interface DetailSummary {
