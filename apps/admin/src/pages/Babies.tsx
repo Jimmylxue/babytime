@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Avatar, Card, Input, Select, Table } from 'antd';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { apiGet } from '../api/client';
 import { GENDER_LABELS, formatAge } from '../constants';
@@ -12,13 +12,27 @@ const SORT_OPTIONS = [
 	{ label: '按创建时间', value: 'created' },
 ];
 
+/** 建档时间筛选；看板「今日新增宝宝」卡片会带 ?created=today 直接落到今日列表 */
+type CreatedFilter = 'all' | 'today' | 'week';
+
+const CREATED_OPTIONS = [
+	{ label: '全部时间', value: 'all' },
+	{ label: '今日新建', value: 'today' },
+	{ label: '近 7 日新建', value: 'week' },
+];
+
 export default function Babies() {
+	const [searchParams] = useSearchParams();
 	const [list, setList] = useState<BabyListItem[]>([]);
 	const [total, setTotal] = useState(0);
 	const [page, setPage] = useState(1);
 	const [pageSize, setPageSize] = useState(20);
 	const [keyword, setKeyword] = useState('');
 	const [sort, setSort] = useState('active');
+	const [created, setCreated] = useState<CreatedFilter>(() => {
+		const value = searchParams.get('created');
+		return value === 'today' || value === 'week' ? value : 'all';
+	});
 	const [loading, setLoading] = useState(false);
 
 	const load = useCallback(async () => {
@@ -29,13 +43,14 @@ export default function Babies() {
 				pageSize,
 				keyword: keyword || undefined,
 				sort,
+				created: created === 'all' ? undefined : created,
 			});
 			setList(data.list);
 			setTotal(data.total);
 		} finally {
 			setLoading(false);
 		}
-	}, [page, pageSize, keyword, sort]);
+	}, [page, pageSize, keyword, sort, created]);
 
 	useEffect(() => {
 		load();
@@ -87,6 +102,15 @@ export default function Babies() {
 			title="宝宝列表"
 			extra={
 				<div style={{ display: 'flex', gap: 8 }}>
+					<Select
+						value={created}
+						options={CREATED_OPTIONS}
+						style={{ width: 130 }}
+						onChange={(value) => {
+							setPage(1);
+							setCreated(value);
+						}}
+					/>
 					<Select value={sort} onChange={(v) => setSort(v)} options={SORT_OPTIONS} style={{ width: 140 }} />
 					<Input.Search
 						allowClear

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Alert, Avatar, Button, Card, Input, List, Modal, Space, Spin, Table, Tag, Typography, message } from 'antd';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Alert, Avatar, Button, Card, Input, List, Modal, Select, Space, Spin, Table, Tag, Typography, message } from 'antd';
 import { RightOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { apiGet, apiPost } from '../api/client';
@@ -95,8 +95,18 @@ function DeletionPlanSummary({ plan }: { plan: UserDeletionPlan }) {
 	);
 }
 
+/** 注册时间筛选；看板「今日新增用户」卡片会带 ?created=today 直接落到今日列表 */
+type CreatedFilter = 'all' | 'today' | 'week';
+
+const CREATED_OPTIONS = [
+	{ label: '全部时间', value: 'all' },
+	{ label: '今日新增', value: 'today' },
+	{ label: '近 7 日新增', value: 'week' },
+];
+
 export default function Users() {
 	const navigate = useNavigate();
+	const [searchParams] = useSearchParams();
 	const [list, setList] = useState<AdminUser[]>([]);
 	const [total, setTotal] = useState(0);
 	// 来源分布（全量统计，不受当前分页影响）
@@ -104,6 +114,10 @@ export default function Users() {
 	const [page, setPage] = useState(1);
 	const [pageSize, setPageSize] = useState(20);
 	const [keyword, setKeyword] = useState('');
+	const [created, setCreated] = useState<CreatedFilter>(() => {
+		const value = searchParams.get('created');
+		return value === 'today' || value === 'week' ? value : 'all';
+	});
 	const [loading, setLoading] = useState(false);
 
 	// 「宝宝数」点击弹窗：记录当前查看的用户，懒加载其宝宝列表
@@ -125,6 +139,7 @@ export default function Users() {
 				page,
 				pageSize,
 				keyword: keyword || undefined,
+				created: created === 'all' ? undefined : created,
 			});
 			setList(data.list);
 			setTotal(data.total);
@@ -132,7 +147,7 @@ export default function Users() {
 		} finally {
 			setLoading(false);
 		}
-	}, [page, pageSize, keyword]);
+	}, [page, pageSize, keyword, created]);
 
 	useEffect(() => {
 		load();
@@ -252,15 +267,26 @@ export default function Users() {
 		<Card
 			title="用户列表"
 			extra={
-				<Input.Search
-					allowClear
-					placeholder="按昵称搜索"
-					style={{ width: 240 }}
-					onSearch={(value) => {
-						setPage(1);
-						setKeyword(value.trim());
-					}}
-				/>
+				<div style={{ display: 'flex', gap: 8 }}>
+					<Select
+						value={created}
+						options={CREATED_OPTIONS}
+						style={{ width: 130 }}
+						onChange={(value) => {
+							setPage(1);
+							setCreated(value);
+						}}
+					/>
+					<Input.Search
+						allowClear
+						placeholder="按昵称搜索"
+						style={{ width: 240 }}
+						onSearch={(value) => {
+							setPage(1);
+							setKeyword(value.trim());
+						}}
+					/>
+				</div>
 			}
 		>
 			{sourceCounts.length > 0 && (

@@ -19,6 +19,19 @@ export const GENDER_LABELS: Record<string, string> = {
 	female: '女宝宝',
 };
 
+// 与 apps/server record.entity.ts 的 FeedingMethod / DiaperStatus 保持一致
+export const FEEDING_METHOD_LABELS: Record<string, string> = {
+	breast: '母乳',
+	formula: '奶粉',
+	mixed: '混合',
+};
+
+export const DIAPER_STATUS_LABELS: Record<string, string> = {
+	wet: '尿了',
+	dirty: '拉了',
+	both: '都有',
+};
+
 // 与 packages/shared/src/milestoneCatalog.ts 的 MilestoneCategory 保持一致
 export const MILESTONE_CATEGORY_LABELS: Record<string, string> = {
 	motor: '大运动',

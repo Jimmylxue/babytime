@@ -153,14 +153,23 @@ export class AdminStatsService {
     };
   }
 
-  async getUsers(page: number, pageSize: number, keyword?: string) {
+  async getUsers(page: number, pageSize: number, keyword?: string, created?: string) {
     const safePage = Math.max(Math.floor(page) || 1, 1);
     const safePageSize = Math.min(Math.max(Math.floor(pageSize) || 20, 1), 100);
     const offset = (safePage - 1) * safePageSize;
 
-    const whereClause = keyword ? 'WHERE u.nickname LIKE ?' : '';
-    const likeParam = `%${keyword}%`;
-    const params: any[] = keyword ? [likeParam] : [];
+    const conditions: string[] = [];
+    const params: any[] = [];
+    if (keyword) {
+      conditions.push('u.nickname LIKE ?');
+      params.push(`%${keyword}%`);
+    }
+    if (created === 'today') {
+      conditions.push(`u.created_at >= CURDATE() AND u.created_at < CURDATE() + INTERVAL 1 DAY`);
+    } else if (created === 'week') {
+      conditions.push('u.created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)');
+    }
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const [countRow] = await this.dataSource.query(
       `SELECT COUNT(*) AS total FROM users u ${whereClause}`,
@@ -200,6 +209,229 @@ export class AdminStatsService {
       })),
       sourceCounts,
       total: Number(countRow.total),
+      page: safePage,
+      pageSize: safePageSize,
+    };
+  }
+
+  // 今日活跃用户明细（看板卡片跳转用）。口径与看板一致：
+  // 当日产生过记录的去重用户，家人代记的记录算实际操作人。
+  async getActiveUsers(page: number, pageSize: number, keyword?: string) {
+    const safePage = Math.max(Math.floor(page) || 1, 1);
+    const safePageSize = Math.min(Math.max(Math.floor(pageSize) || 20, 1), 100);
+    const offset = (safePage - 1) * safePageSize;
+    const kw = keyword?.trim();
+
+    const conditions = [isToday('r.created_at')];
+    const params: any[] = [];
+    if (kw) {
+      conditions.push('u.nickname LIKE ?');
+      params.push(`%${kw}%`);
+    }
+    const whereClause = `WHERE ${conditions.join(' AND ')}`;
+    const fromUsers = `${ACTIVE_USER_FROM} LEFT JOIN users u ON u.id = ${ACTIVE_USER_ID}`;
+
+    const [countRow] = await this.dataSource.query(
+      `SELECT COUNT(DISTINCT ${ACTIVE_USER_ID}) AS total ${fromUsers} ${whereClause}`,
+      params,
+    );
+    const rows = await this.dataSource.query(
+      `SELECT ${ACTIVE_USER_ID} AS userId,
+        MAX(u.nickname) AS nickname, MAX(u.avatar) AS avatar, MAX(u.open_id) AS openId,
+        COUNT(*) AS recordCount, MIN(r.created_at) AS firstAt, MAX(r.created_at) AS lastAt
+       ${fromUsers}
+       ${whereClause}
+       GROUP BY ${ACTIVE_USER_ID}
+       ORDER BY lastAt DESC, recordCount DESC
+       LIMIT ? OFFSET ?`,
+      [...params, safePageSize, offset],
+    );
+
+    const userIds = rows
+      .map((row) => row.userId)
+      .filter((id): id is string => typeof id === 'string' && id.length > 0);
+    const babiesByUser = new Map<string, { id: string; name: string; count: number }[]>();
+    if (userIds.length > 0) {
+      const babyRows = await this.dataSource.query(
+        `SELECT ${ACTIVE_USER_ID} AS userKey, b.id AS babyId, b.name AS babyName, COUNT(*) AS count
+         ${ACTIVE_USER_FROM}
+         WHERE ${isToday('r.created_at')} AND ${ACTIVE_USER_ID} IN (${userIds.map(() => '?').join(',')})
+         GROUP BY userKey, b.id, b.name
+         ORDER BY count DESC`,
+        userIds,
+      );
+      babyRows.forEach((item) => {
+        const list = babiesByUser.get(item.userKey) ?? [];
+        list.push({ id: item.babyId, name: item.babyName, count: Number(item.count) });
+        babiesByUser.set(item.userKey, list);
+      });
+    }
+
+    return {
+      list: rows.map((row) => ({
+        userId: row.userId,
+        nickname: row.nickname || null,
+        avatar: row.avatar || null,
+        openId: row.openId ? `${String(row.openId).slice(0, 6)}****` : null,
+        recordCount: Number(row.recordCount),
+        firstAt: row.firstAt,
+        lastAt: row.lastAt,
+        babies: babiesByUser.get(row.userId) ?? [],
+      })),
+      total: Number(countRow.total),
+      page: safePage,
+      pageSize: safePageSize,
+    };
+  }
+
+  // 全站记录明细（看板「累计记录」卡片跳转用）。日期区间按记录时间 start_time 过滤，
+  // 双端按半开区间传到 SQL，避免把列包进 DATE() 导致索引失效。
+  async getRecords(
+    page: number,
+    pageSize: number,
+    filters: { keyword?: string; type?: string; from?: string; to?: string },
+  ) {
+    const safePage = Math.max(Math.floor(page) || 1, 1);
+    const safePageSize = Math.min(Math.max(Math.floor(pageSize) || 20, 1), 100);
+    const offset = (safePage - 1) * safePageSize;
+    const kw = filters.keyword?.trim();
+
+    const conditions: string[] = [];
+    const params: any[] = [];
+    if (kw) {
+      conditions.push('(b.name LIKE ? OR u.nickname LIKE ?)');
+      params.push(`%${kw}%`, `%${kw}%`);
+    }
+    if (filters.type) {
+      conditions.push('r.type = ?');
+      params.push(filters.type);
+    }
+    // 非法日期串直接忽略，避免把参数绑成 MySQL 无法解析的 DATETIME
+    const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+    if (filters.from && dateRe.test(filters.from)) {
+      conditions.push('r.start_time >= ?');
+      params.push(filters.from);
+    }
+    if (filters.to && dateRe.test(filters.to)) {
+      conditions.push('r.start_time < DATE_ADD(?, INTERVAL 1 DAY)');
+      params.push(filters.to);
+    }
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    const fromSql = `FROM records r
+      INNER JOIN babies b ON b.id = r.baby_id
+      LEFT JOIN users u ON u.id = r.actor_user_id`;
+    const [countRow] = await this.dataSource.query(
+      `SELECT COUNT(*) AS total ${fromSql} ${whereClause}`,
+      params,
+    );
+    const rows = await this.dataSource.query(
+      `SELECT r.id, r.type, r.start_time AS startTime, r.end_time AS endTime, r.duration, r.amount,
+        r.feeding_method AS feedingMethod, r.diaper_status AS diaperStatus,
+        r.food_name AS foodName, r.temperature, r.height, r.weight,
+        r.medicine_name AS medicineName, r.medicine_dose AS medicineDose,
+        r.vaccine_name AS vaccineName, r.vaccine_dose AS vaccineDose,
+        r.outdoor_location AS outdoorLocation, r.note, r.created_at AS createdAt,
+        b.id AS babyId, b.name AS babyName, u.nickname AS actorNickname
+       ${fromSql}
+       ${whereClause}
+       ORDER BY r.start_time DESC, r.created_at DESC
+       LIMIT ? OFFSET ?`,
+      [...params, safePageSize, offset],
+    );
+
+    return {
+      list: rows.map((row) => ({
+        id: row.id,
+        type: row.type,
+        startTime: row.startTime,
+        endTime: row.endTime,
+        duration: row.duration == null ? null : Number(row.duration),
+        amount: row.amount == null ? null : Number(row.amount),
+        feedingMethod: row.feedingMethod || null,
+        diaperStatus: row.diaperStatus || null,
+        foodName: row.foodName || null,
+        temperature: row.temperature == null ? null : Number(row.temperature),
+        height: row.height == null ? null : Number(row.height),
+        weight: row.weight == null ? null : Number(row.weight),
+        medicineName: row.medicineName || null,
+        medicineDose: row.medicineDose || null,
+        vaccineName: row.vaccineName || null,
+        vaccineDose: row.vaccineDose == null ? null : Number(row.vaccineDose),
+        outdoorLocation: row.outdoorLocation || null,
+        note: row.note || null,
+        createdAt: row.createdAt,
+        babyId: row.babyId,
+        babyName: row.babyName,
+        actorNickname: row.actorNickname || null,
+      })),
+      total: Number(countRow.total),
+      page: safePage,
+      pageSize: safePageSize,
+    };
+  }
+
+  // 全站照片（看板「累计照片」卡片跳转用）。与按宝宝排障查看同一隐私分级：
+  // 每次翻页同样落审计日志，照片内容本身不写日志。
+  async getPhotos(
+    page: number,
+    pageSize: number,
+    keyword: string | undefined,
+    adminUsername: string,
+    clientIp: string | null,
+  ) {
+    const safePage = Math.max(Math.floor(page) || 1, 1);
+    const safePageSize = Math.min(Math.max(Math.floor(pageSize) || 48, 1), 100);
+    const offset = (safePage - 1) * safePageSize;
+    const kw = keyword?.trim();
+
+    const whereClause = kw ? 'WHERE (b.name LIKE ? OR u.nickname LIKE ?)' : '';
+    const params: any[] = kw ? [`%${kw}%`, `%${kw}%`] : [];
+
+    const fromSql = `FROM photos p
+      INNER JOIN babies b ON b.id = p.baby_id
+      LEFT JOIN users u ON u.id = b.user_id`;
+    const [countRow] = await this.dataSource.query(
+      `SELECT COUNT(*) AS total ${fromSql} ${whereClause}`,
+      params,
+    );
+    const rows = await this.dataSource.query(
+      `SELECT p.id, p.url, p.thumbnail, p.photo_date AS photoDate, p.created_at AS createdAt,
+        b.id AS babyId, b.name AS babyName, u.nickname AS parentNickname
+       ${fromSql}
+       ${whereClause}
+       ORDER BY p.created_at DESC
+       LIMIT ? OFFSET ?`,
+      [...params, safePageSize, offset],
+    );
+    const total = Number(countRow.total);
+
+    await this.dataSource.query(
+      `INSERT INTO admin_audit_logs
+        (id, admin_username, action, target_type, target_id, detail, client_ip, created_at)
+       VALUES (UUID(), ?, ?, ?, ?, ?, ?, NOW())`,
+      [
+        adminUsername,
+        'view_photo_gallery',
+        'photo_gallery',
+        'all',
+        JSON.stringify({ page: safePage, pageSize: safePageSize, total, keyword: kw || null }),
+        clientIp,
+      ],
+    );
+
+    return {
+      list: rows.map((row) => ({
+        id: row.id,
+        url: row.url,
+        thumbnail: row.thumbnail || null,
+        photoDate: row.photoDate,
+        createdAt: row.createdAt,
+        babyId: row.babyId,
+        babyName: row.babyName,
+        parentNickname: row.parentNickname || null,
+      })),
+      total,
       page: safePage,
       pageSize: safePageSize,
     };

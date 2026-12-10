@@ -38,8 +38,14 @@ export default function AdminLayout() {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const username = getUsername();
-	// 宝宝详情页路径为 /babies/:id，高亮仍落在「宝宝列表」菜单上
-	const selectedKey = location.pathname.startsWith('/babies') ? '/babies' : location.pathname;
+	// 宝宝详情页路径为 /babies/:id，高亮仍落在「宝宝列表」菜单上；
+	// 看板卡片跳出的明细页（活跃用户/记录/照片库）高亮回「数据看板」
+	const DASHBOARD_DETAIL_ROUTES = ['/active-users', '/records', '/photos'];
+	const selectedKey = location.pathname.startsWith('/babies')
+		? '/babies'
+		: DASHBOARD_DETAIL_ROUTES.includes(location.pathname)
+			? '/'
+			: location.pathname;
 
 	const handleLogout = () => {
 		clearAuth();

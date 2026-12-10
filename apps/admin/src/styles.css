@@ -34,6 +34,7 @@ body {
 	border: 1px solid #e8edf4;
 	border-radius: 8px;
 	box-shadow: 0 2px 8px rgb(31 45 61 / 4%);
+	cursor: pointer;
 	transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 

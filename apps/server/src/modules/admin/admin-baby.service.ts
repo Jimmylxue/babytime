@@ -67,14 +67,24 @@ export class AdminBabyService {
     };
   }
 
-  async getBabies(page: number, pageSize: number, keyword?: string, sort = 'active') {
+  async getBabies(page: number, pageSize: number, keyword?: string, sort = 'active', created?: string) {
     const safePage = Math.max(Math.floor(page) || 1, 1);
     const safePageSize = Math.min(Math.max(Math.floor(pageSize) || 20, 1), 100);
     const offset = (safePage - 1) * safePageSize;
 
-    const whereClause = keyword ? 'WHERE b.name LIKE ? OR u.nickname LIKE ?' : '';
-    const likeParam = `%${keyword}%`;
-    const whereParams: any[] = keyword ? [likeParam, likeParam] : [];
+    const conditions: string[] = [];
+    const whereParams: any[] = [];
+    if (keyword) {
+      const likeParam = `%${keyword}%`;
+      conditions.push('(b.name LIKE ? OR u.nickname LIKE ?)');
+      whereParams.push(likeParam, likeParam);
+    }
+    if (created === 'today') {
+      conditions.push('b.created_at >= CURDATE() AND b.created_at < CURDATE() + INTERVAL 1 DAY');
+    } else if (created === 'week') {
+      conditions.push('b.created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)');
+    }
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     // active: 最近有记录的排前面（从未有记录的排最后）
     const orderClause =

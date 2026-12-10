@@ -6,6 +6,9 @@ import Dashboard from './pages/Dashboard';
 import Users from './pages/Users';
 import Babies from './pages/Babies';
 import BabyDetailPage from './pages/BabyDetail';
+import ActiveUsers from './pages/ActiveUsers';
+import Records from './pages/Records';
+import PhotoGallery from './pages/PhotoGallery';
 import Analytics from './pages/Analytics';
 import Milestones from './pages/Milestones';
 import Community from './pages/Community';
@@ -39,6 +42,9 @@ export default function App() {
 				<Route path="babies" element={<Babies />} />
 				<Route path="babies/:id" element={<BabyDetailPage />} />
 				<Route path="users" element={<Users />} />
+				<Route path="active-users" element={<ActiveUsers />} />
+				<Route path="records" element={<Records />} />
+				<Route path="photos" element={<PhotoGallery />} />
 				<Route path="analytics" element={<Analytics />} />
 				<Route path="milestones" element={<Milestones />} />
 				<Route path="community" element={<Community />} />

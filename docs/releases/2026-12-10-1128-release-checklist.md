@@ -109,3 +109,80 @@ bash mini.sh <版本号> "跨天间隔隔天标识"
   - 睡眠：隔夜清醒间隔 600 分钟 + 标识；锚点落在当天（40 分钟）不误标
   - 喂奶跨午夜 74 分钟 → 标识
 
+
+---
+
+# 追加改动（同日）：后台看板 8 张 KPI 卡可点击下钻明细
+
+> 背景：数据看板 8 张统计卡原来只能看数字，用户要求点卡片能跳转查看对应明细数据。范围＝全部 8 张卡；明细用独立页面。
+
+## 改动内容
+
+1. **看板卡片全部可点击**（`apps/admin/src/pages/Dashboard.tsx`，悬浮浮起 + 手型光标）
+   - 累计用户 → 用户列表 `/users`
+   - 累计宝宝 → 宝宝列表 `/babies`
+   - 累计记录 → 新增「记录明细」`/records`
+   - 今日活跃用户 → 新增「今日活跃用户」`/active-users`
+   - 累计照片 → 新增「照片库」`/photos`
+   - 今日新增用户 → 用户列表并自动加「今日新增」筛选（`/users?created=today`）
+   - 今日新增宝宝 → 宝宝列表并自动加「今日新建」筛选（`/babies?created=today`）
+   - 疫苗提醒订阅 → 订阅消息页 `/notifications`（默认疫苗模板）
+2. **新增三个后台明细页**（侧边栏不加项，从看板卡片进入；菜单高亮回「数据看板」，页内有「返回数据看板」）
+   - 今日活跃用户：用户 / OpenID（脱敏）/ 今日记录数 / 首末记录时间 / 今日记录的宝宝（点标签跳宝宝详情），支持昵称搜索、分页；口径与看板一致（今日产生过记录的去重用户，家人代记算实际操作人）
+   - 记录明细：默认全部时间（总数与「累计记录」卡片一致），可选日期区间 / 类型 / 宝宝或记录人关键词筛选，列记录时间、类型、宝宝（可跳详情）、记录人、内容摘要；分页
+   - 照片库：全库照片缩略图 + 宝宝/家长/拍照日期，点缩略图看原图、点宝宝名跳详情；支持搜索、分页；**每次翻页落审计日志**（action `view_photo_gallery`，照片内容不落库），与按宝宝排障查看同一隐私分级
+3. **用户列表 / 宝宝列表新增时间筛选**
+   - 服务端 `GET /admin/users`、`GET /admin/babies` 新增可选 `created=today|week` 参数（`created_at` 半开区间，不用 DATE() 包列）
+4. **新增服务端接口**（均走 AdminJwtGuard）
+   - `GET /admin/stats/active-users`（page/pageSize/keyword）
+   - `GET /admin/stats/records`（page/pageSize/keyword/type/from/to，from/to 非法日期忽略）
+   - `GET /admin/stats/photos`（page/pageSize/keyword）
+5. **新增记录时间索引**（实体 `Record` 增加 `@Index('idx_records_start_time', ['startTime'])`）：记录明细按 `start_time` 做全局日期范围 + 倒序分页，现有 `(baby_id, type, start_time)` 复合索引以 baby_id 打头用不上
+
+## 1. 生产 SQL（阻塞项：不阻塞启动，但缺索引该页会全表排序）
+
+```bash
+# 预检（确认没有同名索引）
+SHOW INDEX FROM records;
+# 执行（幂等：先查 information_schema 再 ALTER，重复执行不报错；1.8 万行 INPLACE 秒级）
+bash run-sql.sh docs/sql/records-start-time-2026-12.sql
+# 验证
+SHOW INDEX FROM records;  # 应出现 idx_records_start_time (start_time)
+```
+
+- 文件：`docs/sql/records-start-time-2026-12.sql`
+- **.env 无新增变量**
+
+## 2. 部署步骤与顺序
+
+```bash
+# 1) 先跑 SQL（不跑也不影响启动与功能，只是记录明细排序变全表 filesort）
+bash run-sql.sh docs/sql/records-start-time-2026-12.sql
+# 2) 再部署（server.sh 会先 build:admin 再 build:server，含预检与自动回滚）
+bash server.sh
+```
+
+- 管理后台由 server.sh 一并构建（`npm run build:admin`），无需单独发版
+- 小程序无改动，无需回归
+
+## 3. 后台浏览器回归检查项
+
+- [ ] 看板 8 张卡片悬浮有浮起 + 手型光标，逐一点击都能进入下方对应页面
+- [ ] 累计用户/累计宝宝 → 现有列表页，筛选保持「全部时间」
+- [ ] 今日新增用户 → 用户列表且「今日新增」筛选已选中，列表只剩今日注册用户（总数与卡片数字一致）
+- [ ] 今日新增宝宝 → 宝宝列表且「今日新建」筛选已选中，总数与卡片一致
+- [ ] 今日活跃用户页：总数与卡片一致；宝宝标签可跳宝宝详情；搜索昵称有效
+- [ ] 记录明细页：默认全部时间（分页总数与「累计记录」卡片一致）；选择日期区间/类型/关键词都能过滤；宝宝名可跳详情
+- [ ] 照片库页：总数与卡片「累计照片」一致；点缩略图可看原图；点宝宝名可跳详情；翻页后 `admin_audit_logs` 新增 `view_photo_gallery` 记录
+- [ ] 疫苗提醒订阅卡 → 订阅消息页（疫苗提醒模板）
+- [ ] 明细页左侧菜单高亮「数据看板」，「返回数据看板」可回看板
+
+## 4. 已完成验证（本地，2026-12-10）
+
+- 服务端 `nest build` 通过；管理端 `tsc && vite build` 通过；产物核对：`stats/active-users`、`stats/records`、`stats/photos`、`view_photo_gallery`、`idx_records_start_time`、「照片库」「记录明细」「活跃口径」均已进包
+- 真实库打桩（`/tmp/verify-admin-detail-pages.cjs`，调用编译产物，造 1 条今日记录验证后已清理）30/30 通过，关键项：
+  - 活跃用户总数 == 看板 `todayActiveUsers`；造数后按操作人聚合、宝宝归属与计数之和正确；昵称搜索命中；OpenID 脱敏
+  - 记录明细全区间条数 == 表总行数；单日过滤结果均落在该天；类型/关键词过滤正确；非法日期、非法类型、起止倒置均不报错
+  - 照片库总数 == 看板 `totalPhotos`；关键词过滤正确；查看落审计日志（验证后审计记录已清理）
+  - 用户/宝宝列表 `created=today|week` 总数与看板今日/近 7 日指标一致；关键词+筛选组合正常
+- `docs/sql/records-start-time-2026-12.sql` 已用 `run-sql.sh` 在本地库实际执行成功，`SHOW INDEX` 确认索引落地

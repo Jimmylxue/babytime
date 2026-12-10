@@ -10,6 +10,7 @@ import {
 	UserAddOutlined,
 	UserOutlined,
 } from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
 import ReactECharts from 'echarts-for-react';
 import { apiGet } from '../api/client';
 import { GENDER_LABELS, RECORD_TYPE_LABELS } from '../constants';
@@ -29,15 +30,17 @@ function KpiCard({
 	sub,
 	icon,
 	tone = 'blue',
+	onClick,
 }: {
 	title: string;
 	value: number;
 	sub?: string;
 	icon: ReactNode;
 	tone?: 'blue' | 'cyan' | 'green' | 'gold' | 'purple' | 'coral' | 'rose' | 'indigo';
+	onClick?: () => void;
 }) {
 	return (
-		<Card className={`dashboard-kpi dashboard-kpi-${tone}`} bordered={false}>
+		<Card className={`dashboard-kpi dashboard-kpi-${tone}`} bordered={false} onClick={onClick}>
 			<div className="dashboard-kpi-header">
 				<Typography.Text className="dashboard-kpi-title">{title}</Typography.Text>
 				<span className="dashboard-kpi-icon" aria-hidden="true">
@@ -51,6 +54,7 @@ function KpiCard({
 }
 
 export default function Dashboard() {
+	const navigate = useNavigate();
 	const [overview, setOverview] = useState<Overview>();
 	const [trends, setTrends] = useState<Trends>();
 	const [distribution, setDistribution] = useState<Distribution>();
@@ -162,25 +166,25 @@ export default function Dashboard() {
 		<Spin spinning={!overview}>
 			<Row gutter={[16, 16]} className="dashboard-kpis">
 				<Col xs={24} sm={12} lg={6}>
-					<KpiCard title="累计用户" value={overview?.totalUsers ?? 0} sub={`近 7 日新增 ${overview?.weekNewUsers ?? 0}`} icon={<UserOutlined />} />
+					<KpiCard title="累计用户" value={overview?.totalUsers ?? 0} sub={`近 7 日新增 ${overview?.weekNewUsers ?? 0}`} icon={<UserOutlined />} onClick={() => navigate('/users')} />
 				</Col>
 				<Col xs={24} sm={12} lg={6}>
-					<KpiCard title="累计宝宝" value={overview?.totalBabies ?? 0} sub="已创建的宝宝档案" icon={<SmileOutlined />} tone="cyan" />
+					<KpiCard title="累计宝宝" value={overview?.totalBabies ?? 0} sub="已创建的宝宝档案" icon={<SmileOutlined />} tone="cyan" onClick={() => navigate('/babies')} />
 				</Col>
 				<Col xs={24} sm={12} lg={6}>
-					<KpiCard title="累计记录" value={overview?.totalRecords ?? 0} sub={`今日新增 ${overview?.todayRecords ?? 0}`} icon={<FileTextOutlined />} tone="green" />
+					<KpiCard title="累计记录" value={overview?.totalRecords ?? 0} sub={`今日新增 ${overview?.todayRecords ?? 0}`} icon={<FileTextOutlined />} tone="green" onClick={() => navigate('/records')} />
 				</Col>
 				<Col xs={24} sm={12} lg={6}>
-					<KpiCard title="今日活跃用户" value={overview?.todayActiveUsers ?? 0} sub={`近 7 日活跃 ${overview?.weekActiveUsers ?? 0}`} icon={<TeamOutlined />} tone="gold" />
+					<KpiCard title="今日活跃用户" value={overview?.todayActiveUsers ?? 0} sub={`近 7 日活跃 ${overview?.weekActiveUsers ?? 0}`} icon={<TeamOutlined />} tone="gold" onClick={() => navigate('/active-users')} />
 				</Col>
 				<Col xs={24} sm={12} lg={6}>
-					<KpiCard title="累计照片" value={overview?.totalPhotos ?? 0} sub={`家庭成员 ${overview?.familyMembers ?? 0}`} icon={<CameraOutlined />} tone="coral" />
+					<KpiCard title="累计照片" value={overview?.totalPhotos ?? 0} sub={`家庭成员 ${overview?.familyMembers ?? 0}`} icon={<CameraOutlined />} tone="coral" onClick={() => navigate('/photos')} />
 				</Col>
 				<Col xs={24} sm={12} lg={6}>
-					<KpiCard title="今日新增用户" value={overview?.todayUsers ?? 0} sub="今日完成注册的用户" icon={<UserAddOutlined />} tone="rose" />
+					<KpiCard title="今日新增用户" value={overview?.todayUsers ?? 0} sub="今日完成注册的用户" icon={<UserAddOutlined />} tone="rose" onClick={() => navigate('/users?created=today')} />
 				</Col>
 				<Col xs={24} sm={12} lg={6}>
-					<KpiCard title="今日新增宝宝" value={overview?.todayBabies ?? 0} sub="今日新建的宝宝档案" icon={<RiseOutlined />} tone="indigo" />
+					<KpiCard title="今日新增宝宝" value={overview?.todayBabies ?? 0} sub="今日新建的宝宝档案" icon={<RiseOutlined />} tone="indigo" onClick={() => navigate('/babies?created=today')} />
 				</Col>
 				<Col xs={24} sm={12} lg={6}>
 					<KpiCard
@@ -193,6 +197,7 @@ export default function Dashboard() {
 						}
 						icon={<BellOutlined />}
 						tone="purple"
+						onClick={() => navigate('/notifications')}
 					/>
 				</Col>
 			</Row>

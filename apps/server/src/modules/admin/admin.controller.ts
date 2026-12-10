@@ -108,6 +108,57 @@ export class AdminController {
   }
 
   @UseGuards(AdminJwtGuard)
+  @Get('stats/active-users')
+  async getActiveUsers(
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('keyword') keyword?: string,
+  ) {
+    const data = await this.adminStatsService.getActiveUsers(
+      Number(page) || 1,
+      Number(pageSize) || 20,
+      keyword?.trim() || undefined,
+    );
+    return data;
+  }
+
+  @UseGuards(AdminJwtGuard)
+  @Get('stats/records')
+  async getRecords(
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('keyword') keyword?: string,
+    @Query('type') type?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    const data = await this.adminStatsService.getRecords(
+      Number(page) || 1,
+      Number(pageSize) || 20,
+      { keyword: keyword?.trim() || undefined, type: type || undefined, from, to },
+    );
+    return data;
+  }
+
+  @UseGuards(AdminJwtGuard)
+  @Get('stats/photos')
+  async getPhotos(
+    @Request() req,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('keyword') keyword?: string,
+  ) {
+    const data = await this.adminStatsService.getPhotos(
+      Number(page) || 1,
+      Number(pageSize) || 48,
+      keyword?.trim() || undefined,
+      req.user?.username || 'admin',
+      clientIpOf(req),
+    );
+    return data;
+  }
+
+  @UseGuards(AdminJwtGuard)
   @Get('stats/tools')
   async getToolsMetrics() {
     const data = await this.adminStatsService.getToolsMetrics();
@@ -251,12 +302,14 @@ export class AdminController {
     @Query('pageSize') pageSize?: string,
     @Query('keyword') keyword?: string,
     @Query('sort') sort?: string,
+    @Query('created') created?: string,
   ) {
     const data = await this.adminBabyService.getBabies(
       Number(page) || 1,
       Number(pageSize) || 20,
       keyword?.trim() || undefined,
       sort || 'active',
+      created,
     );
     return data;
   }
@@ -292,11 +345,13 @@ export class AdminController {
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string,
     @Query('keyword') keyword?: string,
+    @Query('created') created?: string,
   ) {
     const data = await this.adminStatsService.getUsers(
       Number(page) || 1,
       Number(pageSize) || 20,
       keyword?.trim() || undefined,
+      created,
     );
     return data;
   }

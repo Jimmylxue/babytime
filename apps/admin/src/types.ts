@@ -141,6 +141,84 @@ export interface UserBabiesResult {
 	list: UserBabyItem[];
 }
 
+// 今日活跃用户明细（看板「今日活跃用户」卡片跳转）
+export interface ActiveUserBaby {
+	id: string;
+	name: string;
+	/** 该用户今天在这个宝宝上记了几条 */
+	count: number;
+}
+
+export interface ActiveUserItem {
+	userId: string;
+	nickname: string | null;
+	avatar: string | null;
+	openId: string | null;
+	recordCount: number;
+	firstAt: string;
+	lastAt: string;
+	babies: ActiveUserBaby[];
+}
+
+export interface ActiveUserListResult {
+	list: ActiveUserItem[];
+	total: number;
+	page: number;
+	pageSize: number;
+}
+
+// 记录明细（看板「累计记录」卡片跳转）
+export interface AdminRecordItem {
+	id: string;
+	type: string;
+	startTime: string;
+	endTime: string | null;
+	duration: number | null;
+	amount: number | null;
+	feedingMethod: string | null;
+	diaperStatus: string | null;
+	foodName: string | null;
+	temperature: number | null;
+	height: number | null;
+	weight: number | null;
+	medicineName: string | null;
+	medicineDose: string | null;
+	vaccineName: string | null;
+	vaccineDose: number | null;
+	outdoorLocation: string | null;
+	note: string | null;
+	createdAt: string;
+	babyId: string;
+	babyName: string;
+	actorNickname: string | null;
+}
+
+export interface AdminRecordListResult {
+	list: AdminRecordItem[];
+	total: number;
+	page: number;
+	pageSize: number;
+}
+
+// 照片库（看板「累计照片」卡片跳转）
+export interface AdminGalleryPhoto {
+	id: string;
+	url: string;
+	thumbnail: string | null;
+	photoDate: string;
+	createdAt: string;
+	babyId: string;
+	babyName: string;
+	parentNickname: string | null;
+}
+
+export interface AdminGalleryListResult {
+	list: AdminGalleryPhoto[];
+	total: number;
+	page: number;
+	pageSize: number;
+}
+
 // 账号注销预览（不可逆，删前先看清楚会动到哪些数据）
 export interface UserDeletionCounts {
 	babies: number;
