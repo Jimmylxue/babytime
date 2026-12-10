@@ -200,15 +200,12 @@
 }
 
 .cell-interval {
-  width: 100px;
+  // 容得下「隔天」标签 + 最长的间隔时长（如 16时40分），所有行统一宽度保证右侧对齐
+  width: 180px;
   flex-shrink: 0;
-  text-align: right;
-}
-
-.cell-interval-stack {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: flex-end;
   gap: 6px;
 }
 
@@ -218,14 +215,15 @@
   font-weight: 600;
 }
 
-// 跨天间隔的「隔天」小标识
+// 跨天间隔的「隔天」小标识，放在时长前面同一行，行高不变
 .cell-interval-crossday {
+  flex-shrink: 0;
   font-size: var(--fs-20);
   line-height: 1;
   color: #EF8296;
   background: #FFF0F3;
   border-radius: 8px;
-  padding: 4px 10px;
+  padding: 2px 8px;
 }
 
 .table-empty {

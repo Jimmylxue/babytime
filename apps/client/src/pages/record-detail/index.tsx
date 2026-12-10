@@ -272,9 +272,9 @@ export default function RecordDetailPage() {
                       />
                     )}
                   </View>
-                  <View className="table-cell cell-interval cell-interval-stack">
-                    <Text className="cell-interval-value">{getIntervalShortText(item.intervalMinutes)}</Text>
+                  <View className="table-cell cell-interval">
                     {item.intervalCrossDay && <Text className="cell-interval-crossday">隔天</Text>}
+                    <Text className="cell-interval-value">{getIntervalShortText(item.intervalMinutes)}</Text>
                   </View>
                 </View>
               ))}
