@@ -106,10 +106,15 @@ export class AdminStatsService {
     }
     const startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - safeDays + 1);
 
-    const [newUsers, newRecords, activeUsers] = await Promise.all([
+    const [newUsers, newBabies, newRecords, activeUsers] = await Promise.all([
       this.dataSource.query(
         `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS date, COUNT(*) AS count
          FROM users WHERE created_at >= ? GROUP BY date`,
+        [startDate],
+      ),
+      this.dataSource.query(
+        `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS date, COUNT(*) AS count
+         FROM babies WHERE created_at >= ? GROUP BY date`,
         [startDate],
       ),
       this.dataSource.query(
@@ -132,6 +137,7 @@ export class AdminStatsService {
     return {
       days: safeDays,
       newUsers: toSeries(newUsers),
+      newBabies: toSeries(newBabies),
       newRecords: toSeries(newRecords),
       activeUsers: toSeries(activeUsers),
     };

@@ -24,6 +24,7 @@ export interface TrendPoint {
 export interface Trends {
 	days: number;
 	newUsers: TrendPoint[];
+	newBabies: TrendPoint[];
 	newRecords: TrendPoint[];
 	activeUsers: TrendPoint[];
 }

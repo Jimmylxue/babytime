@@ -87,6 +87,7 @@ export default function Dashboard() {
 	const dates = trends?.newUsers.map((point) => point.date.slice(5)) ?? [];
 
 	const newUserOption = {
+		title: { text: '每日新增用户', left: 0, top: 0, textStyle: { fontSize: 14, fontWeight: 500 } },
 		tooltip: { trigger: 'axis' },
 		grid: { left: 40, right: 24, top: 40, bottom: 32 },
 		xAxis: { type: 'category', data: dates },
@@ -99,6 +100,24 @@ export default function Dashboard() {
 				data: trends?.newUsers.map((point) => point.count) ?? [],
 				areaStyle: { opacity: 0.15 },
 				itemStyle: { color: '#1677ff' },
+			},
+		],
+	};
+
+	const newBabyOption = {
+		title: { text: '每日新增宝宝', left: 0, top: 0, textStyle: { fontSize: 14, fontWeight: 500 } },
+		tooltip: { trigger: 'axis' },
+		grid: { left: 40, right: 24, top: 40, bottom: 32 },
+		xAxis: { type: 'category', data: dates },
+		yAxis: { type: 'value', minInterval: 1 },
+		series: [
+			{
+				name: '每日新增宝宝',
+				type: 'line',
+				smooth: true,
+				data: trends?.newBabies.map((point) => point.count) ?? [],
+				areaStyle: { opacity: 0.15 },
+				itemStyle: { color: '#13c2c2' },
 			},
 		],
 	};
@@ -209,10 +228,13 @@ export default function Dashboard() {
 				extra={<Segmented options={DAYS_OPTIONS} value={days} onChange={(value) => setDays(value as number)} />}
 			>
 				<Row gutter={16}>
-					<Col xs={24} lg={12}>
+					<Col xs={24} lg={8}>
 						<ReactECharts option={newUserOption} style={{ height: CHART_HEIGHT }} notMerge />
 					</Col>
-					<Col xs={24} lg={12}>
+					<Col xs={24} lg={8}>
+						<ReactECharts option={newBabyOption} style={{ height: CHART_HEIGHT }} notMerge />
+					</Col>
+					<Col xs={24} lg={8}>
 						<ReactECharts option={recordActiveOption} style={{ height: CHART_HEIGHT }} notMerge />
 					</Col>
 				</Row>
