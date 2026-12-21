@@ -1,6 +1,6 @@
 import { View, Text, Image, Input, ScrollView } from '@tarojs/components';
 import Taro, { useDidShow, useReachBottom, useRouter } from '@tarojs/taro';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   photoApi,
   trackEvent,
@@ -10,6 +10,7 @@ import {
 import { thumbUrl, THUMB_W } from '../../utils/imageThumb';
 import { formatMomentTime } from '../../utils/momentTime';
 import { getSystemConfig } from '../../utils/systemConfig';
+import PageLoading from '../../components/PageLoading';
 import { CDN_ASSETS } from '../../config/assets';
 const albumBaby = CDN_ASSETS.albumBaby;
 import cameraIcon from '../../assets/icons/camera-white.svg';
@@ -38,6 +39,8 @@ export default function PhotoPage() {
   // 后台合规开关：关闭发布时不露发布入口，关闭育娃圈时不露公开标记
   const [momentPublishEnabled, setMomentPublishEnabled] = useState(false);
   const [communityEnabled, setCommunityEnabled] = useState(false);
+  // 配置确认前不展示发布入口，相册仍可查看已有瞬间
+  const [reviewChecked, setReviewChecked] = useState(false);
   const previewingRef = useRef(false);
   // 家庭互动：评论面板（openCommentItem 非空即展开）与在途标记，防止连点
   const [openCommentItem, setOpenCommentItem] = useState<MomentFeedItem | null>(null);
@@ -65,13 +68,6 @@ export default function PhotoPage() {
     return { top, height, leftInset };
   });
 
-  useEffect(() => {
-    getSystemConfig().then((config) => {
-      setMomentPublishEnabled(config.momentPublishEnabled);
-      setCommunityEnabled(config.communityEnabled);
-    });
-  }, []);
-
   useDidShow(() => {
     // previewImage 关闭时也会触发 onShow，这次不需要重新拉取列表；
     // 从发布页返回则照常刷新，新瞬间会出现在顶部
@@ -79,10 +75,18 @@ export default function PhotoPage() {
       previewingRef.current = false;
       return;
     }
+    void checkReviewThenLoad();
+  });
+
+  const checkReviewThenLoad = async () => {
+    const config = await getSystemConfig(true);
+    setMomentPublishEnabled(config.momentPublishEnabled && !config.reviewMode);
+    setCommunityEnabled(config.communityEnabled);
+    setReviewChecked(true);
     if (babyId) {
       fetchFirstPage();
     }
-  });
+  };
 
   useReachBottom(() => {
     if (babyId) {
@@ -318,6 +322,10 @@ export default function PhotoPage() {
       },
     });
   };
+
+  if (!reviewChecked) {
+    return <PageLoading />;
+  }
 
   return (
     <View className={`album-page${seniorMode ? ' senior-mode' : ''}`}>

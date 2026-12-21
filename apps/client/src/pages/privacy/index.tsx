@@ -8,7 +8,7 @@ export default function PrivacyPage() {
 		<View className={`privacy-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="privacy-header">
 				<Text className="privacy-title">《育娃手记》隐私政策</Text>
-				<Text className="privacy-update">更新日期：2026年11月21日</Text>
+				<Text className="privacy-update">更新日期：2026年12月20日</Text>
 			</View>
 
 			<View className="privacy-body">
@@ -38,6 +38,14 @@ export default function PrivacyPage() {
 				</Text>
 				<Text className="section-text">
 					5.
+					您填写的照护说明、家庭待办和补货清单会保存在服务器，并向该宝宝家庭成员展示。就诊资料由已有记录整理，页面中临时补充的内容不会上传；出门清单和成长准备的勾选保存在当前设备。
+				</Text>
+				<Text className="section-text">
+					6.
+					你主动提交到公共需求征集的需求标题、说明、微信昵称和头像会公开展示，官方回复和进展也会公开。请不要在公开内容中填写宝宝健康信息、联系方式或其他个人信息。
+				</Text>
+				<Text className="section-text">
+					7.
 					设备信息：我们可能会收集设备型号、操作系统版本等基本设备信息，用于优化应用体验和问题排查。
 				</Text>
 

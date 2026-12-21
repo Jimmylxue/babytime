@@ -107,6 +107,14 @@ export class UserDeletionService {
       );
       await manager.query(`DELETE FROM expenses WHERE baby_id IN ${OWNED_BABIES}`, [userId]);
       await manager.query(
+        `DELETE FROM feature_request_votes
+         WHERE user_id = ? OR request_id IN (SELECT id FROM feature_requests WHERE author_user_id = ?)`,
+        [userId, userId],
+      );
+      await manager.query(`DELETE FROM feature_requests WHERE author_user_id = ?`, [userId]);
+      await manager.query(`DELETE FROM baby_care_guides WHERE baby_id IN ${OWNED_BABIES}`, [userId]);
+      await manager.query(`DELETE FROM baby_care_items WHERE baby_id IN ${OWNED_BABIES}`, [userId]);
+      await manager.query(
         `DELETE FROM expense_budgets WHERE baby_id IN ${OWNED_BABIES}`,
         [userId],
       );
@@ -181,6 +189,9 @@ export class UserDeletionService {
         (SELECT COUNT(*) FROM baby_milestones WHERE baby_id IN ${OWNED_BABIES}) AS milestones,
         (SELECT COUNT(*) FROM vaccine_plans WHERE baby_id IN ${OWNED_BABIES}) AS vaccinePlans,
         (SELECT COUNT(*) FROM expenses WHERE baby_id IN ${OWNED_BABIES}) AS expenses,
+        (SELECT COUNT(*) FROM feature_requests WHERE author_user_id = ?) AS featureRequests,
+        (SELECT COUNT(*) FROM feature_request_votes
+         WHERE user_id = ? OR request_id IN (SELECT id FROM feature_requests WHERE author_user_id = ?)) AS featureRequestVotes,
         (SELECT COUNT(*) FROM expense_budgets WHERE baby_id IN ${OWNED_BABIES}) AS expenseBudgets,
         (SELECT COUNT(*) FROM family_invites WHERE inviter_id = ? OR baby_id IN ${OWNED_BABIES}) AS invites,
         (SELECT COUNT(*) FROM family_members WHERE baby_id IN ${OWNED_BABIES}) AS familyMembers,
@@ -205,6 +216,8 @@ export class UserDeletionService {
       milestones: num('milestones'),
       vaccinePlans: num('vaccinePlans'),
       expenses: num('expenses'),
+      featureRequests: num('featureRequests'),
+      featureRequestVotes: num('featureRequestVotes'),
       expenseBudgets: num('expenseBudgets'),
       invites: num('invites'),
       familyMembers: num('familyMembers'),

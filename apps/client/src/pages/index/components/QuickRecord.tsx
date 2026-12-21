@@ -45,11 +45,16 @@ const moreActions = [
 
 interface QuickRecordProps {
 	onNavigate: (type: string, metric?: string) => void
+	/** 一键提审模式：隐藏「时光」入口（相册/瞬间整块关闭） */
+	showPhoto?: boolean
 }
 
 // 快速记录宫格 + 「更多记录」底部弹窗
-export default function QuickRecord({ onNavigate }: QuickRecordProps) {
+export default function QuickRecord({ onNavigate, showPhoto = true }: QuickRecordProps) {
 	const [showMore, setShowMore] = useState(false)
+	const visibleActions = showPhoto
+		? quickActions
+		: quickActions.filter(action => action.type !== 'photo')
 
 	// 弹层要与 .quick-section 平级：该区块的 fadeUp 动画结束仍保留 translateY(0) 的
 	// transform，会让它成为 fixed 后代的包含块，弹层被压在卡片盒子内（跑到页面中部且下方无蒙层）
@@ -66,7 +71,7 @@ export default function QuickRecord({ onNavigate }: QuickRecordProps) {
 				</View>
 				<View className="quick-card">
 					<View className="action-grid">
-						{quickActions.map(action => (
+						{visibleActions.map(action => (
 							<View
 								key={`${action.type}-${action.metric || ''}`}
 								className="action-item"

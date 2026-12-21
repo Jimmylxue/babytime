@@ -23,6 +23,7 @@ import { NotificationModule } from './modules/notification/notification.module';
 import { SystemSettingsModule } from './modules/system-settings/system-settings.module';
 import { CommunityModule } from './modules/community/community.module';
 import { ExpenseModule } from './modules/expense/expense.module';
+import { FeatureRequestModule } from './modules/feature-request/feature-request.module';
 
 @Module({
   imports: [
@@ -77,6 +78,7 @@ import { ExpenseModule } from './modules/expense/expense.module';
     SystemSettingsModule,
     CommunityModule,
     ExpenseModule,
+    FeatureRequestModule,
   ],
   controllers: [AppController],
   providers: [

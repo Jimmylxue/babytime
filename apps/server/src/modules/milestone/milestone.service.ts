@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -14,6 +15,7 @@ import { findMilestone } from '@baby-time/shared';
 import { BabyService } from '../baby/baby.service';
 import { ContentSecurityService } from '../content-security/content-security.service';
 import { CdnCleanupService } from '../upload/cdn-cleanup.service';
+import { SystemSettingsService } from '../system-settings/system-settings.service';
 
 const CUSTOM_CATEGORY = 'custom';
 
@@ -25,9 +27,18 @@ export class MilestoneService {
     private babyService: BabyService,
     private contentSecurity: ContentSecurityService,
     private cleanup: CdnCleanupService,
+    private systemSettings: SystemSettingsService,
   ) {}
 
+  /** 一键提审模式：自定义里程碑是「文字 + 图片」的 UGC 记录，提审期间整块关闭 */
+  private async assertReviewAvailable() {
+    if (await this.systemSettings.isEnabled('app.reviewMode')) {
+      throw new ForbiddenException('成长里程碑暂未开放');
+    }
+  }
+
   async create(userId: string, dto: CreateMilestoneDto) {
+    await this.assertReviewAvailable();
     const baby = await this.babyService.findOne(dto.babyId, userId);
     await this.babyService.assertCanWrite(dto.babyId, userId);
     const preset = dto.code ? findMilestone(dto.code) : undefined;
@@ -67,6 +78,7 @@ export class MilestoneService {
   }
 
   async findAllByBaby(userId: string, babyId: string) {
+    await this.assertReviewAvailable();
     await this.babyService.findOne(babyId, userId);
     return this.milestoneRepository.find({
       where: { babyId },
@@ -75,6 +87,7 @@ export class MilestoneService {
   }
 
   async update(id: string, userId: string, dto: UpdateMilestoneDto) {
+    await this.assertReviewAvailable();
     const milestone = await this.findOne(id, userId);
     const baby = await this.babyService.findOne(milestone.babyId, userId);
     await this.babyService.assertCanWrite(milestone.babyId, userId);
@@ -96,6 +109,7 @@ export class MilestoneService {
   }
 
   async remove(id: string, userId: string) {
+    await this.assertReviewAvailable();
     const milestone = await this.findOne(id, userId);
     await this.babyService.assertCanWrite(milestone.babyId, userId);
     await this.milestoneRepository.remove(milestone);

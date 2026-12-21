@@ -521,6 +521,8 @@ export interface SystemClientConfig {
 	recordImageUploadEnabled: boolean
 	/** 内容分享面板是否开启 */
 	shareEnabled: boolean
+	/** 公共需求征集是否开启 */
+	featureRequestEnabled: boolean
 	/** 一键提审模式是否开启（开启时上述开关全部强制按关下发） */
 	reviewMode: boolean
 }
@@ -531,6 +533,73 @@ export const systemApi = {
 			url: '/system/config',
 			needToken: false,
 			silent: true,
+		}),
+}
+
+export type FeatureRequestStatus =
+	| 'evaluating'
+	| 'planned'
+	| 'in_progress'
+	| 'shipped'
+	| 'not_planned'
+
+export type FeatureRequestCategory = 'idea' | 'improvement' | 'problem'
+
+export interface FeatureRequestItem {
+	id: string
+	category: FeatureRequestCategory
+	title: string
+	content: string
+	status: FeatureRequestStatus
+	officialReply: string | null
+	replyUpdatedAt: string | null
+	createdAt: string
+	updatedAt: string
+	author: CommunityAuthor
+	voteCount: number
+	votedByMe: boolean
+}
+
+export interface FeatureRequestPage {
+	items: FeatureRequestItem[]
+	total: number
+	page: number
+	pageSize: number
+	hasMore: boolean
+}
+
+export const featureRequestApi = {
+	list: (params: {
+		page?: number
+		pageSize?: number
+		status?: string
+		sort?: 'newest' | 'popular'
+	}) => {
+		const query = new URLSearchParams()
+		Object.entries(params).forEach(([key, value]) => {
+			if (value !== undefined && value !== '') query.set(key, String(value))
+		})
+		return request<FeatureRequestPage>({
+			url: `/feature-requests?${query.toString()}`,
+			silent: true,
+		})
+	},
+	get: (id: string) =>
+		request<FeatureRequestItem>({
+			url: `/feature-requests/${encodeURIComponent(id)}`,
+			silent: true,
+		}),
+	create: (data: { category: FeatureRequestCategory; title: string; content: string }) =>
+		request<FeatureRequestItem>({ url: '/feature-requests', method: 'POST', data }),
+	vote: (id: string) =>
+		request<{ voted: boolean; voteCount: number }>({
+			url: `/feature-requests/${id}/votes`,
+			method: 'POST',
+		}),
+	unvote: (id: string) =>
+		request<{ voted: boolean; voteCount: number }>({
+			url: `/feature-requests/${id}/votes`,
+			method: 'DELETE',
 		}),
 }
 

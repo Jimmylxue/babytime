@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, ConflictException, BadRequestException } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { Repository, In, DataSource } from 'typeorm';
 import { Baby } from './entities/baby.entity';
@@ -18,6 +18,11 @@ import { ExpenseBudget } from '../expense/entities/expense-budget.entity';
 import { CreateBabyDto, UpdateBabyDto } from './dto/create-baby.dto';
 import { ContentSecurityService } from '../content-security/content-security.service';
 import { CdnCleanupService } from '../upload/cdn-cleanup.service';
+import { CareGuide } from './entities/care-guide.entity';
+import { CareGuideDto } from './dto/care-guide.dto';
+import { CareItem } from './entities/care-item.entity';
+import { CreateCareItemDto } from './dto/care-item.dto';
+import { SystemSettingsService } from '../system-settings/system-settings.service';
 
 @Injectable()
 export class BabyService {
@@ -29,7 +34,73 @@ export class BabyService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private contentSecurity: ContentSecurityService,
     private cleanup: CdnCleanupService,
+    private systemSettings: SystemSettingsService,
   ) {}
+
+  /** 一键提审模式：家庭成员间共享的自由文本属于审核点名的 UGC 面，提审期间整块关闭 */
+  private async assertReviewAvailable(message: string) {
+    if (await this.systemSettings.isEnabled('app.reviewMode')) {
+      throw new ForbiddenException(message);
+    }
+  }
+
+  async getCareGuide(babyId: string, userId: string) {
+    await this.assertReviewAvailable('照护说明暂未开放');
+    await this.findOne(babyId, userId);
+    const guide = await this.dataSource.getRepository(CareGuide).findOne({ where: { babyId } });
+    const access = await this.resolveAccessLevel(babyId, userId);
+    return { content: guide?.content || '', version: guide?.version || 0,
+      updatedAt: guide?.updatedAt || null, canWrite: access !== MemberAccess.VIEWER };
+  }
+
+  async getCareItems(babyId: string, userId: string) {
+    await this.assertReviewAvailable('家庭待办暂未开放');
+    const access = await this.resolveAccessLevel(babyId, userId);
+    const items = await this.dataSource.getRepository(CareItem).find({ where: { babyId }, order: { createdAt: 'DESC' }, take: 500 });
+    return { items, canWrite: access !== MemberAccess.VIEWER };
+  }
+
+  async createCareItem(babyId: string, userId: string, dto: CreateCareItemDto) {
+    await this.assertReviewAvailable('家庭待办暂未开放');
+    await this.assertCanWrite(babyId, userId);
+    const title = dto.title.trim();
+    if (!title) throw new BadRequestException('请输入内容');
+    const repo = this.dataSource.getRepository(CareItem);
+    if (await repo.count({ where: { babyId, kind: dto.kind } }) >= 200) throw new BadRequestException('清单已满，请先删除一些项目');
+    await this.contentSecurity.checkUserTexts(userId, [title]);
+    return repo.save(repo.create({ babyId, kind: dto.kind, title, done: false }));
+  }
+
+  async updateCareItem(babyId: string, itemId: string, userId: string, done: boolean) {
+    await this.assertReviewAvailable('家庭待办暂未开放');
+    await this.assertCanWrite(babyId, userId);
+    const repo = this.dataSource.getRepository(CareItem);
+    const result = await repo.update({ id: itemId, babyId }, { done });
+    if (!result.affected) throw new NotFoundException('项目不存在');
+    return repo.findOne({ where: { id: itemId, babyId } });
+  }
+
+  async deleteCareItem(babyId: string, itemId: string, userId: string) {
+    await this.assertReviewAvailable('家庭待办暂未开放');
+    await this.assertCanWrite(babyId, userId);
+    const result = await this.dataSource.getRepository(CareItem).delete({ id: itemId, babyId });
+    if (!result.affected) throw new NotFoundException('项目不存在');
+  }
+
+  async updateCareGuide(babyId: string, userId: string, dto: CareGuideDto) {
+    await this.assertReviewAvailable('照护说明暂未开放');
+    await this.assertCanWrite(babyId, userId);
+    await this.contentSecurity.checkUserTexts(userId, [dto.content]);
+    const result = dto.version === 0
+      ? await this.dataSource.query(
+          'INSERT IGNORE INTO baby_care_guides (baby_id, content, version) VALUES (?, ?, 1)',
+          [babyId, dto.content])
+      : await this.dataSource.query(
+          'UPDATE baby_care_guides SET content = ?, version = version + 1 WHERE baby_id = ? AND version = ?',
+          [dto.content, babyId, dto.version]);
+    if (result.affectedRows !== 1) throw new ConflictException('家人刚刚更新了说明，请重新加载后再修改');
+    return this.getCareGuide(babyId, userId);
+  }
 
   async create(userId: string, createBabyDto: CreateBabyDto) {
     await this.contentSecurity.checkUserTexts(userId, [createBabyDto.name], 1);
@@ -205,6 +276,8 @@ export class BabyService {
       await manager.delete(VaccinePlan, { babyId: id });
       await manager.delete(Expense, { babyId: id });
       await manager.delete(ExpenseBudget, { babyId: id });
+      await manager.delete(CareGuide, { babyId: id });
+      await manager.delete(CareItem, { babyId: id });
       await manager.delete(FamilyInvite, { babyId: id });
       await manager.delete(FamilyMember, { babyId: id });
       await manager.delete(Baby, { id });

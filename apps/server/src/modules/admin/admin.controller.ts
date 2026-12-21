@@ -28,6 +28,8 @@ import { NotificationService } from '../notification/notification.service';
 import { UserDeletionService } from '../user-deletion/user-deletion.service';
 import { SystemSettingsService } from '../system-settings/system-settings.service';
 import { CommunityService } from '../community/community.service';
+import { FeatureRequestService } from '../feature-request/feature-request.service';
+import { UpdateFeatureRequestDto } from '../feature-request/feature-request.dto';
 import { secretsEqual } from '../../common/secrets';
 import { clientIpOf } from '../../common/client-ip';
 
@@ -43,6 +45,7 @@ export class AdminController {
     private readonly opsHealthService: OpsHealthService,
     private readonly systemSettingsService: SystemSettingsService,
     private readonly communityService: CommunityService,
+    private readonly featureRequestService: FeatureRequestService,
   ) {}
 
   @Post('auth/login')
@@ -233,6 +236,32 @@ export class AdminController {
       req.user?.username || 'admin',
       clientIpOf(req),
       dto.settings,
+    );
+  }
+
+  @UseGuards(AdminJwtGuard)
+  @Get('feature-requests')
+  async getFeatureRequests(
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('status') status?: string,
+    @Query('keyword') keyword?: string,
+  ) {
+    return this.featureRequestService.adminList(page, pageSize, status, keyword);
+  }
+
+  @UseGuards(AdminJwtGuard)
+  @Put('feature-requests/:id')
+  async updateFeatureRequest(
+    @Param('id') id: string,
+    @Body() dto: UpdateFeatureRequestDto,
+    @Request() req,
+  ) {
+    return this.featureRequestService.adminUpdate(
+      id,
+      dto,
+      req.user?.username || 'admin',
+      clientIpOf(req),
     );
   }
 

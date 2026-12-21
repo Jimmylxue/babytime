@@ -1,15 +1,17 @@
 import { View, Text, Image } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { useBabyStore } from '../../stores/babyStore'
 import { userApi } from '../../utils/request'
 import { getAcquisitionSource } from '../../utils/attribution'
+import { getSystemConfig } from '../../utils/systemConfig'
 import { CDN_ASSETS } from '../../config/assets'
 const appLogo = CDN_ASSETS.appLogo
 import editIcon from '../../assets/icons/edit.svg'
 import trendingUpIcon from '../../assets/icons/trending-up.svg'
 import familyIcon from '../../assets/icons/family.svg'
+import bellIcon from '../../assets/icons/bell.svg'
 import messageCircleIcon from '../../assets/icons/message-circle.svg'
 import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
@@ -19,6 +21,12 @@ export default function LoginPage() {
 	const router = useRouter()
 	const [loading, setLoading] = useState(false)
 	const [agreed, setAgreed] = useState(false)
+	// 一键提审模式：配置确认前按提审处理，不露出「家庭共享」卖点
+	const [reviewMode, setReviewMode] = useState(true)
+
+	useEffect(() => {
+		getSystemConfig().then(config => setReviewMode(config.reviewMode))
+	}, [])
 
 	const handleLogin = async () => {
 		if (!agreed) {
@@ -48,6 +56,16 @@ export default function LoginPage() {
 				if (router.params.redirect === 'family-join' && router.params.invite) {
 					Taro.redirectTo({
 						url: `/pages/family-join/index?invite=${router.params.invite}`,
+					})
+					return
+				}
+				if (router.params.redirect === 'feature-request-submit') {
+					Taro.redirectTo({ url: '/pages/feature-requests/submit' })
+					return
+				}
+				if (router.params.redirect === 'feature-request-detail' && router.params.id) {
+					Taro.redirectTo({
+						url: `/pages/feature-requests/detail?id=${encodeURIComponent(router.params.id)}`,
 					})
 					return
 				}
@@ -112,10 +130,10 @@ export default function LoginPage() {
 					</View>
 					<View className="feature-card">
 						<View className="feature-icon-wrap fi-3">
-							<Image className="feature-icon-img" src={familyIcon} />
+							<Image className="feature-icon-img" src={reviewMode ? bellIcon : familyIcon} />
 						</View>
-						<Text className="feature-text">家庭共享</Text>
-						<Text className="feature-desc">全家一起看娃</Text>
+						<Text className="feature-text">{reviewMode ? '疫苗提醒' : '家庭共享'}</Text>
+						<Text className="feature-desc">{reviewMode ? '接种时间不错过' : '全家一起看娃'}</Text>
 					</View>
 				</View>
 

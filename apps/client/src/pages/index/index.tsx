@@ -24,6 +24,7 @@ import {
 import sendRoseIcon from '../../assets/ui-icons/send-rose.svg'
 import heartRoseIcon from '../../assets/ui-icons/heart-rose.svg'
 import heartBlushIcon from '../../assets/ui-icons/heart-blush.svg'
+import sparkleGoldIcon from '../../assets/icons/sparkle-gold.svg'
 import { deliverDailyPoster } from '../../utils/chartExport'
 import { fetchPosterQrCode } from '../../utils/posterQr'
 import TabBar from '../../components/TabBar'
@@ -95,6 +96,11 @@ export default function Index() {
 	const [momentPublishEnabled, setMomentPublishEnabled] = useState(false)
 	// 一键提审模式会强制关掉分享总闸：交接班（转发记录摘要）也一并隐藏
 	const [shareEnabled, setShareEnabled] = useState(false)
+	// 配置确认前按提审处理；只影响公开分享，家庭照片仍按登录用户权限读取
+	const [reviewMode, setReviewMode] = useState(true)
+	// 配置返回前不展示升级提示，避免正常模式冷启动时闪出提示卡
+	const [systemConfigReady, setSystemConfigReady] = useState(false)
+	const canPublishPrivatePhoto = momentPublishEnabled && !reviewMode
 	const announcementCheckingRef = useRef(false)
 	const notificationTrackedRef = useRef(false)
 	const momentsPreviewRef = useRef(false)
@@ -107,9 +113,11 @@ export default function Index() {
 	}, [])
 
 	useEffect(() => {
-getSystemConfig().then(config => {
+		getSystemConfig().then(config => {
 				setMomentPublishEnabled(config.momentPublishEnabled)
 				setShareEnabled(config.shareEnabled)
+				setReviewMode(config.reviewMode)
+				setSystemConfigReady(true)
 			})
 	}, [])
 
@@ -330,7 +338,7 @@ getSystemConfig().then(config => {
 		if (type === 'photo') {
 			void trackEvent('photo_add_click', { from: 'home' })
 			Taro.navigateTo({
-				url: momentPublishEnabled
+				url: canPublishPrivatePhoto
 					? `/pages/photo-edit/index?babyId=${currentBaby.id}`
 					: `/pages/photo/index?babyId=${currentBaby.id}`,
 			})
@@ -471,6 +479,23 @@ getSystemConfig().then(config => {
 					</View>
 				)}
 			</View>
+			{systemConfigReady && reviewMode && (
+				<View className="upgrade-notice">
+					<View className="upgrade-notice-icon">
+						<Image
+							className="upgrade-notice-icon-img"
+							src={sparkleGoldIcon}
+							mode="aspectFit"
+						/>
+					</View>
+					<View className="upgrade-notice-copy">
+						<Text className="upgrade-notice-title">系统升级中</Text>
+						<Text className="upgrade-notice-desc">
+							部分功能暂时无法使用，我们会尽快恢复
+						</Text>
+					</View>
+				</View>
+			)}
 			{/* 未登录：示例数据提示 */}
 			{!isLoggedIn && (
 				<View className="demo-banner">
@@ -499,6 +524,7 @@ getSystemConfig().then(config => {
 				tempTimeText={tempTimeText}
 				streakDays={streak?.current ?? null}
 				onGhostRecord={navigateToRecord}
+				reviewMode={reviewMode}
 			/>
 
 			{isLoggedIn &&
@@ -527,7 +553,9 @@ getSystemConfig().then(config => {
 			)}
 
 			{/* 快速记录保持在首屏内，状态卡只占一条提示的高度 */}
-			{displayBaby && <QuickRecord onNavigate={navigateToRecord} />}
+			{displayBaby && (
+				<QuickRecord onNavigate={navigateToRecord} />
+			)}
 
 			{/* 今日概览条：一行给「记了几条、都记了什么」，明细交给统计页。
 			    未登录不展示（示例数据没有真实 records，硬数会误导） */}
@@ -551,12 +579,12 @@ getSystemConfig().then(config => {
 			/>
 
 			{/* 最近的瞬间：相册入口前置到首页 */}
-			{displayBaby && (
+			{isLoggedIn && displayBaby && (
 				<MomentsSection
 					babyName={displayBaby.name}
 					photos={recentPhotos}
 					ready={photosReady}
-					canCreate={momentPublishEnabled}
+					canCreate={canPublishPrivatePhoto}
 					onPreview={handleMomentsPreview}
 					onOpenAlbum={() =>
 						Taro.navigateTo({

@@ -7,6 +7,7 @@ import { BabyController } from './baby.controller';
 import { UserModule } from '../user/user.module';
 import { ContentSecurityModule } from '../content-security/content-security.module';
 import { UploadModule } from '../upload/upload.module';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { UploadModule } from '../upload/upload.module';
     UserModule,
     ContentSecurityModule,
     UploadModule,
+    SystemSettingsModule,
   ],
   controllers: [BabyController],
   providers: [BabyService],

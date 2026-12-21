@@ -23,6 +23,7 @@ const GROUP_LABELS: Record<string, string> = {
   record: '记录',
   share: '分享',
   app: '提审合规',
+  featureRequest: '需求征集',
 };
 
 /**
@@ -41,6 +42,15 @@ const REVIEW_GATED_KEYS = new Set([
 
 // 新增设置项只需在这里加一条；后台页会按 group 自动分组渲染。
 const SETTING_DEFINITIONS: SettingDefinition[] = [
+  {
+    key: 'featureRequest.enabled',
+    group: 'featureRequest',
+    label: '开启公共需求征集',
+    description: '开启后，所有访客可浏览已公开的需求；登录用户可提交、附议。标题、正文、昵称和头像公开展示。当前独立于提审模式，默认开启；正式提审前如需隐藏可在这里关闭。',
+    type: 'boolean',
+    defaultValue: true,
+    publicKey: 'featureRequestEnabled',
+  },
   {
     key: 'moment.originalUploadEnabled',
     group: 'moment',
@@ -116,7 +126,7 @@ const SETTING_DEFINITIONS: SettingDefinition[] = [
     group: 'app',
     label: '一键提审模式',
     description:
-      '总闸：开启后无视上方开关状态，强制关闭 瞬间发布/家庭互动/育娃圈/养娃账本/记录配图（含尿布专用照片）/分享面板，并关闭家庭共享（「我的」入口、邀请卡、邀请码加入、邀请落地页）与首页「交接给家人」转发（小程序端入口隐藏、服务端邀请/加入接口拒绝）。不会改写上方开关的设置值——过审后关闭本开关，各功能按各自开关状态原样恢复。',
+      '总闸：开启后无视上方开关状态，强制关闭公开分享、家庭互动、育娃圈、内容分享面板、家庭邀请与公开宣传入口，并关闭成长里程碑、照护说明、家庭待办（入口隐藏、直达页面回首页、服务端接口拒绝或返回空）。用户自己的家庭照片、成长相册和成长瞬间仍按原有家庭权限正常返回，登录用户仍可上传私有照片，生成的纪念册等仅保存到相册。公共需求征集当前为单独开关，提审前如不想展示需单独关闭。不会改写上方开关的设置值——过审后关闭本开关，各功能按各自开关状态原样恢复。',
     type: 'boolean',
     defaultValue: false,
     publicKey: 'reviewMode',

@@ -18,6 +18,7 @@ import { UploadModule } from '../upload/upload.module';
 import { UserDeletionModule } from '../user-deletion/user-deletion.module';
 import { SystemSettingsModule } from '../system-settings/system-settings.module';
 import { CommunityModule } from '../community/community.module';
+import { FeatureRequestModule } from '../feature-request/feature-request.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { CommunityModule } from '../community/community.module';
     UserDeletionModule,
     SystemSettingsModule,
     CommunityModule,
+    FeatureRequestModule,
     HttpModule,
   ],
   controllers: [AdminController],

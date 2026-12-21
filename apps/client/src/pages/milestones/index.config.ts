@@ -1,3 +1,3 @@
 export default definePageConfig({
-  navigationBarTitleText: '成长里程碑',
+  navigationBarTitleText: '育娃手记',
 })

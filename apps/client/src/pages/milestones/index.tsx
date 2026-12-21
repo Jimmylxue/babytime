@@ -22,7 +22,9 @@ import {
 } from '../../utils/milestonePoster'
 import { fetchPosterQrCode } from '../../utils/posterQr'
 import { needLogin } from '../../utils/needLogin'
+import { getSystemConfig } from '../../utils/systemConfig'
 import { useSeniorMode } from '../../stores/settingsStore'
+import PageLoading from '../../components/PageLoading'
 import './index.scss'
 
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
@@ -93,6 +95,8 @@ export default function MilestonesPage() {
 	// 打卡选择器：记录多了以后不必滚到页面底部才能挑预置项
 	const [pickerOpen, setPickerOpen] = useState(false)
 	const [pickerKeyword, setPickerKeyword] = useState('')
+	// 一键提审模式：自定义里程碑是「文字 + 图片」的 UGC 记录，配置确认前不渲染页面内容
+	const [allowed, setAllowed] = useState(false)
 
 	const baby = currentBaby || useBabyStore.getState().currentBaby
 
@@ -123,9 +127,20 @@ export default function MilestonesPage() {
 			previewingRef.current = false
 			return
 		}
+		void checkAccessThenLoad()
+	})
+
+	const checkAccessThenLoad = async () => {
+		const config = await getSystemConfig(true)
+		if (config.reviewMode) {
+			Taro.switchTab({ url: '/pages/index/index' })
+			return
+		}
+		setAllowed(true)
+		void Taro.setNavigationBarTitle({ title: '成长里程碑' })
 		loadData()
 		void trackEvent('milestone_view')
-	})
+	}
 
 	const rememberRatio = (
 		url: string,
@@ -347,6 +362,10 @@ export default function MilestonesPage() {
 		if (res.tapIndex === 0) void makePoster(item)
 		if (res.tapIndex === 1) openEdit(item)
 		if (res.tapIndex === 2) void removeItem(item)
+	}
+
+	if (!allowed) {
+		return <PageLoading />
 	}
 
 	if (!loaded) {

@@ -1,0 +1,65 @@
+.data-tool__description {
+  margin-top: 6px;
+}
+
+.data-tool__quick {
+  margin-top: 14px;
+
+  .care-tool__segments {
+    margin-bottom: 0;
+  }
+}
+
+.data-tool__range {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.data-tool__field {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f8f5f5;
+}
+
+.data-tool__field-label,
+.data-tool__date {
+  display: block;
+}
+
+.data-tool__field-label {
+  color: #746b72;
+  font-size: var(--fs-22);
+}
+
+.data-tool__date {
+  margin-top: 4px;
+  color: #3f373f;
+  font-size: var(--fs-25);
+  font-weight: 600;
+}
+
+.data-tool__separator {
+  align-self: center;
+  flex: 0 0 auto;
+  color: #867b83;
+  font-size: var(--fs-23);
+}
+
+.data-tool__days {
+  display: block;
+  margin-top: 12px;
+  color: #756b74;
+  font-size: var(--fs-23);
+}
+
+.data-tool__days.is-over {
+  color: #b4514e;
+}
+
+.data-tool__note {
+  margin: 0 4px 12px;
+}

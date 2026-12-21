@@ -26,6 +26,8 @@ const RULES = {
 	'community-comment': { limit: 50, windowMs: 24 * 60 * 60 * 1000 },
 	'community-report': { limit: 20, windowMs: 24 * 60 * 60 * 1000 },
 	'community-like': { limit: 500, windowMs: 24 * 60 * 60 * 1000 },
+	'feature-request-create': { limit: 10, windowMs: 24 * 60 * 60 * 1000 },
+	'feature-request-vote': { limit: 200, windowMs: 24 * 60 * 60 * 1000 },
 } as const
 
 type Bucket = keyof typeof RULES

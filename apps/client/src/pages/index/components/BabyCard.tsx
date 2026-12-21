@@ -9,6 +9,7 @@ import plusCircleIcon from '../../../assets/icons/plus-circle-white.svg'
 import editIcon from '../../../assets/icons/edit.svg'
 import trendingUpIcon from '../../../assets/icons/trending-up.svg'
 import familyIcon from '../../../assets/icons/family.svg'
+import bellIcon from '../../../assets/icons/bell.svg'
 import babyFacePink from '../../../assets/icons/baby-face-pink.svg'
 import babyFaceBlue from '../../../assets/icons/baby-face-blue.svg'
 
@@ -32,6 +33,8 @@ interface BabyCardProps {
 	tempTimeText: string
 	/** 连续记录天数；未登录 / 无宝宝 / 数据未到时为 null */
 	streakDays?: number | null
+	/** 一键提审模式：把「家庭共享」卖点换成与 UGC/分享无关的「疫苗提醒」 */
+	reviewMode?: boolean
 	onGhostRecord: (type: string, metric: string) => void
 }
 
@@ -47,6 +50,7 @@ export default function BabyCard({
 	tempFeverClass,
 	tempTimeText,
 	streakDays,
+	reviewMode = false,
 	onGhostRecord,
 }: BabyCardProps) {
 	// 首屏宝宝数据未回来时显示骨架屏（避免闪「还没有宝宝信息」）
@@ -108,10 +112,10 @@ export default function BabyCard({
 					</View>
 					<View className="ebs-feature">
 						<View className="ebs-feature-circle t-green">
-							<Image className="ebs-feature-icon" src={familyIcon} />
+							<Image className="ebs-feature-icon" src={reviewMode ? bellIcon : familyIcon} />
 						</View>
-						<Text className="ebs-feature-name">家庭共享</Text>
-						<Text className="ebs-feature-desc">全家一起看娃</Text>
+						<Text className="ebs-feature-name">{reviewMode ? '疫苗提醒' : '家庭共享'}</Text>
+						<Text className="ebs-feature-desc">{reviewMode ? '接种时间不错过' : '全家一起看娃'}</Text>
 					</View>
 				</View>
 			</View>

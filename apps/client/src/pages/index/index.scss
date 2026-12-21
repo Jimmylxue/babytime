@@ -116,6 +116,79 @@
   height: 28px;
 }
 
+// 系统升级提示：仅在配置确认开启一键提审模式后展示
+.upgrade-notice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-sizing: border-box;
+  margin-bottom: 22px;
+  padding: 20px 24px;
+  overflow: hidden;
+  border: 1px solid rgba(230, 188, 137, 0.32);
+  border-radius: 30px;
+  background: linear-gradient(112deg, rgba(255, 251, 243, 0.98) 0%, rgba(255, 244, 235, 0.98) 100%);
+  box-shadow: 0 12px 28px rgba(184, 126, 78, 0.09);
+  animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -78px;
+    right: -42px;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 218, 176, 0.38) 0%, rgba(255, 218, 176, 0) 70%);
+    pointer-events: none;
+  }
+}
+
+.upgrade-notice-icon {
+  position: relative;
+  z-index: 1;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(231, 189, 130, 0.28);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fff4dc 0%, #ffe3c8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.upgrade-notice-icon-img {
+  width: 36px;
+  height: 36px;
+}
+
+.upgrade-notice-copy {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.upgrade-notice-title {
+  display: block;
+  color: #805837;
+  font-size: var(--fs-27);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 1px;
+}
+
+.upgrade-notice-desc {
+  display: block;
+  margin-top: 6px;
+  color: #a17958;
+  font-size: var(--fs-23);
+  line-height: 1.45;
+}
+
 // 未登录：示例数据提示横幅
 .demo-banner {
   display: flex;

@@ -138,13 +138,14 @@ export default function PhotoEditPage() {
     let alive = true;
     getSystemConfig().then((config) => {
       if (!alive) return;
+      const canPublishPrivate = config.momentPublishEnabled && !config.reviewMode;
       setAllowOriginalUpload(config.momentOriginalUpload);
       setCommunityEnabled(config.communityEnabled);
-      setMomentPublishEnabled(config.momentPublishEnabled);
+      setMomentPublishEnabled(canPublishPrivate);
       setConfigReady(true);
 
       // 后台关闭发布时不允许停留在这个页面；深链进入也直接退回相册
-      if (!config.momentPublishEnabled) {
+      if (!canPublishPrivate) {
         Taro.showToast({ title: '发布暂未开放', icon: 'none' });
         setTimeout(() => {
           if (!alive) return;

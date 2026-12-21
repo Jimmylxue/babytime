@@ -16,6 +16,7 @@ import MiniApps from './pages/MiniApps';
 import ExpenseStats from './pages/ExpenseStats';
 import Settings from './pages/Settings';
 import Announcements from './pages/Announcements';
+import FeatureRequests from './pages/FeatureRequests';
 import Subscriptions from './pages/Subscriptions';
 import Ops from './pages/Ops';
 
@@ -52,6 +53,7 @@ export default function App() {
 				<Route path="expense" element={<ExpenseStats />} />
 				<Route path="settings" element={<Settings />} />
 				<Route path="announcements" element={<Announcements />} />
+				<Route path="feature-requests" element={<FeatureRequests />} />
 				<Route path="notifications" element={<Subscriptions />} />
 				<Route path="ops" element={<Ops />} />
 			</Route>

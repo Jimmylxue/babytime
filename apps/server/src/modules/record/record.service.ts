@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, Repository } from 'typeorm';
+import { Between, In, IsNull, Not, Repository } from 'typeorm';
 import { Record, RecordType } from './entities/record.entity';
 import { CreateRecordDto } from './dto/create-record.dto';
 import { UpdateRecordDto } from './dto/update-record.dto';
@@ -117,6 +117,29 @@ export class RecordService {
       // 列表数据来自 /record/summary，这个上限是给直连接口的人兜底）。
       take: HISTORY_LIMIT,
     });
+  }
+
+  async getVisitSummary(userId: string, babyId: string, days: number) {
+    await this.babyService.findOne(babyId, userId);
+    const safeDays = [3, 7, 14].includes(days) ? days : 7;
+    const end = new Date();
+    const start = new Date(end);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(start.getDate() - safeDays + 1);
+    const [records, height, weight] = await Promise.all([
+      this.recordRepository.find({
+        where: { babyId, type: In([RecordType.TEMPERATURE, RecordType.MEDICINE,
+          RecordType.FEEDING, RecordType.DIAPER, RecordType.SLEEP]), startTime: Between(start, end) },
+        select: ['id', 'type', 'startTime', 'endTime', 'temperature', 'medicineName', 'medicineDose',
+          'feedingMethod', 'amount', 'duration', 'diaperStatus', 'note'],
+        order: { startTime: 'DESC' }, take: 1001,
+      }),
+      this.recordRepository.findOne({ where: { babyId, type: RecordType.HEIGHT_WEIGHT, height: Not(IsNull()), startTime: Between(new Date(0), end) },
+        select: ['startTime', 'height'], order: { startTime: 'DESC' } }),
+      this.recordRepository.findOne({ where: { babyId, type: RecordType.HEIGHT_WEIGHT, weight: Not(IsNull()), startTime: Between(new Date(0), end) },
+        select: ['startTime', 'weight'], order: { startTime: 'DESC' } }),
+    ]);
+    return { days: safeDays, start, end, records: records.slice(0, 1000), truncated: records.length > 1000, height, weight };
   }
 
   async findVaccinesByBaby(userId: string, babyId: string) {

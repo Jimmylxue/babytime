@@ -1,15 +1,12 @@
-import { View, Text, Image, Input, Button, Canvas, Picker } from '@tarojs/components'
+import { View, Text, Image, Input, Button } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useRef, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { useBabyStore } from '../../stores/babyStore'
 import { useRecordStore } from '../../stores/recordStore'
-import { userApi, recordApi, notificationApi, announcementApi, trackEvent } from '../../utils/request'
+import { userApi, notificationApi, announcementApi, trackEvent } from '../../utils/request'
 import { isAnnouncementLocallyRead } from '../../utils/announcementRead'
 import { chooseAndUploadImage } from '../../utils/upload'
-import { fetchAlbumData } from '../../utils/albumData'
-import { deliverAlbumPoster } from '../../utils/chartExport'
-import { ALBUM_W, ALBUM_H, ALBUM_CANVAS_ID } from '../../utils/albumPoster'
 import babySmileIcon from '../../assets/icons/baby-smile.svg'
 import familyFilledIcon from '../../assets/icons/family-filled.svg'
 import agreementFilledIcon from '../../assets/icons/agreement-filled.svg'
@@ -27,11 +24,8 @@ import bellIcon from '../../assets/icons/bell.svg'
 import parentIcon from '../../assets/icons/parent.svg'
 import albumPinkIcon from '../../assets/icons/album-pink.svg'
 import exportTableIcon from '../../assets/icons/export-table.svg'
-import walletIcon from '../../assets/expense-icons/wallet.svg'
-import sparkleGoldIcon from '../../assets/icons/sparkle-gold.svg'
 import fontLargeIcon from '../../assets/icons/font-large.svg'
 import minePig from '../../assets/mine-pig.jpg'
-import { fetchPosterQrCode } from '../../utils/posterQr'
 import { getSystemConfig } from '../../utils/systemConfig'
 import TabBar from '../../components/TabBar'
 import { useSeniorMode, useSettingsStore } from '../../stores/settingsStore'
@@ -53,28 +47,11 @@ interface AccountDeletionPlan {
 	}
 }
 
-// 导出范围上限，与 apps/server 的 EXPORT_MAX_DAYS 保持一致
-const EXPORT_MAX_DAYS = 31
-
-/** 把 Date 转成本地 YYYY-MM-DD（不能用 toISOString，会按 UTC 偏移一天） */
-function localDateStr(date: Date): string {
-	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
-		date.getDate(),
-	).padStart(2, '0')}`
-}
-
-/** 两个 YYYY-MM-DD 之间的天数（含首含尾） */
-function inclusiveDays(start: string, end: string): number {
-	const a = new Date(`${start}T12:00:00`).getTime()
-	const b = new Date(`${end}T12:00:00`).getTime()
-	return Math.round((b - a) / 86400000) + 1
-}
-
 export default function MinePage() {
 	const seniorMode = useSeniorMode()
 	const setSeniorMode = useSettingsStore(state => state.setSeniorMode)
 	const { isLoggedIn, userInfo, setUserInfo } = useAuthStore()
-	const { currentBaby, fetchBabies } = useBabyStore()
+	const { fetchBabies } = useBabyStore()
 	const [showEditSheet, setShowEditSheet] = useState(false)
 	const [editNickname, setEditNickname] = useState('')
 	const [editAvatar, setEditAvatar] = useState('')
@@ -82,20 +59,10 @@ export default function MinePage() {
 	const [reviewTemplateId, setReviewTemplateId] = useState('')
 	// 徽章取服务端的真实额度账本：never 从未授权 / active 有额度 / exhausted 授权过但额度已用完
 	const [reviewState, setReviewState] = useState<'never' | 'active' | 'exhausted'>('never')
-	// 生成纪念册期间置忙，避免连点造成重复绘制同一个画布
-	const [albumBusy, setAlbumBusy] = useState(false)
-	// 导出在途标记：导出要走网络 + 写文件，连点会写坏同一个文件
-	const [exportBusy, setExportBusy] = useState(false)
-	// 导出时间范围选择：null = 弹层关闭。最长 31 天（与服务端 EXPORT_MAX_DAYS 一致）
-	const [exportRange, setExportRange] = useState<{
-		startDate: string
-		endDate: string
-	} | null>(null)
 	// 注销账号：先拉取删除范围，再要求输入确认词
 	const [deletePlan, setDeletePlan] = useState<AccountDeletionPlan | null>(null)
 	const [deleteConfirm, setDeleteConfirm] = useState('')
 	const [deleteBusy, setDeleteBusy] = useState(false)
-	const [expenseEnabled, setExpenseEnabled] = useState(false)
 	// 消息中心未读角标：登录态读服务端计数，游客按本机已读记录算
 	const [unreadCount, setUnreadCount] = useState(0)
 	// 一键提审模式：家庭共享（邀请/加入）整块关闭，入口一并隐藏。
@@ -107,19 +74,18 @@ export default function MinePage() {
 
 	useDidShow(() => {
 		fetchUnreadCount()
+		// 未登录也要读配置：「我的」游客页的卖点/入口同样按提审模式切换
+		getSystemConfig()
+			.then(config => {
+				setReviewMode(config.reviewMode)
+			})
+			.catch(() => {
+				// 配置失败按关闭处理：宁可少展示，也不在提审期间漏出入口
+				setReviewMode(true)
+			})
 		if (isLoggedIn) {
 			fetchProfile()
 			fetchBabies()
-getSystemConfig()
-					.then(config => {
-						setExpenseEnabled(config.expenseEnabled)
-						setReviewMode(config.reviewMode)
-					})
-					.catch(() => {
-						// 配置失败按关闭处理：宁可少展示，也不在提审期间漏出入口
-						setExpenseEnabled(false)
-						setReviewMode(true)
-					})
 			notificationApi
 				.getConfig()
 				.then(res => {
@@ -136,143 +102,6 @@ getSystemConfig()
 				.catch(() => {})
 		}
 	})
-
-	/**
-	 * 记录导出为 Excel（.xlsx）。
-	 *
-	 * 为什么不是 CSV：微信 `wx.openDocument` 的 fileType 白名单只有
-	 * doc/docx/xls/xlsx/ppt/pptx/pdf，**没有 csv**。CSV 写出来也打不开
-	 * （真机同样如此，不是模拟器问题），只能弹「请转发到电脑」—— 那功能等于没做成。
-	 * 所以服务端直接生成真 xlsx，这里写本地文件后 openDocument 就能打开。
-	 *
-	 * 为什么要选时间范围：活跃用户日均十几条，一年 5000+ 条会让响应体到几 MB，
-	 * 弱网必超时；用户也不知道自己导的是哪一段。限制在一个月内，
-	 * 单次几百行、几十 KB，稳定且语义清晰。
-	 */
-	const openExportPicker = () => {
-		if (!currentBaby) {
-			Taro.showToast({ title: '请先添加宝宝信息', icon: 'none' })
-			return
-		}
-		if (exportBusy) return
-		// 默认「最近 31 天」：大多数场景就是导上个月看看
-		const end = new Date()
-		const start = new Date()
-		start.setDate(start.getDate() - (EXPORT_MAX_DAYS - 1))
-		setExportRange({
-			startDate: localDateStr(start),
-			endDate: localDateStr(end),
-		})
-	}
-
-	// 快捷区间：点一下直接填好起止
-	const applyQuickRange = (days: number) => {
-		const end = new Date()
-		const start = new Date()
-		start.setDate(start.getDate() - (days - 1))
-		setExportRange({
-			startDate: localDateStr(start),
-			endDate: localDateStr(end),
-		})
-	}
-
-	const handleExportExcel = async () => {
-		if (!currentBaby || !exportRange) return
-		const { startDate, endDate } = exportRange
-		if (startDate > endDate) {
-			Taro.showToast({ title: '开始日期不能晚于结束日期', icon: 'none' })
-			return
-		}
-		const span = inclusiveDays(startDate, endDate)
-		if (span > EXPORT_MAX_DAYS) {
-			Taro.showToast({
-				title: `最多导出 ${EXPORT_MAX_DAYS} 天，当前 ${span} 天`,
-				icon: 'none',
-			})
-			return
-		}
-		if (exportBusy) return
-		setExportBusy(true)
-		Taro.showLoading({ title: '正在导出…', mask: true })
-		try {
-			const res = await recordApi.exportExcel(currentBaby.id, {
-				startDate,
-				endDate,
-			})
-			const data = res.data
-			if (!data?.content) {
-				Taro.hideLoading()
-				Taro.showToast({ title: '这段时间还没有记录', icon: 'none' })
-				return
-			}
-			const filePath = `${Taro.env.USER_DATA_PATH}/${data.filename}`
-			const fs = Taro.getFileSystemManager()
-			// 同一文件名重复导出会覆盖，天然避免堆积。
-			// xlsx 是二进制，必须带 encoding:'base64' 写，按 utf8 写会损坏文件
-			fs.writeFileSync(filePath, data.content, data.encoding || 'base64')
-			Taro.hideLoading()
-			setExportRange(null)
-			void trackEvent('record_export_excel', {
-				total: data.total,
-				truncated: data.truncated,
-				days: span,
-			})
-			if (data.truncated) {
-				Taro.showToast({
-					title: '记录过多，已导出前 3000 条',
-					icon: 'none',
-					duration: 2500,
-				})
-			}
-			await Taro.openDocument({
-				filePath,
-				fileType: 'xlsx',
-				showMenu: true,
-				fail: () => {
-					// 兜底：极旧基础库可能打不开，提示改用转发
-					Taro.showModal({
-						title: '已导出',
-						content: `共 ${data.total} 条记录，文件已保存。当前微信版本无法直接预览，可点右上角「···」转发到微信后用 Excel 打开。`,
-						showCancel: false,
-					})
-				},
-			})
-		} catch (error) {
-			Taro.hideLoading()
-			// 错误提示由全局拦截器统一 toast
-		} finally {
-			setExportBusy(false)
-		}
-	}
-
-	// 成长纪念册：拉数据 → 画长图 → 拉起微信分享面板（面板里可发送给好友或存相册）
-	const handleAlbum = async () => {
-		if (!currentBaby) {
-			Taro.showToast({ title: '请先添加宝宝信息', icon: 'none' })
-			return
-		}
-		if (albumBusy) return
-		setAlbumBusy(true)
-		try {
-			const data = await fetchAlbumData(currentBaby)
-			if (data.activeDays === 0) {
-				Taro.showToast({ title: '这段时间还没有记录', icon: 'none' })
-				return
-			}
-			void trackEvent('album_generate', {
-				range: data.rangeTitle,
-				photos: data.photos.length,
-			})
-			// 带场景值的码：扫码进来可归因「纪念册带来的新用户」；失败自动回退静态码
-			const miniProgramCode = await fetchPosterQrCode('album')
-			await deliverAlbumPoster(data, 'share', miniProgramCode)
-		} catch (error) {
-			console.error('album poster failed', error)
-			Taro.showToast({ title: '生成失败，请重试', icon: 'none' })
-		} finally {
-			setAlbumBusy(false)
-		}
-	}
 
 	// 晚间回顾订阅：从首页今日记录模块迁移至此
 	const handleReviewSubscribe = async () => {
@@ -522,8 +351,8 @@ getSystemConfig()
 							<Text className="perk-text">成长统计</Text>
 						</View>
 						<View className="perk">
-							<Image className="perk-icon-img" src={familyIcon} />
-							<Text className="perk-text">家庭共享</Text>
+							<Image className="perk-icon-img" src={reviewMode ? bellIcon : familyIcon} />
+							<Text className="perk-text">{reviewMode ? '疫苗提醒' : '家庭共享'}</Text>
 						</View>
 					</View>
 
@@ -638,13 +467,9 @@ getSystemConfig()
 						<Text className="mi-sub">记录宝宝的成长信息</Text>
 					</View>
 					<View className="mi-right">
-						{currentBaby && (
-							<Text className="mi-badge">{currentBaby.name}</Text>
-						)}
 						<Text className="mi-arrow">›</Text>
 					</View>
 				</View>
-				{/* 一键提审模式下家庭共享关闭，入口一并隐藏 */}
 				{!reviewMode && (
 					<View
 						className="mine-item"
@@ -662,49 +487,18 @@ getSystemConfig()
 						</View>
 					</View>
 				)}
-				<View className="mine-item" onClick={handleAlbum}>
+				<View
+					className="mine-item"
+					onClick={() =>
+						Taro.navigateTo({ url: '/pages/tool/album/index' })
+					}
+				>
 					<View className="mi-icon mi-icon-3">
 						<Image className="mi-icon-img" src={albumPinkIcon} />
 					</View>
 					<View className="mi-copy">
 						<Text className="mi-title">成长纪念册</Text>
-						<Text className="mi-sub">
-							{albumBusy ? '正在生成…' : '把这一个月记成一张长图'}
-						</Text>
-					</View>
-					<View className="mi-right">
-						<Text className="mi-arrow">›</Text>
-					</View>
-				</View>
-				{expenseEnabled && (
-					<View
-						className="mine-item"
-						onClick={() => {
-							if (isLoggedIn) void trackEvent('tool_click', { name: 'expense' })
-							Taro.navigateTo({ url: '/pages/expense/index' })
-						}}
-					>
-						<View className="mi-icon mi-icon-1">
-							<Image className="mi-icon-img" src={walletIcon} />
-						</View>
-						<View className="mi-copy">
-							<Text className="mi-title">养娃账本</Text>
-							<Text className="mi-sub">纸尿裤、奶粉花了多少，心里有数</Text>
-						</View>
-						<View className="mi-right">
-							<Text className="mi-arrow">›</Text>
-						</View>
-					</View>
-				)}
-				<View className="mine-item" onClick={openExportPicker}>
-					<View className="mi-icon mi-icon-3">
-						<Image className="mi-icon-img" src={exportTableIcon} />
-					</View>
-					<View className="mi-copy">
-						<Text className="mi-title">导出记录表格</Text>
-						<Text className="mi-sub">
-							{exportBusy ? '正在导出…' : 'Excel 文件，可直接打开'}
-						</Text>
+						<Text className="mi-sub">把这一个月记成一张长图</Text>
 					</View>
 					<View className="mi-right">
 						<Text className="mi-arrow">›</Text>
@@ -712,14 +506,16 @@ getSystemConfig()
 				</View>
 				<View
 					className="mine-item"
-					onClick={() => Taro.navigateTo({ url: '/pages/milestones/index' })}
+					onClick={() =>
+						Taro.navigateTo({ url: '/pages/tool/export/index' })
+					}
 				>
-					<View className="mi-icon mi-icon-4">
-						<Image className="mi-icon-img" src={sparkleGoldIcon} />
+					<View className="mi-icon mi-icon-3">
+						<Image className="mi-icon-img" src={exportTableIcon} />
 					</View>
 					<View className="mi-copy">
-						<Text className="mi-title">成长里程碑</Text>
-						<Text className="mi-sub">第一次翻身、第一声妈妈，都留个底</Text>
+						<Text className="mi-title">导出记录表格</Text>
+						<Text className="mi-sub">Excel 文件，可直接打开</Text>
 					</View>
 					<View className="mi-right">
 						<Text className="mi-arrow">›</Text>
@@ -906,101 +702,6 @@ getSystemConfig()
 				<Text className="mine-footer-text">育娃手记 v1.0</Text>
 				<Text className="mine-footer-text">用爱记录，用心陪伴</Text>
 			</View>
-
-			{/* 导出时间范围选择 */}
-			{exportRange && (
-				<View className="sheet-overlay" onClick={() => setExportRange(null)}>
-					<View className="sheet-panel" onClick={e => e.stopPropagation()}>
-						<View className="sheet-handle" />
-						<View className="sheet-header">
-							<Text className="sheet-title">选择导出范围</Text>
-							<Text className="sheet-subtitle">
-								最多 {EXPORT_MAX_DAYS} 天，Excel 里就是这一段的数据
-							</Text>
-						</View>
-						<View className="sheet-body">
-							<View className="export-quick-row">
-								{[7, 14, 30].map(days => (
-									<View
-										key={days}
-										className="export-quick-item"
-										onClick={() => applyQuickRange(days)}
-									>
-										<Text className="export-quick-text">最近 {days} 天</Text>
-									</View>
-								))}
-							</View>
-							<View className="export-range-row">
-								<Picker
-									mode="date"
-									value={exportRange.startDate}
-									end={exportRange.endDate}
-									onChange={e =>
-										setExportRange({
-											...exportRange,
-											startDate: e.detail.value,
-										})
-									}
-								>
-									<View className="export-range-field">
-										<Text className="export-range-label">开始</Text>
-										<Text className="export-range-value">
-											{exportRange.startDate}
-										</Text>
-									</View>
-								</Picker>
-								<Text className="export-range-sep">至</Text>
-								<Picker
-									mode="date"
-									value={exportRange.endDate}
-									start={exportRange.startDate}
-									end={localDateStr(new Date())}
-									onChange={e =>
-										setExportRange({
-											...exportRange,
-											endDate: e.detail.value,
-										})
-									}
-								>
-									<View className="export-range-field">
-										<Text className="export-range-label">结束</Text>
-										<Text className="export-range-value">
-											{exportRange.endDate}
-										</Text>
-									</View>
-								</Picker>
-							</View>
-							{/* 实时天数：超了立刻标红，不用等点了才报错 */}
-							<Text
-								className={`export-range-hint${inclusiveDays(
-									exportRange.startDate,
-									exportRange.endDate,
-								) > EXPORT_MAX_DAYS ? ' over' : ''}`}
-							>
-								共 {inclusiveDays(exportRange.startDate, exportRange.endDate)} 天
-								{inclusiveDays(exportRange.startDate, exportRange.endDate) >
-								EXPORT_MAX_DAYS
-									? `（超过 ${EXPORT_MAX_DAYS} 天上限）`
-									: ''}
-							</Text>
-							<View className="sheet-actions">
-								<View
-									className="sheet-btn sheet-btn-cancel"
-									onClick={() => setExportRange(null)}
-								>
-									<Text>取消</Text>
-								</View>
-								<View
-									className={`sheet-btn sheet-btn-confirm${exportBusy ? ' is-disabled' : ''}`}
-									onClick={handleExportExcel}
-								>
-									<Text>{exportBusy ? '导出中…' : '导出'}</Text>
-								</View>
-							</View>
-						</View>
-					</View>
-				</View>
-			)}
 
 			{/* 编辑个人信息弹窗 */}
 			{showEditSheet && (
@@ -1190,18 +891,6 @@ getSystemConfig()
 					</View>
 				</View>
 			)}
-
-			{/* 成长纪念册的离屏画布：移出屏幕，绘制与 CSS 完全解耦，导出整张位图 */}
-			<View
-				className="poster-canvas-wrap"
-				style={{ width: `${ALBUM_W}px`, height: `${ALBUM_H}px` }}
-			>
-				<Canvas
-					type="2d"
-					id={ALBUM_CANVAS_ID}
-					style={{ width: `${ALBUM_W}px`, height: `${ALBUM_H}px` }}
-				/>
-			</View>
 
 			<TabBar />
 		</View>

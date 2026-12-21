@@ -55,11 +55,14 @@ export class PhotoService {
       throw new BadRequestException('写点文案或选张照片吧');
     }
     const config = await this.systemSettings.getClientConfig();
-    if (!config.momentPublishEnabled) {
+    const reviewMode = await this.systemSettings.isEnabled('app.reviewMode');
+    // 家庭内记录属于用户自己的私有数据，提审模式仍可查看和保存；
+    // 只关闭公开展示与家庭互动等社交能力。
+    if (!reviewMode && !config.momentPublishEnabled) {
       throw new ForbiddenException('发布瞬间暂未开启');
     }
     if (visibility === 'public') {
-      if (!config.communityEnabled) {
+      if (reviewMode || !config.communityEnabled) {
         throw new ForbiddenException('育娃圈暂未开启');
       }
       // 防止家庭成员未经创建者同意把宝宝照片公开

@@ -89,6 +89,11 @@ export class RecordController {
     );
   }
 
+  @Get('visit-summary/:babyId')
+  async getVisitSummary(@Param('babyId') babyId: string, @Query('days') days: string, @Request() req) {
+    return this.recordService.getVisitSummary(req.user.id, babyId, Number(days));
+  }
+
   /**
    * 导出记录为 Excel（.xlsx，base64）。小程序拿到 content 后本地写文件再 openDocument 打开。
    * 用 GET + JSON 而不是文件流：省掉 downloadFile 域名白名单与 header 鉴权的坑。

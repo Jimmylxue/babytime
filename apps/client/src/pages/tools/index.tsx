@@ -20,6 +20,12 @@ import toolHealthIcon from '../../assets/tool-icons/tool-health.svg'
 import toolWalletIcon from '../../assets/tool-icons/tool-wallet.svg'
 import toolTipsIcon from '../../assets/tool-icons/tool-tips.svg'
 import toolCommunityIcon from '../../assets/tool-icons/tool-community.svg'
+import toolVisitIcon from '../../assets/tool-icons/tool-visit.svg'
+import toolCareGuideIcon from '../../assets/tool-icons/tool-care-guide.svg'
+import toolPackingIcon from '../../assets/tool-icons/tool-packing.svg'
+import toolFamilyListIcon from '../../assets/tool-icons/tool-family-list.svg'
+import toolPreparationIcon from '../../assets/tool-icons/tool-preparation.svg'
+import toolFeatureRequestIcon from '../../assets/tool-icons/tool-feature-request.svg'
 import { useSeniorMode } from '../../stores/settingsStore'
 import './index.scss'
 
@@ -90,6 +96,48 @@ const tools: ToolItem[] = [
 		tint: 'pink',
 		path: '/pages/expense/index',
 	},
+	{
+		key: 'visit',
+		iconSrc: toolVisitIcon,
+		title: '就诊资料',
+		tint: 'rose',
+		path: '/pages/tool/visit/index',
+	},
+	{
+		key: 'care_guide',
+		iconSrc: toolCareGuideIcon,
+		title: '照护说明',
+		tint: 'mint',
+		path: '/pages/tool/care-guide/index',
+	},
+	{
+		key: 'packing',
+		iconSrc: toolPackingIcon,
+		title: '出门清单',
+		tint: 'blue',
+		path: '/pages/tool/packing/index',
+	},
+	{
+		key: 'family_list',
+		iconSrc: toolFamilyListIcon,
+		title: '家庭待办',
+		tint: 'lilac',
+		path: '/pages/tool/family-list/index',
+	},
+	{
+		key: 'preparation',
+		iconSrc: toolPreparationIcon,
+		title: '成长准备',
+		tint: 'cream',
+		path: '/pages/tool/preparation/index',
+	},
+	{
+		key: 'feature_request',
+		iconSrc: toolFeatureRequestIcon,
+		title: '需求征集',
+		tint: 'rose',
+		path: '/pages/feature-requests/index',
+	},
 ]
 
 const monthlyTipsTool: ToolItem = {
@@ -107,29 +155,44 @@ const communityTool: ToolItem = {
 	path: '/pages/community/index',
 }
 
+// 一键提审模式整块隐藏的 UGC 工具：成长里程碑（自定义文字+图片）、
+// 照护说明 / 家庭待办（家庭成员共享的自由文本）
+const REVIEW_GATED_TOOL_KEYS = ['milestone', 'care_guide', 'family_list']
+
 export default function ToolsPage() {
 	const seniorMode = useSeniorMode()
 	const { currentBaby } = useBabyStore()
 	const [showTips, setShowTips] = useState(false)
 	const [communityEnabled, setCommunityEnabled] = useState(false)
 	const [expenseEnabled, setExpenseEnabled] = useState(false)
+	const [featureRequestEnabled, setFeatureRequestEnabled] = useState(false)
+	// 默认按提审模式处理：配置确认非提审模式前不露可被点名的工具
+	const [reviewMode, setReviewMode] = useState(true)
 	const monthlyTips = currentBaby
 		? getMonthlyTips(calculateAge(currentBaby.birthday).months)
 		: null
-	const contextTools = monthlyTips ? [monthlyTipsTool, ...tools] : tools
+	const visibleTools = reviewMode
+		? tools.filter(tool => !REVIEW_GATED_TOOL_KEYS.includes(tool.key))
+		: tools
+	const contextTools = monthlyTips ? [monthlyTipsTool, ...visibleTools] : visibleTools
 	// 养娃账本被后台开关关掉时，从宫格里摘掉（与育娃圈同一套门控）
 	const gatedTools = expenseEnabled
 		? contextTools
 		: contextTools.filter(tool => tool.key !== 'expense')
+	const requestTools = featureRequestEnabled
+		? gatedTools
+		: gatedTools.filter(tool => tool.key !== 'feature_request')
 	const toolItems = communityEnabled
-		? [communityTool, ...gatedTools]
-		: gatedTools
+		? [communityTool, ...requestTools]
+		: requestTools
 
 	useDidShow(() => {
 		trackEvent('tools_hub_view')
 		getSystemConfig().then(config => {
 			setCommunityEnabled(config.communityEnabled)
 			setExpenseEnabled(config.expenseEnabled)
+			setFeatureRequestEnabled(config.featureRequestEnabled)
+			setReviewMode(config.reviewMode)
 		})
 	})
 
@@ -152,7 +215,7 @@ export default function ToolsPage() {
 						key={tool.key}
 						className="tool-cell"
 						onClick={() => handleTap(tool)}
-						style={{ animationDelay: `${0.05 * index}s` }}
+						style={{ animationDelay: `${0.035 * Math.min(index, 8)}s` }}
 					>
 						<View className="tool-icon-wrap">
 							<View className={`tool-icon tint-${tool.tint}`}>
