@@ -1,3 +1,4 @@
+import { usePageSharing } from '../../utils/usePageSharing'
 import { View, Text, Image } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useState } from 'react'
@@ -160,6 +161,7 @@ const communityTool: ToolItem = {
 const REVIEW_GATED_TOOL_KEYS = ['milestone', 'care_guide', 'family_list']
 
 export default function ToolsPage() {
+	usePageSharing('timeline')
 	const seniorMode = useSeniorMode()
 	const { currentBaby } = useBabyStore()
 	const [showTips, setShowTips] = useState(false)

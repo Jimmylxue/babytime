@@ -1,3 +1,4 @@
+import { usePageSharing } from '../../../utils/usePageSharing'
 import { View, Text } from '@tarojs/components'
 import Taro, { useDidShow, useShareAppMessage } from '@tarojs/taro'
 import { useState } from 'react'
@@ -17,6 +18,7 @@ import './index.scss'
 // 补种 / 逾期提醒。
 // 只做时间提醒，不给接种方案 —— 补种间隔涉及减毒/灭活差异，必须由接种门诊决定。
 export default function VaccineCatchUpPage() {
+	usePageSharing('friends')
 	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()

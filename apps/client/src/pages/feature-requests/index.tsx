@@ -93,11 +93,16 @@ export default function FeatureRequestsPage() {
 	}
 
 	useDidShow(() => {
-		void getSystemConfig().then((config) => {
+		setReady(false)
+		void getSystemConfig(true).then((config) => {
 			Taro.setNavigationBarTitle({
 				title: config.featureRequestEnabled ? '需求征集' : '育娃手记',
 			})
 			setEnabled(config.featureRequestEnabled)
+			if (config.reviewMode) {
+				void Taro.switchTab({ url: '/pages/index/index' })
+				return
+			}
 			setReady(true)
 			if (config.featureRequestEnabled) {
 				void load(filterRef.current.status, filterRef.current.sort)
@@ -113,6 +118,11 @@ export default function FeatureRequestsPage() {
 		void getSystemConfig(true)
 			.then((config) => {
 				setEnabled(config.featureRequestEnabled)
+				if (config.reviewMode) {
+					setReady(false)
+					void Taro.switchTab({ url: '/pages/index/index' })
+					return
+				}
 				if (config.featureRequestEnabled) {
 					return load(filterRef.current.status, filterRef.current.sort)
 				}
@@ -184,13 +194,15 @@ export default function FeatureRequestsPage() {
 				seniorMode ? ' senior-mode' : ''
 			}`}
 		>
-			<HelperHeader
-				icon={featureRequestIcon}
-				title="公共需求征集"
-				detail="把想法说出来，看看大家关心什么、我们做到哪一步。"
-			/>
+			{ready && enabled && (
+				<HelperHeader
+					icon={featureRequestIcon}
+					title="公共需求征集"
+					detail="把想法说出来，看看大家关心什么、我们做到哪一步。"
+				/>
+			)}
 			{!ready ? (
-				<HelperState title="正在打开需求板…" />
+				<HelperState title="加载中…" />
 			) : !enabled ? (
 				<HelperState title="需求征集暂未开放" />
 			) : (

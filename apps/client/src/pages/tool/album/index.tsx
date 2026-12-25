@@ -1,3 +1,4 @@
+import { usePageSharing } from '../../../utils/usePageSharing'
 import { Canvas, Text, View } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useState } from 'react'
@@ -14,6 +15,7 @@ import { HelperButton, HelperHeader, HelperState } from '../components/HelperUI'
 import './index.scss'
 
 export default function AlbumPage() {
+	const shareEnabled = usePageSharing()
 	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
@@ -46,7 +48,7 @@ export default function AlbumPage() {
 				photos: data.photos.length,
 			})
 			const code = await fetchPosterQrCode('album')
-			await deliverAlbumPoster(data, 'share', code)
+			await deliverAlbumPoster(data, shareEnabled ? 'share' : 'save', code)
 		} catch (error) {
 			console.error('album poster failed', error)
 			Taro.showToast({ title: '生成失败，请重试', icon: 'none' })
@@ -87,7 +89,7 @@ export default function AlbumPage() {
 						</Text>
 					</View>
 					<Text className="care-tool__caption album-tool__hint">
-						生成后可以通过微信分享，或保存到相册。记录较少时，内容也会据实展示。
+						{shareEnabled ? '生成后可以通过微信分享，或保存到相册。' : '生成后可保存到相册。'}记录较少时，内容也会据实展示。
 					</Text>
 					<View className="album-tool__action">
 						<HelperButton disabled={busy} onClick={() => void generate()}>

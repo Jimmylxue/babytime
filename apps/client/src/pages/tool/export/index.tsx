@@ -1,3 +1,4 @@
+import { usePageSharing } from '../../../utils/usePageSharing'
 import { Picker, Text, View } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useState } from 'react'
@@ -41,6 +42,7 @@ function rangeForDays(days: number) {
 }
 
 export default function ExportRecordsPage() {
+	const shareEnabled = usePageSharing()
 	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
@@ -104,11 +106,11 @@ export default function ExportRecordsPage() {
 			await Taro.openDocument({
 				filePath,
 				fileType: 'xlsx',
-				showMenu: true,
+				showMenu: shareEnabled,
 				fail: () => {
 					Taro.showModal({
 						title: '已导出',
-						content: `共 ${data.total} 条记录，文件已保存。当前微信版本无法直接预览，可点右上角「···」转发到微信后用 Excel 打开。`,
+						content: shareEnabled ? `共 ${data.total} 条记录，文件已保存。当前微信版本无法直接预览，可点右上角「···」转发到微信后用 Excel 打开。` : `共 ${data.total} 条记录，文件已保存。`,
 						showCancel: false,
 					})
 				},
@@ -194,7 +196,7 @@ export default function ExportRecordsPage() {
 						</Text>
 					</View>
 					<Text className="care-tool__caption data-tool__note">
-						导出文件仅保存到当前设备，可直接打开或转发。
+						{shareEnabled ? '导出文件仅保存到当前设备，可直接打开或转发。' : '导出文件仅保存到当前设备。'}
 					</Text>
 					<View className="data-tool__action">
 						<HelperButton

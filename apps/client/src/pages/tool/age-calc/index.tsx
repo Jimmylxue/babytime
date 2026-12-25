@@ -1,3 +1,4 @@
+import { usePageSharing } from '../../../utils/usePageSharing'
 import { View, Text, Picker } from '@tarojs/components'
 import { useDidShow, useShareAppMessage } from '@tarojs/taro'
 import { useState } from 'react'
@@ -53,6 +54,7 @@ function calcAgeDetail(birthday: string) {
 }
 
 export default function AgeCalcPage() {
+	usePageSharing('timeline')
 	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()

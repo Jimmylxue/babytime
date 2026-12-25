@@ -31,11 +31,16 @@ export default function SubmitFeatureRequestPage() {
 	const [submitting, setSubmitting] = useState(false)
 
 	useDidShow(() => {
-		void getSystemConfig().then((config) => {
+		setReady(false)
+		void getSystemConfig(true).then((config) => {
 			Taro.setNavigationBarTitle({
 				title: config.featureRequestEnabled ? '提交需求' : '育娃手记',
 			})
 			setEnabled(config.featureRequestEnabled)
+			if (config.reviewMode) {
+				void Taro.switchTab({ url: '/pages/index/index' })
+				return
+			}
 			setReady(true)
 		})
 	})
@@ -76,11 +81,13 @@ export default function SubmitFeatureRequestPage() {
 				seniorMode ? ' senior-mode' : ''
 			}`}
 		>
-			<HelperHeader
-				icon={featureRequestIcon}
-				title="提交一个需求"
-				detail="说清楚遇到的问题和希望的变化，更容易被大家理解和附议。"
-			/>
+			{ready && enabled && (
+				<HelperHeader
+					icon={featureRequestIcon}
+					title="提交一个需求"
+					detail="说清楚遇到的问题和希望的变化，更容易被大家理解和附议。"
+				/>
+			)}
 			{!ready ? (
 				<HelperState title="正在准备表单…" />
 			) : !enabled ? (

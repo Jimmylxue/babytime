@@ -35,6 +35,11 @@ export async function getSystemConfig(force = false): Promise<SystemClientConfig
 		.getConfig()
 		.then((res) => {
 			const data = { ...DEFAULT_CONFIG, ...(res.data || {}) };
+			// 兼容尚未将公共需求征集纳入总开关的服务端。
+			if (data.reviewMode) {
+				data.featureRequestEnabled = false;
+				data.shareEnabled = false;
+			}
 			cached = { at: Date.now(), data };
 			return data;
 		})

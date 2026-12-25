@@ -1,5 +1,6 @@
 import { useDidShow } from '@tarojs/taro'
 import { useRef, useState } from 'react'
+import { getSystemConfig } from './systemConfig'
 import { useAuthStore } from '../stores/authStore'
 import { featureRequestApi, UnreadReplies } from './request'
 
@@ -19,6 +20,12 @@ export function useUnreadReplies(pageSize: 0 | 1 | 20) {
 		const current = ++sequence.current
 		busy.current = true
 		try {
+			const config = await getSystemConfig()
+			if (current !== sequence.current || session !== useAuthStore.getState().token) return
+			if (!config.featureRequestEnabled) {
+				setResult({ token: session, data: empty })
+				return
+			}
 			const res = await featureRequestApi.unreadReplies(next, pageSize)
 			if (current !== sequence.current || session !== useAuthStore.getState().token) return
 			const incoming = res.data

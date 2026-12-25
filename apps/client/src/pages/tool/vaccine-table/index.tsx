@@ -1,3 +1,4 @@
+import { usePageSharing } from '../../../utils/usePageSharing'
 import { View, Text } from '@tarojs/components'
 import Taro, { useDidShow, useShareAppMessage } from '@tarojs/taro'
 import { useAuthStore } from '../../../stores/authStore'
@@ -25,6 +26,7 @@ VACCINE_SCHEDULE.forEach(item => {
 })
 
 export default function VaccineTablePage() {
+	usePageSharing('timeline')
 	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()

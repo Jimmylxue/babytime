@@ -1,3 +1,4 @@
+import { usePageSharing } from '../../utils/usePageSharing'
 import { View, Text, Image, Canvas } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useRef, useState } from 'react'
@@ -42,6 +43,7 @@ function growthDisplay(growth: WeeklyGrowthValue, unit: string) {
 }
 
 export default function WeeklyReportPage() {
+	const shareEnabled = usePageSharing()
 	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
@@ -106,7 +108,7 @@ export default function WeeklyReportPage() {
 				milestones: data.milestones.length,
 			})
 			const qr = await fetchPosterQrCode('weekly')
-			await deliverWeeklyPoster(data, 'share', qr)
+			await deliverWeeklyPoster(data, shareEnabled ? 'share' : 'save', qr)
 		} catch (err) {
 			console.error('生成成长周报失败', err)
 			Taro.showToast({ title: '生成失败，请重试', icon: 'none' })
@@ -306,7 +308,7 @@ export default function WeeklyReportPage() {
 							className={`weekly-share-btn${sharing ? ' busy' : ''}`}
 							onClick={handleShare}
 						>
-							<Text>{sharing ? '生成中...' : '分享成长周报'}</Text>
+							<Text>{sharing ? '生成中...' : shareEnabled ? '分享成长周报' : '保存成长周报'}</Text>
 						</View>
 					</View>
 				</>

@@ -1,3 +1,4 @@
+import { usePageSharing } from '../../utils/usePageSharing'
 import { Canvas, View, Text, Image } from '@tarojs/components'
 import Taro, {
 	useDidShow,
@@ -44,6 +45,7 @@ import { replyDetailUrl, useUnreadReplies } from '../../utils/useUnreadReplies'
 import './index.scss'
 
 export default function Index() {
+	const shareEnabled = usePageSharing('timeline')
 	const seniorMode = useSeniorMode()
 	const replies = useUnreadReplies(1)
 	const { isLoggedIn } = useAuthStore()
@@ -96,8 +98,6 @@ export default function Index() {
 	const [photosReady, setPhotosReady] = useState(false)
 	// 后台「允许发布瞬间」关闭时，首页不再引导发布，照片入口退化为看相册
 	const [momentPublishEnabled, setMomentPublishEnabled] = useState(false)
-	// 一键提审模式会强制关掉分享总闸：交接班（转发记录摘要）也一并隐藏
-	const [shareEnabled, setShareEnabled] = useState(false)
 	// 配置确认前按提审处理；只影响公开分享，家庭照片仍按登录用户权限读取
 	const [reviewMode, setReviewMode] = useState(true)
 	// 配置返回前不展示升级提示，避免正常模式冷启动时闪出提示卡
@@ -114,14 +114,14 @@ export default function Index() {
 		return () => clearInterval(timer)
 	}, [])
 
-	useEffect(() => {
-		getSystemConfig().then(config => {
-				setMomentPublishEnabled(config.momentPublishEnabled)
-				setShareEnabled(config.shareEnabled)
-				setReviewMode(config.reviewMode)
-				setSystemConfigReady(true)
-			})
-	}, [])
+	useDidShow(() => {
+		void getSystemConfig().then(config => {
+			setMomentPublishEnabled(config.momentPublishEnabled)
+			if (!config.shareEnabled) closeHandoff()
+			setReviewMode(config.reviewMode)
+			setSystemConfigReady(true)
+		})
+	})
 
 	const showAnnouncementIfNeeded = async () => {
 		if (announcementCheckingRef.current) return
@@ -169,10 +169,10 @@ export default function Index() {
 	useShareAppMessage(() => {
 		// 交接班面板打开时，转发标题换成交接摘要，并在 path 上带场景值 ——
 		// 家人点开后是新用户的话，后台「来源」会记成「交接班」，能看出这条获客链路有没有用
-		const isHandoff = !!handoffShareTitleRef.current
+		const isHandoff = shareEnabled && !!handoffShareTitleRef.current
 		return {
 			title:
-				handoffShareTitleRef.current ||
+				(isHandoff && handoffShareTitleRef.current) ||
 				'育娃手记｜宝宝吃睡记录与成长统计',
 			path: isHandoff
 				? '/pages/index/index?src=handoff'
@@ -474,10 +474,10 @@ export default function Index() {
 							height: `${capsuleBand.height}px`,
 							marginRight: `${capsuleBand.rightGap + 8}px`,
 						}}
-						onClick={() => handleDailyReport('share')}
+						onClick={() => handleDailyReport(shareEnabled ? 'share' : 'save')}
 					>
 						<Text className="daily-pill-text">今日日报</Text>
-						<Image className="daily-pill-plane" src={sendRoseIcon} />
+						{shareEnabled && <Image className="daily-pill-plane" src={sendRoseIcon} />}
 					</View>
 				)}
 			</View>
@@ -615,7 +615,7 @@ export default function Index() {
 				/>
 			)}
 
-			{handoff && (
+			{shareEnabled && handoff && (
 				<HandoffSheet
 					rows={handoff.rows}
 					text={handoff.text}

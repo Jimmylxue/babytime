@@ -125,7 +125,7 @@ export default function MessageCenterPage() {
 			) : items.length === 0 && replies.items.length === 0 ? (
 				<View className="message-state">
 					<Text className="message-state-title">暂时没有消息</Text>
-					<Text className="message-state-desc">系统公告和未读的需求回复会在这里展示</Text>
+					<Text className="message-state-desc">新消息会在这里展示</Text>
 				</View>
 			) : items.length > 0 && (
 				<View className="message-list">

@@ -42,21 +42,32 @@ export default function FeatureRequestDetailPage() {
 	const [item, setItem] = useState<FeatureRequestItem | null>(null)
 	const [loading, setLoading] = useState(true)
 	const [failed, setFailed] = useState(false)
+	const [canShare, setCanShare] = useState(false)
 	const [voting, setVoting] = useState(false)
 
 	const load = async () => {
 		setLoading(true)
 		setFailed(false)
 		try {
-			const config = await getSystemConfig()
+			setCanShare(false)
+			void Taro.hideShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] }).catch(() => {})
+			const config = await getSystemConfig(true)
 			Taro.setNavigationBarTitle({
 				title: config.featureRequestEnabled ? '需求详情' : '育娃手记',
 			})
 			setEnabled(config.featureRequestEnabled)
+			if (config.reviewMode) {
+				void Taro.switchTab({ url: '/pages/index/index' })
+				return
+			}
 			setReady(true)
 			if (!config.featureRequestEnabled || !id) return
 			const response = await featureRequestApi.get(id)
 			setItem(response.data)
+			if (config.shareEnabled) {
+				setCanShare(true)
+				void Taro.showShareMenu({ showShareItems: ['shareAppMessage'] }).catch(() => {})
+			}
 		} catch {
 			setFailed(true)
 		} finally {
@@ -65,6 +76,7 @@ export default function FeatureRequestDetailPage() {
 	}
 
 	useDidShow(() => {
+		setReady(false)
 		void load()
 	})
 
@@ -80,12 +92,13 @@ export default function FeatureRequestDetailPage() {
 		}
 	}, [loading, failed, enabled, item?.replyVersion, isLoggedIn])
 
-	useShareAppMessage(() => ({
-		title: item ? `需求征集：${item.title}` : '公共需求征集',
-		path: item
-			? `/pages/feature-requests/detail?id=${item.id}`
-			: '/pages/feature-requests/index',
-	}))
+	useShareAppMessage(() => {
+		if (!canShare || !item) return { title: '育娃手记', path: '/pages/index/index' }
+		return {
+			title: `需求征集：${item.title}`,
+			path: `/pages/feature-requests/detail?id=${item.id}`,
+		}
+	})
 
 	const vote = async () => {
 		if (!item || voting) return

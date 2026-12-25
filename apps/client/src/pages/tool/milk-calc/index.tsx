@@ -1,3 +1,4 @@
+import { usePageSharing } from '../../../utils/usePageSharing'
 import { View, Text, Picker, Input } from '@tarojs/components'
 import Taro, { useDidShow, useShareAppMessage } from '@tarojs/taro'
 import { useState } from 'react'
@@ -78,6 +79,7 @@ function milkReference(ageMonths: number, weightKg?: number): MilkReference {
 }
 
 export default function MilkCalcPage() {
+	usePageSharing('timeline')
 	const seniorMode = useSeniorMode()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby } = useBabyStore()
