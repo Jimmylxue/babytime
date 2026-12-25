@@ -20,6 +20,33 @@ const isToday = (column = 'created_at') =>
 /** 看板数据分钟级新鲜度就够看，但每个端点每次都要重跑十几个聚合子查询 */
 const STATS_CACHE_TTL_MS = 60 * 1000;
 
+// 小应用埋点中文名。客户端点击埋点用当前工具 key，部分历史页面到达埋点仍用旧 key，
+// 聚合时统一归并，避免同一个应用在后台拆成两行。
+const TOOL_APP_LABELS: Record<string, string> = {
+  age_calc: '月龄计算器',
+  vaccine_table: '疫苗接种时间表',
+  vaccine_catchup: '补种提醒',
+  milk_calc: '奶量估算器',
+  milestone: '成长里程碑',
+  checkup: '儿保体检',
+  health: '健康分析',
+  expense: '养娃账本',
+  visit: '就诊资料',
+  care_guide: '照护说明',
+  packing: '出门清单',
+  family_list: '家庭待办',
+  preparation: '成长准备',
+  feature_request: '需求征集',
+  monthly_tips: '本月关注',
+  community: '育娃圈',
+  stool_ai: '便便分析',
+};
+
+const TOOL_APP_KEY_ALIASES: Record<string, string> = {
+  health_analysis: 'health',
+  checkup_schedule: 'checkup',
+};
+
 @Injectable()
 export class AdminStatsService {
   /**
@@ -757,21 +784,27 @@ export class AdminStatsService {
     );
 
     const extractApp = `JSON_UNQUOTE(JSON_EXTRACT(properties, '$.name'))`;
+    const normalizeApp = `CASE ${extractApp}
+      ${Object.entries(TOOL_APP_KEY_ALIASES)
+        .map(([alias, key]) => `WHEN '${alias}' THEN '${key}'`)
+        .join(' ')}
+      ELSE ${extractApp}
+    END`;
     const [clickRows, openRows7, userRows30, hubDailyRows, openDailyRows] = await Promise.all([
       this.dataSource.query(
-        `SELECT ${extractApp} AS app, COUNT(*) AS count, COUNT(DISTINCT user_id) AS users
+        `SELECT ${normalizeApp} AS app, COUNT(*) AS count, COUNT(DISTINCT user_id) AS users
          FROM user_events
          WHERE name = 'tool_click' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) AND ${extractApp} IS NOT NULL
          GROUP BY app`,
       ),
       this.dataSource.query(
-        `SELECT ${extractApp} AS app, COUNT(*) AS count, COUNT(DISTINCT user_id) AS users
+        `SELECT ${normalizeApp} AS app, COUNT(*) AS count, COUNT(DISTINCT user_id) AS users
          FROM user_events
          WHERE name = 'tool_view' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) AND ${extractApp} IS NOT NULL
          GROUP BY app`,
       ),
       this.dataSource.query(
-        `SELECT ${extractApp} AS app, COUNT(DISTINCT user_id) AS users
+        `SELECT ${normalizeApp} AS app, COUNT(DISTINCT user_id) AS users
          FROM user_events
          WHERE name = 'tool_view' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 29 DAY) AND ${extractApp} IS NOT NULL
          GROUP BY app`,
@@ -787,13 +820,6 @@ export class AdminStatsService {
          GROUP BY date`,
       ),
     ]);
-
-    const TOOL_LABELS: Record<string, string> = {
-      age_calc: '月龄计算器',
-      vaccine_table: '疫苗接种时间表',
-      milk_calc: '奶量估算器',
-      expense: '养娃账本',
-    };
 
     const clickMap = new Map<string, { count: number; users: number }>(
       clickRows.map((row): [string, { count: number; users: number }] => [
@@ -821,7 +847,7 @@ export class AdminStatsService {
         const open = openMap7.get(key) ?? { count: 0, users: 0 };
         return {
           key,
-          label: TOOL_LABELS[key] ?? key,
+          label: TOOL_APP_LABELS[key] ?? key,
           clicks7: click.count,
           clickUsers7: click.users,
           opens7: open.count,

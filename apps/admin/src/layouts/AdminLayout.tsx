@@ -55,19 +55,22 @@ export default function AdminLayout() {
 	};
 
 	return (
-		<Layout style={{ minHeight: '100vh' }}>
+		<Layout className="admin-shell">
 			<Sider className="admin-sider" theme="dark" width={200}>
 				<div className="admin-logo">育娃手记 · 后台</div>
-				<Menu
-					theme="dark"
-					mode="inline"
-					selectedKeys={[selectedKey]}
-					items={MENU_ITEMS}
-					onClick={({ key }) => navigate(key)}
-				/>
+				<div className="admin-menu-scroll">
+					<Menu
+						theme="dark"
+						mode="inline"
+						selectedKeys={[selectedKey]}
+						items={MENU_ITEMS}
+						onClick={({ key }) => navigate(key)}
+					/>
+				</div>
 			</Sider>
-			<Layout>
+			<Layout className="admin-main">
 				<Header
+					className="admin-header"
 					style={{
 						background: '#fff',
 						padding: '0 24px',
@@ -83,7 +86,7 @@ export default function AdminLayout() {
 						</Button>
 					</Space>
 				</Header>
-				<Content style={{ margin: 24 }}>
+				<Content className="admin-content">
 					<Outlet />
 				</Content>
 			</Layout>
