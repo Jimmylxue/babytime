@@ -553,6 +553,7 @@ export interface FeatureRequestItem {
 	status: FeatureRequestStatus
 	officialReply: string | null
 	replyUpdatedAt: string | null
+	replyVersion?: string | null
 	createdAt: string
 	updatedAt: string
 	author: CommunityAuthor
@@ -568,7 +569,24 @@ export interface FeatureRequestPage {
 	hasMore: boolean
 }
 
+export interface UnreadReplies {
+	items: { id: string; title: string; replyUpdatedAt: string }[]
+	total: number
+	hasMore: boolean
+}
+
 export const featureRequestApi = {
+	unreadReplies: (page: number, pageSize: number) =>
+		request<UnreadReplies>({
+			url: `/feature-requests/unread-replies?page=${page}&pageSize=${pageSize}`,
+			silent: true,
+		}),
+	markReplyRead: (id: string, version: string) =>
+		request({
+			url: `/feature-requests/${encodeURIComponent(id)}/reply-read/${encodeURIComponent(version)}`,
+			method: 'POST',
+			silent: true,
+		}),
 	list: (params: {
 		page?: number
 		pageSize?: number

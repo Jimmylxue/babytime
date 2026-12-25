@@ -28,7 +28,7 @@ export class FeatureRequest {
   status: FeatureRequestStatus;
   @Column({ name: 'official_reply', type: 'text', nullable: true })
   officialReply: string | null;
-  @Column({ name: 'reply_updated_at', type: 'datetime', nullable: true })
+  @Column({ name: 'reply_updated_at', type: 'datetime', precision: 6, nullable: true })
   replyUpdatedAt: Date | null;
   @CreateDateColumn({ name: 'created_at' }) createdAt: Date;
   @UpdateDateColumn({ name: 'updated_at' }) updatedAt: Date;

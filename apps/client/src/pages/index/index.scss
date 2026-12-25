@@ -1808,3 +1808,41 @@
   font-size: var(--fs-20);
   color: #B8A99A;
 }
+
+.reply-notice {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 28px;
+  margin-bottom: 20px;
+  border-radius: 28px;
+  background: linear-gradient(105deg, #fff, #fff8f4);
+  box-shadow: 0 6px 20px rgba(214, 160, 168, 0.12);
+}
+
+.reply-notice-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.reply-notice-title {
+  font-size: var(--fs-28);
+  font-weight: 700;
+  color: #493437;
+}
+
+.reply-notice-subject {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-24);
+  color: #80676c;
+}
+
+.reply-notice-link {
+  flex-shrink: 0;
+  font-size: var(--fs-26);
+  color: #b84159;
+}

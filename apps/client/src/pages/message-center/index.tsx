@@ -13,12 +13,14 @@ import { isAnnouncementLocallyRead } from '../../utils/announcementRead'
 import { formatMomentTime } from '../../utils/momentTime'
 import { useAuthStore } from '../../stores/authStore'
 import { useSeniorMode } from '../../stores/settingsStore'
+import { replyDetailUrl, useUnreadReplies } from '../../utils/useUnreadReplies'
 import './index.scss'
 
 const PAGE_SIZE = 20
 
 export default function MessageCenterPage() {
 	const seniorMode = useSeniorMode()
+	const replies = useUnreadReplies(20)
 	const isLoggedIn = useAuthStore(state => state.isLoggedIn)
 	const [items, setItems] = useState<AnnouncementItem[]>([])
 	const [total, setTotal] = useState(0)
@@ -44,7 +46,7 @@ export default function MessageCenterPage() {
 	})
 
 	usePullDownRefresh(() => {
-		fetchFirstPage().finally(() => Taro.stopPullDownRefresh())
+		Promise.all([fetchFirstPage(), replies.refresh()]).finally(() => Taro.stopPullDownRefresh())
 	})
 
 	useReachBottom(() => {
@@ -94,16 +96,38 @@ export default function MessageCenterPage() {
 
 	return (
 		<View className={`message-page${seniorMode ? ' senior-mode' : ''}`}>
+			{replies.items.length > 0 && (
+				<View className="message-list reply-list">
+					{replies.items.map(item => (
+						<View
+							key={item.id}
+							className="message-item unread"
+							onClick={() => Taro.navigateTo({ url: replyDetailUrl(item.id) })}
+						>
+							<View className="message-item-head">
+								<View className="message-dot" />
+								<Text className="message-title unread">官方回复了「{item.title}」</Text>
+							</View>
+							<Text className="message-time">{formatMomentTime(item.replyUpdatedAt)}</Text>
+						</View>
+					))}
+					{replies.hasMore && (
+						<View className="message-footer" onClick={() => void replies.loadMore()}>
+							<Text className="message-state-desc">查看更多回复</Text>
+						</View>
+					)}
+				</View>
+			)}
 			{loading ? (
 				<View className="message-state">
 					<Text className="message-state-text">加载中...</Text>
 				</View>
-			) : items.length === 0 ? (
+			) : items.length === 0 && replies.items.length === 0 ? (
 				<View className="message-state">
 					<Text className="message-state-title">暂时没有消息</Text>
-					<Text className="message-state-desc">系统公告会在这里展示</Text>
+					<Text className="message-state-desc">系统公告和未读的需求回复会在这里展示</Text>
 				</View>
-			) : (
+			) : items.length > 0 && (
 				<View className="message-list">
 					{items.map(item => {
 						const read = isRead(item)

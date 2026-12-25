@@ -1,6 +1,6 @@
 import { Image, Text, View } from '@tarojs/components'
 import Taro, { useDidShow, useRouter, useShareAppMessage } from '@tarojs/taro'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { useSeniorMode } from '../../stores/settingsStore'
 import { formatDate, formatHM } from '../../utils/date'
@@ -67,6 +67,18 @@ export default function FeatureRequestDetailPage() {
 	useDidShow(() => {
 		void load()
 	})
+
+	useEffect(() => {
+		if (loading || failed || !enabled || !item?.officialReply) return
+		if (params.focusReply === '1') {
+			Taro.nextTick(() => {
+				Taro.pageScrollTo({ selector: '#official-reply', duration: 250 }).catch(() => {})
+			})
+		}
+		if (isLoggedIn && item.replyVersion) {
+			featureRequestApi.markReplyRead(item.id, item.replyVersion).catch(() => {})
+		}
+	}, [loading, failed, enabled, item?.replyVersion, isLoggedIn])
 
 	useShareAppMessage(() => ({
 		title: item ? `需求征集：${item.title}` : '公共需求征集',
@@ -191,7 +203,7 @@ export default function FeatureRequestDetailPage() {
 							</View>
 						)}
 					</View>
-					<View className="care-tool__panel feature-board__reply">
+					<View id="official-reply" className="care-tool__panel feature-board__reply">
 						<Text className="care-tool__label">官方回复</Text>
 						{item.officialReply ? (
 							<>

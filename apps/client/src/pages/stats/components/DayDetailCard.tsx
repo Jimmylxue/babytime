@@ -14,6 +14,7 @@ interface DayDetailCardProps {
 	summary: DetailSummary | null
 	prevDaySummary: DetailSummary | null
 	onOpenDetail: () => void
+	onRecordClick: (item: DetailRecord) => void
 }
 
 // 今日/某日总结卡：统计格（含「较昨日」对比）+ 当日记录时间线
@@ -25,6 +26,7 @@ export default function DayDetailCard({
 	summary,
 	prevDaySummary,
 	onOpenDetail,
+	onRecordClick,
 }: DayDetailCardProps) {
 	// 身高/体重分开记录后，同一类型下只统计与展示当前指标的记录
 	const growthItems =
@@ -279,7 +281,7 @@ export default function DayDetailCard({
 			{growthItems.length > 0 ? (
 				<View className="timeline">
 					{growthItems.map((item, idx) => (
-						<View key={item.id} className="timeline-item">
+						<View key={item.id} className="timeline-item" onClick={() => onRecordClick(item)}>
 							<View className="timeline-track">
 								<View className="timeline-dot" />
 								{idx < growthItems.length - 1 && (
@@ -312,7 +314,8 @@ export default function DayDetailCard({
 											src={thumbUrl(item.diaperImage, THUMB_W.chip)}
 											mode="aspectFill"
 											lazyLoad
-											onClick={() => {
+											onClick={event => {
+                                                event.stopPropagation()
 												const url = item.diaperImage
 												if (!url) return
 												Taro.previewImage({

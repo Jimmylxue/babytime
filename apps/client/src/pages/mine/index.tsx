@@ -29,6 +29,7 @@ import minePig from '../../assets/mine-pig.jpg'
 import { getSystemConfig } from '../../utils/systemConfig'
 import TabBar from '../../components/TabBar'
 import { useSeniorMode, useSettingsStore } from '../../stores/settingsStore'
+import { useUnreadReplies } from '../../utils/useUnreadReplies'
 import './index.scss'
 
 interface AccountDeletionPlan {
@@ -49,6 +50,7 @@ interface AccountDeletionPlan {
 
 export default function MinePage() {
 	const seniorMode = useSeniorMode()
+	const replies = useUnreadReplies(0)
 	const setSeniorMode = useSettingsStore(state => state.setSeniorMode)
 	const { isLoggedIn, userInfo, setUserInfo } = useAuthStore()
 	const { fetchBabies } = useBabyStore()
@@ -64,7 +66,8 @@ export default function MinePage() {
 	const [deleteConfirm, setDeleteConfirm] = useState('')
 	const [deleteBusy, setDeleteBusy] = useState(false)
 	// 消息中心未读角标：登录态读服务端计数，游客按本机已读记录算
-	const [unreadCount, setUnreadCount] = useState(0)
+	const [announcementCount, setAnnouncementCount] = useState(0)
+	const unreadCount = announcementCount + replies.total
 	// 一键提审模式：家庭共享（邀请/加入）整块关闭，入口一并隐藏。
 	// 默认按隐藏处理，配置确认不是提审模式后才展示——网络慢时不能先露出来
 	const [reviewMode, setReviewMode] = useState(true)
@@ -148,11 +151,11 @@ export default function MinePage() {
 		try {
 			if (useAuthStore.getState().isLoggedIn) {
 				const res = await announcementApi.getUnreadCount()
-				setUnreadCount(res.data?.count || 0)
+				setAnnouncementCount(res.data?.count || 0)
 			} else {
 				const res = await announcementApi.list(1, 20)
 				const items = res.data?.items || []
-				setUnreadCount(items.filter(item => !isAnnouncementLocallyRead(item.id)).length)
+				setAnnouncementCount(items.filter(item => !isAnnouncementLocallyRead(item.id)).length)
 			}
 		} catch (error) {
 			// 角标失败不影响页面其他功能

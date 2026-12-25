@@ -42,6 +42,7 @@ export default function StatsPage() {
 		fetchStats,
 		fetchDetail,
 		fetchDetailSummary,
+		deleteRecord,
 	} = useRecordStore()
 	const [days, setDays] = useState(7)
 	const [activeType, setActiveType] = useState('feeding')
@@ -147,6 +148,32 @@ export default function StatsPage() {
 		const today = formatDate(new Date())
 		if (newDate > today) return
 		setSelectedDate(newDate)
+	}
+
+	const handleRecordClick = async (item: DetailRecord) => {
+		if (!isLoggedIn) {
+			needLogin()
+			return
+		}
+		if (!currentBaby) return
+		const babyId = currentBaby.id
+		const type = activeType
+		try {
+			const action = await Taro.showActionSheet({ itemList: ['编辑', '删除'] })
+			if (action.tapIndex === 0) {
+				const page = type === 'feeding' ? 'feeding' : type === 'sleep' ? 'sleep' : 'record'
+				const typeParam = page === 'record' ? `&type=${encodeURIComponent(type)}` : ''
+				await Taro.navigateTo({ url: `/pages/${page}/index?babyId=${encodeURIComponent(babyId)}&id=${encodeURIComponent(item.id)}${typeParam}` })
+			} else if (action.tapIndex === 1) {
+				const result = await Taro.showModal({ title: '删除记录', content: '确定要删除这条记录吗？' })
+				if (!result.confirm) return
+				await deleteRecord(item.id, babyId)
+				await Promise.all([fetchStats(babyId, days), loadDayDetail(babyId, type, selectedDate)])
+				Taro.showToast({ title: '已删除', icon: 'success' })
+			}
+		} catch {
+			// 用户取消操作或请求失败时保留当前页面
+		}
 	}
 
 	const goToFullDetail = () => {
@@ -377,6 +404,7 @@ export default function StatsPage() {
 					summary={summary}
 					prevDaySummary={prevDaySummary}
 					onOpenDetail={goToFullDetail}
+					onRecordClick={handleRecordClick}
 				/>
 			)}
 

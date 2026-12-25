@@ -31,6 +31,27 @@ export class FeatureRequestController {
     return this.service.list(req.user?.id, page, pageSize, status, sort);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Get('unread-replies')
+  unreadReplies(
+    @Request() req,
+    @Query('page') page: string,
+    @Query('pageSize') pageSize: string,
+  ) {
+    return this.service.unreadReplies(req.user.id, page, pageSize);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post(':id/reply-read/:version')
+  @HttpCode(200)
+  markReplyRead(
+    @Request() req,
+    @Param('id') id: string,
+    @Param('version') version: string,
+  ) {
+    return this.service.markReplyRead(req.user.id, id, version);
+  }
+
   @UseGuards(OptionalJwtAuthGuard)
   @Get(':id')
   detail(@Request() req, @Param('id') id: string) {

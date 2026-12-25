@@ -40,10 +40,12 @@ import HandoffSheet from './components/HandoffSheet'
 import { buildDailyPosterData } from './dailyReportData'
 import { HandoffPayload, buildHandoff } from './handoffData'
 import { useSeniorMode } from '../../stores/settingsStore'
+import { replyDetailUrl, useUnreadReplies } from '../../utils/useUnreadReplies'
 import './index.scss'
 
 export default function Index() {
 	const seniorMode = useSeniorMode()
+	const replies = useUnreadReplies(1)
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const {
@@ -494,6 +496,24 @@ export default function Index() {
 							部分功能暂时无法使用，我们会尽快恢复
 						</Text>
 					</View>
+				</View>
+			)}
+			{replies.items.length > 0 && (
+				<View
+					className="reply-notice"
+					onClick={() => Taro.navigateTo({
+						url: replies.total === 1
+							? replyDetailUrl(replies.items[0].id)
+							: '/pages/message-center/index',
+					})}
+				>
+					<View className="reply-notice-copy">
+						<Text className="reply-notice-title">
+							{replies.total === 1 ? '你参与的需求有官方回复了' : `你参与的 ${replies.total} 条需求有官方回复`}
+						</Text>
+						<Text className="reply-notice-subject">{replies.items[0].title}</Text>
+					</View>
+					<Text className="reply-notice-link">{replies.total === 1 ? '查看回复' : '查看全部'} ›</Text>
 				</View>
 			)}
 			{/* 未登录：示例数据提示 */}
