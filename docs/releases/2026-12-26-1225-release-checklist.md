@@ -78,3 +78,49 @@ bash admin.sh
 ```
 
 - [ ] 验证失败时检查脚本输出。入口验收失败会尝试恢复旧入口，旧版静态资源保留。首次部署后台或调整 `ADMIN_DIST_PATH` 后，若正在运行的服务未挂载后台目录，需运行完整服务端部署。
+
+## 宝宝建档防重复（仅服务端，待发布）
+
+本项沿用现有小程序请求，无需上传或提审小程序。防重复代码无需 SQL 或新增环境变量。存量档案归档另见下节。
+
+- [ ] 在服务器仓库根目录执行现有部署脚本。脚本自带数据库备份，也会构建管理后台。同批已包含本修复时只需部署一次。
+
+```bash
+bash server.sh
+```
+
+- [ ] 用现有小程序和测试账号，从首页记录入口建档，确认首次保存和后续记录正常。重复提交相同昵称、生日和性别，确认提示档案已存在，已有资料和出生测量不变。间隔超过一分钟再试仍应拦截。
+- [ ] 在「宝宝列表 → 添加宝宝」为同性别、同生日的另一位宝宝填写不同昵称，确认可以正常建档。切换账号后，相同资料可独立创建。
+
+## 重复宝宝档案归档（已执行 2026-12-26 19:14，服务端防重复仍待发布）
+
+- [x] 2026-12-26 已在生产对 babies 和 vaccine_plans 做快照并验证压缩文件及两张表的备份内容。服务器仓库内备份为 `backups/baby-repair-20261226-SOW2LV8O.sql.gz`。
+- [x] 2026-12-26 经授权执行并登记 `docs/sql/baby-duplicate-archive-2026-12-26.sql`。以下命令仅作执行记录，无需重跑。
+
+```bash
+bash run-sql.sh --yes docs/sql/baby-duplicate-archive-2026-12-26.sql
+```
+
+- [x] 2026-12-26 仅处理名单校验通过且资料未变化的 32 份档案。每个创建者保留一份，优先保留带疫苗计划的档案，其余按最早创建时间保留。27 份无业务关联的档案已移入 `babies_archive_20261226`，5 份保留，6 条疫苗计划均仍关联原档案。按 ID 排序后核对全部宝宝行（主表和归档表合计）及全部疫苗计划，归档前后摘要一致。历史行为事件保留。
+- [ ] 按上节独立发布服务端防重复修复。本次归档只处理存量，未更新线上服务代码。
+
+### 仅在确认需要撤销本次归档时使用
+
+恢复会让 27 份档案重新可见。先核对归档后没有账号注销或资料删除请求，确认 5 个账号均可恢复。以下命令只补回原始行，遇到主键冲突或数量变化会中止。已在隔离库验证恢复，生产未执行恢复。
+
+```bash
+cat > docs/sql/baby-duplicate-restore-2026-12-26.sql <<'RESTORE_SQL'
+-- 只在需要撤销本次归档时执行。ID 冲突会使整条 INSERT 失败，不覆盖新数据。
+CREATE TEMPORARY TABLE restore_guard (
+  passed TINYINT NOT NULL CHECK (passed = 1)
+);
+START TRANSACTION;
+INSERT INTO restore_guard SELECT COUNT(*) = 27 FROM babies_archive_20261226;
+INSERT INTO babies (id, user_id, name, gender, birthday, avatar, created_at, updated_at)
+SELECT id, user_id, name, gender, birthday, avatar, created_at, updated_at
+FROM babies_archive_20261226;
+INSERT INTO restore_guard SELECT ROW_COUNT() = 27;
+COMMIT;
+RESTORE_SQL
+bash run-sql.sh docs/sql/baby-duplicate-restore-2026-12-26.sql
+```

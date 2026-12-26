@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, ForbiddenException, ConflictException, B
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { Repository, In, DataSource } from 'typeorm';
 import { Baby } from './entities/baby.entity';
+import { User } from '../user/entities/user.entity';
 import {
   FamilyMember,
   InviteStatus,
@@ -103,12 +104,29 @@ export class BabyService {
   }
 
   async create(userId: string, createBabyDto: CreateBabyDto) {
-    await this.contentSecurity.checkUserTexts(userId, [createBabyDto.name], 1);
-    const baby = this.babyRepository.create({
-      ...createBabyDto,
-      userId,
+    const { gender, birthday, avatar } = createBabyDto;
+    const name = createBabyDto.name.trim();
+    if (!name) throw new BadRequestException('宝宝名字不能为空');
+    await this.contentSecurity.checkUserTexts(userId, [name], 1);
+    return this.dataSource.transaction(async manager => {
+      // 首次建档时还没有宝宝行可锁，锁定创建者，串行执行同一账号的查重和写入。
+      const user = await manager.getRepository(User).findOne({
+        select: { id: true },
+        where: { id: userId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!user) throw new NotFoundException('用户不存在');
+      const babies = manager.getRepository(Baby);
+      const matches = await babies.find({
+        select: { name: true },
+        where: { userId, gender, birthday },
+      });
+      if (matches.some(baby => baby.name.trim() === name)) {
+        // 现有小程序收到成功响应会继续写入出生测量，不能将已有档案当作新建成功返回。
+        throw new ConflictException('档案已存在，另一位宝宝请换昵称');
+      }
+      return babies.save(babies.create({ name, gender, birthday, avatar, userId }));
     });
-    return this.babyRepository.save(baby);
   }
 
   async findAllByUser(userId: string) {
