@@ -58,9 +58,9 @@ bash server.sh
 
 ### 一键提审模式覆盖公共需求征集和转发入口
 
-本次增量待发布。无需新增 SQL 或环境变量。提审模式对所有用户生效，不修改各功能独立开关值。个人主体未获对应类目资质期间，线上也应保持公开发布、分享和互动关闭。
+服务端增量已于 2026-12-25 15:17（UTC+8）发布，小程序尚待发布。无需新增 SQL 或环境变量。提审模式对所有用户生效，不修改各功能独立开关值。个人主体未获对应类目资质期间，线上也应保持公开发布、分享和互动关闭。
 
-- [ ] 确认服务器工作区已包含本次 system-settings.service.ts 改动。先部署服务端，后台「系统设置 → 一键提审模式」开启，确认客户端配置中 featureRequestEnabled、shareEnabled 均为 false。
+- [x] 2026-12-25 15:17：服务器工作区已快进到 `bbd0a19`，保留本地 `pnpm-workspace.yaml` 构建配置并备份原改动到 `/home/ubuntu/babytime-sync-backup-20261225-151625`。执行服务端部署，12 项部署前探活通过，PM2 online，健康接口返回 ok。线上 `/api/system/config` 返回 `reviewMode=true`、`featureRequestEnabled=false`、`shareEnabled=false`。
 
 ```bash
 bash server.sh

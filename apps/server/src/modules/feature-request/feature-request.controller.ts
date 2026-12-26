@@ -66,6 +66,12 @@ export class FeatureRequestController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  remove(@Request() req, @Param('id') id: string) {
+    return this.service.remove(id, { kind: 'author', userId: req.user.id });
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post(':id/votes')
   @HttpCode(200)
   vote(@Request() req, @Param('id') id: string) {

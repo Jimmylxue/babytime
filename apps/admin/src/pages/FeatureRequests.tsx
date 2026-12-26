@@ -3,6 +3,7 @@ import {
 	Button,
 	Drawer,
 	Input,
+	Modal,
 	Select,
 	Space,
 	Table,
@@ -12,7 +13,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
-import { apiGet, apiPut } from '../api/client';
+import { apiDelete, apiGet, apiPut } from '../api/client';
 
 type Status =
 	| 'evaluating'
@@ -75,6 +76,8 @@ export default function FeatureRequests() {
 	const [editStatus, setEditStatus] = useState<Status>('evaluating');
 	const [reply, setReply] = useState('');
 	const [saving, setSaving] = useState(false);
+	const [deleteTarget, setDeleteTarget] = useState<FeatureRequest>();
+	const [deleting, setDeleting] = useState(false);
 
 	const load = useCallback(async () => {
 		setLoading(true);
@@ -87,6 +90,11 @@ export default function FeatureRequests() {
 			});
 			setItems(data.items);
 			setTotal(data.total);
+			if (page > 1 && !data.items.length) {
+				setPage(Math.max(1, Math.ceil(data.total / pageSize)));
+			}
+		} catch {
+			// apiGet 已提示加载失败，保留当前列表。
 		} finally {
 			setLoading(false);
 		}
@@ -118,6 +126,24 @@ export default function FeatureRequests() {
 		} finally {
 			setSaving(false);
 		}
+	};
+
+	const remove = async () => {
+		if (!deleteTarget || deleting) return;
+		setDeleting(true);
+		try {
+			await apiDelete(`/feature-requests/${encodeURIComponent(deleteTarget.id)}`);
+			setDeleteTarget(undefined);
+			message.success('需求已删除');
+		} catch (error) {
+			message.error((error as Error).message || '删除失败');
+			return;
+		} finally {
+			setDeleting(false);
+		}
+		setItems((previous) => previous.filter((item) => item.id !== deleteTarget.id));
+		setTotal((previous) => Math.max(0, previous - 1));
+		await load();
 	};
 
 	const columns: ColumnsType<FeatureRequest> = [
@@ -159,11 +185,16 @@ export default function FeatureRequests() {
 		{
 			title: '操作',
 			key: 'action',
-			width: 85,
+			width: 140,
 			render: (_, item) => (
-				<Button type="link" onClick={() => openEdit(item)}>
-					处理
-				</Button>
+				<Space size={8}>
+					<Button type="link" size="small" onClick={() => openEdit(item)}>
+						处理
+					</Button>
+					<Button type="link" size="small" danger onClick={() => setDeleteTarget(item)}>
+						删除
+					</Button>
+				</Space>
 			),
 		},
 	];
@@ -210,6 +241,20 @@ export default function FeatureRequests() {
 					},
 				}}
 			/>
+			<Modal
+				title="永久删除这条需求？"
+				open={!!deleteTarget}
+				okText="永久删除"
+				okButtonProps={{ danger: true }}
+				confirmLoading={deleting}
+				cancelText="取消"
+				cancelButtonProps={{ disabled: deleting }}
+				onCancel={() => !deleting && setDeleteTarget(undefined)}
+				onOk={() => void remove()}
+			>
+				<Typography.Paragraph strong>{deleteTarget?.title}</Typography.Paragraph>
+				需求、附议和官方回复将一并删除，无法恢复。如需暂时下架，请在「处理」中选择「已隐藏」。
+			</Modal>
 			<Drawer
 				title="处理需求"
 				width={560}

@@ -58,4 +58,8 @@ export async function apiPut<T>(url: string, data?: any): Promise<T> {
 	return (await client.put(url, data)) as T;
 }
 
+export async function apiDelete<T>(url: string): Promise<T> {
+	return (await client.delete(url)) as T;
+}
+
 export default client;

@@ -44,6 +44,7 @@ export default function FeatureRequestDetailPage() {
 	const [failed, setFailed] = useState(false)
 	const [canShare, setCanShare] = useState(false)
 	const [voting, setVoting] = useState(false)
+	const [deleting, setDeleting] = useState(false)
 
 	const load = async () => {
 		setLoading(true)
@@ -101,7 +102,7 @@ export default function FeatureRequestDetailPage() {
 	})
 
 	const vote = async () => {
-		if (!item || voting) return
+		if (!item || voting || deleting) return
 		if (!isLoggedIn) {
 			Taro.navigateTo({
 				url: `/pages/login/index?redirect=feature-request-detail&id=${item.id}`,
@@ -125,6 +126,35 @@ export default function FeatureRequestDetailPage() {
 		}
 	}
 
+	const remove = async () => {
+		if (!isLoggedIn || !item?.canDelete || voting || deleting) return
+		setDeleting(true)
+		try {
+			const { confirm } = await Taro.showModal({
+				title: '删除这条需求？',
+				content: '需求、附议和官方回复将一并删除，无法恢复。',
+				confirmText: '永久删除',
+				confirmColor: '#c43b42',
+			})
+			if (!confirm) return
+			await featureRequestApi.delete(item.id)
+		} catch {
+			// 请求层会提示删除失败，保留详情供重试
+			return
+		} finally {
+			setDeleting(false)
+		}
+		setCanShare(false)
+		setItem(null)
+		const goToList = () => Taro.redirectTo({ url: '/pages/feature-requests/index' })
+		if (Taro.getCurrentPages().length > 1) {
+			await Taro.navigateBack().catch(goToList)
+		} else {
+			await goToList()
+		}
+		Taro.showToast({ title: '需求已删除', icon: 'success' })
+	}
+
 	const progressIndex = item
 		? PROGRESS.indexOf(item.status as (typeof PROGRESS)[number])
 		: -1
@@ -141,7 +171,7 @@ export default function FeatureRequestDetailPage() {
 				<HelperState title="需求征集暂未开放" />
 			) : failed || !item ? (
 				<HelperState
-					title="这个需求找不到了，可能暂未公开"
+					title="找不到这条需求，可能已删除或暂未公开"
 					action="重新加载"
 					onAction={() => void load()}
 				/>
@@ -182,7 +212,7 @@ export default function FeatureRequestDetailPage() {
 						<View className="feature-board__detail-vote">
 							<HelperButton
 								variant={item.votedByMe ? 'secondary' : 'primary'}
-								disabled={voting}
+								disabled={voting || deleting}
 								onClick={() => void vote()}
 							>
 								{item.votedByMe ? '已附议' : '附议这个需求'} · {item.voteCount}{' '}
@@ -239,6 +269,15 @@ export default function FeatureRequestDetailPage() {
 					<Text className="care-tool__caption">
 						这个需求、进展和回复都公开展示。欢迎分享给有同样需要的家人。
 					</Text>
+					{isLoggedIn && item.canDelete && (
+						<HelperButton
+							variant="quiet"
+							disabled={voting || deleting}
+							onClick={() => void remove()}
+						>
+							删除我的需求
+						</HelperButton>
+					)}
 				</>
 			)}
 		</View>

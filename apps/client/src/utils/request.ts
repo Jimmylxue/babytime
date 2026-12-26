@@ -554,6 +554,7 @@ export interface FeatureRequestItem {
 	officialReply: string | null
 	replyUpdatedAt: string | null
 	replyVersion?: string | null
+	canDelete?: boolean
 	createdAt: string
 	updatedAt: string
 	author: CommunityAuthor
@@ -609,6 +610,11 @@ export const featureRequestApi = {
 		}),
 	create: (data: { category: FeatureRequestCategory; title: string; content: string }) =>
 		request<FeatureRequestItem>({ url: '/feature-requests', method: 'POST', data }),
+	delete: (id: string) =>
+		request<{ success: boolean }>({
+			url: `/feature-requests/${encodeURIComponent(id)}`,
+			method: 'DELETE',
+		}),
 	vote: (id: string) =>
 		request<{ voted: boolean; voteCount: number }>({
 			url: `/feature-requests/${id}/votes`,

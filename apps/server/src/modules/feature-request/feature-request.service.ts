@@ -5,9 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { FeatureRequest } from './entities/feature-request.entity';
+import { FeatureRequestReplyRead } from './entities/feature-request-reply-read.entity';
 import { FeatureRequestVote } from './entities/feature-request-vote.entity';
+import { AdminAuditLog } from '../admin/entities/admin-audit-log.entity';
 import {
   CreateFeatureRequestDto,
   FEATURE_STATUSES,
@@ -34,8 +36,6 @@ export class FeatureRequestService {
   constructor(
     @InjectRepository(FeatureRequest)
     private readonly requests: Repository<FeatureRequest>,
-    @InjectRepository(FeatureRequestVote)
-    private readonly votes: Repository<FeatureRequestVote>,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly systemSettings: SystemSettingsService,
     private readonly contentSecurity: ContentSecurityService,
@@ -85,6 +85,7 @@ export class FeatureRequestService {
   ) {
     return this.dataSource.query(
       `SELECT fr.id, fr.category, fr.title, fr.content, fr.status,
+              fr.author_user_id AS authorUserId,
               fr.official_reply AS officialReply, fr.reply_updated_at AS replyUpdatedAt,
               ${REPLY_VERSION} AS replyVersion, fr.created_at AS createdAt, fr.updated_at AS updatedAt,
               CASE WHEN fr.author_user_id = 'historical-feedback'
@@ -149,7 +150,11 @@ export class FeatureRequestService {
       0,
     );
     if (!rows[0]) throw new NotFoundException('需求不存在或暂未公开');
-    return { ...this.toItem(rows[0]), replyVersion: rows[0].replyVersion };
+    return {
+      ...this.toItem(rows[0]),
+      replyVersion: rows[0].replyVersion,
+      canDelete: !!viewerId && rows[0].authorUserId === viewerId,
+    };
   }
 
   async unreadReplies(userId: string, pageInput: unknown, sizeInput?: string) {
@@ -187,18 +192,21 @@ export class FeatureRequestService {
 
   async markReplyRead(userId: string, id: string, version: string) {
     await this.ensureEnabled();
-    await this.dataSource.query(
-      `INSERT INTO feature_request_reply_reads (user_id, request_id, reply_updated_at)
-       SELECT ?, fr.id, fr.reply_updated_at FROM feature_requests fr
-       WHERE fr.id = ? AND fr.status <> 'hidden' AND fr.official_reply IS NOT NULL
-         AND ${REPLY_VERSION} = ?
-         AND (fr.author_user_id = ? OR EXISTS (
-           SELECT 1 FROM feature_request_votes v WHERE v.request_id = fr.id
-             AND v.user_id = ? AND v.created_at <= fr.reply_updated_at
-         ))
-       ON DUPLICATE KEY UPDATE reply_updated_at = fr.reply_updated_at`,
-      [userId, id, version, userId, userId],
-    );
+    await this.dataSource.transaction(async (manager) => {
+      await this.lockRequest(manager, id);
+      await manager.query(
+        `INSERT INTO feature_request_reply_reads (user_id, request_id, reply_updated_at)
+         SELECT ?, fr.id, fr.reply_updated_at FROM feature_requests fr
+         WHERE fr.id = ? AND fr.official_reply IS NOT NULL
+           AND ${REPLY_VERSION} = ?
+           AND (fr.author_user_id = ? OR EXISTS (
+             SELECT 1 FROM feature_request_votes v WHERE v.request_id = fr.id
+               AND v.user_id = ? AND v.created_at <= fr.reply_updated_at
+           ))
+         ON DUPLICATE KEY UPDATE reply_updated_at = fr.reply_updated_at`,
+        [userId, id, version, userId, userId],
+      );
+    });
     return { success: true };
   }
 
@@ -222,28 +230,65 @@ export class FeatureRequestService {
     return this.detail(userId, saved.id);
   }
 
-  private async ensurePublic(id: string) {
-    const request = await this.requests.findOne({ where: { id } });
-    if (!request || request.status === 'hidden')
+  // 附议、已读、后台处理和删除先锁同一条需求，避免删除后并发写入孤立记录。
+  private async lockRequest(manager: EntityManager, id: string, includeHidden = false) {
+    const request = await manager.findOne(FeatureRequest, {
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!request || (!includeHidden && request.status === 'hidden'))
       throw new NotFoundException('需求不存在或暂未公开');
+    return request;
+  }
+
+  async remove(
+    id: string,
+    actor:
+      | { kind: 'author'; userId: string }
+      | { kind: 'admin'; username: string; clientIp: string | null },
+  ) {
+    if (actor.kind === 'author') await this.ensureEnabled();
+    await this.dataSource.transaction(async (manager) => {
+      const request = await this.lockRequest(manager, id, actor.kind === 'admin');
+      if (actor.kind === 'author' && request.authorUserId !== actor.userId)
+        throw new ForbiddenException('只能删除自己提交的需求');
+
+      await manager.delete(FeatureRequestReplyRead, { requestId: request.id });
+      await manager.delete(FeatureRequestVote, { requestId: request.id });
+      await manager.delete(FeatureRequest, request.id);
+      if (actor.kind === 'admin') {
+        await manager.insert(AdminAuditLog, {
+          adminUsername: actor.username,
+          action: 'delete_feature_request',
+          targetType: 'feature_request',
+          targetId: request.id,
+          detail: JSON.stringify({ status: request.status }),
+          clientIp: actor.clientIp,
+        });
+      }
+    });
+    return { success: true };
   }
 
   async setVote(userId: string, id: string, vote: boolean) {
     await this.ensureEnabled();
-    await this.ensurePublic(id);
     this.rateLimit.assert('feature-request-vote', userId);
-    if (vote) {
-      await this.votes.query(
-        'INSERT IGNORE INTO feature_request_votes (id, request_id, user_id) VALUES (UUID(), ?, ?)',
-        [id, userId],
-      );
-    } else {
-      await this.votes.delete({ requestId: id, userId });
-    }
-    return {
-      voted: vote,
-      voteCount: await this.votes.count({ where: { requestId: id } }),
-    };
+    return this.dataSource.transaction(async (manager) => {
+      await this.lockRequest(manager, id);
+      const votes = manager.getRepository(FeatureRequestVote);
+      if (vote) {
+        await votes.query(
+          'INSERT IGNORE INTO feature_request_votes (id, request_id, user_id) VALUES (UUID(), ?, ?)',
+          [id, userId],
+        );
+      } else {
+        await votes.delete({ requestId: id, userId });
+      }
+      return {
+        voted: vote,
+        voteCount: await votes.count({ where: { requestId: id } }),
+      };
+    });
   }
 
   async adminList(
@@ -306,11 +351,7 @@ export class FeatureRequestService {
         ? undefined
         : dto.officialReply.trim() || null;
     await this.dataSource.transaction(async (manager) => {
-      const previous = await manager.findOne(FeatureRequest, {
-        where: { id },
-        lock: { mode: 'pessimistic_write' },
-      });
-      if (!previous) throw new NotFoundException('需求不存在');
+      const previous = await this.lockRequest(manager, id, true);
       const status = dto.status ?? previous.status;
       if (reply !== undefined && reply !== previous.officialReply) {
         await manager.update(FeatureRequest, id, {

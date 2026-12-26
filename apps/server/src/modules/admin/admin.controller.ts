@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
@@ -263,6 +264,16 @@ export class AdminController {
       req.user?.username || 'admin',
       clientIpOf(req),
     );
+  }
+
+  @UseGuards(AdminJwtGuard)
+  @Delete('feature-requests/:id')
+  deleteFeatureRequest(@Param('id') id: string, @Request() req) {
+    return this.featureRequestService.remove(id, {
+      kind: 'admin',
+      username: req.user.username,
+      clientIp: clientIpOf(req),
+    });
   }
 
   @UseGuards(AdminJwtGuard)
