@@ -51,7 +51,18 @@ body {
 
 .admin-header {
 	flex: 0 0 64px;
+	background: #fff;
+	padding: 0 24px;
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
 }
+
+.admin-mobile-heading { display: none; }
+.admin-login { padding: 16px; box-sizing: border-box; }
+.admin-drawer-account { display: flex; flex-direction: column; gap: 12px; padding: 20px 16px; }
+.admin-mobile-drawer .ant-drawer-body { padding: 0; }
+.admin-mobile-drawer .ant-menu { max-height: calc(100dvh - 190px); overflow-y: auto; }
 
 .admin-content {
 	flex: 1 1 auto;
@@ -152,4 +163,27 @@ body {
 	.dashboard-kpi .ant-statistic-content {
 		font-size: 28px;
 	}
+}
+
+@media (max-width: 767px) {
+	.admin-shell { height: 100dvh; }
+	.admin-sider { display: none; }
+	.admin-header { flex-basis: 56px; height: 56px; line-height: normal; padding: 0 12px; justify-content: flex-start; }
+	.admin-desktop-account { display: none; }
+	.admin-mobile-heading { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; color: #202938; }
+	.admin-mobile-heading .ant-btn { width: 40px; height: 40px; font-size: 18px; }
+	.admin-content { margin: 12px; -webkit-overflow-scrolling: touch; }
+	.admin-content .ant-card { min-width: 0; }
+	.admin-content .ant-card-body { padding: 16px; }
+	.admin-content .ant-card-head { padding: 0 16px; }
+	.admin-content .ant-card-head-wrapper { flex-wrap: wrap; gap: 4px 12px; }
+	.admin-content .ant-card-extra { padding: 8px 0; max-width: 100%; }
+	.admin-content .ant-space-horizontal { flex-wrap: wrap; }
+	.admin-content .ant-table-wrapper { max-width: 100%; }
+	.admin-content .ant-table-content { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+	.admin-content .ant-table-content > table { min-width: max-content; }
+	.admin-content .ant-table-pagination { flex-wrap: wrap; }
+	.admin-content .ant-picker-range { max-width: 100%; }
+	.admin-content .ant-tabs-nav-list { max-width: none; }
+	.ant-drawer-content-wrapper { max-width: 100vw; }
 }

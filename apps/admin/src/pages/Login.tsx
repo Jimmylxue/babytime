@@ -23,7 +23,7 @@ export default function Login() {
 	};
 
 	return (
-		<div
+		<div className="admin-login"
 			style={{
 				height: '100vh',
 				display: 'flex',
@@ -32,7 +32,7 @@ export default function Login() {
 				background: 'linear-gradient(135deg, #1677ff15, #f0f2f5)',
 			}}
 		>
-			<Card style={{ width: 380 }} title="育娃手记 · 管理后台">
+			<Card style={{ width: 380, maxWidth: '100%' }} title="育娃手记 · 管理后台">
 				<Form form={form} layout="vertical" onFinish={handleSubmit} requiredMark={false}>
 					<Form.Item name="username" label="账号" rules={[{ required: true, message: '请输入账号' }]}>
 						<Input placeholder="请输入账号" autoFocus />

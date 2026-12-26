@@ -1,4 +1,5 @@
-import { Layout, Menu, Button, Space, Typography } from 'antd';
+import { Layout, Menu, Button, Space, Typography, Drawer, Grid } from 'antd';
+import { useEffect, useState } from 'react';
 import {
 	DashboardOutlined,
 	SmileOutlined,
@@ -14,6 +15,7 @@ import {
 	LogoutOutlined,
 	WalletOutlined,
 	BulbOutlined,
+	MenuOutlined,
 } from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { clearAuth, getUsername } from '../auth';
@@ -40,6 +42,11 @@ export default function AdminLayout() {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const username = getUsername();
+	const screens = Grid.useBreakpoint();
+	const isMobile = !screens.md;
+	const [menuOpen, setMenuOpen] = useState(false);
+	useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
+	useEffect(() => { setMenuOpen(false); }, [location.pathname]);
 	// 宝宝详情页路径为 /babies/:id，高亮仍落在「宝宝列表」菜单上；
 	// 看板卡片跳出的明细页（活跃用户/记录/照片库）高亮回「数据看板」
 	const DASHBOARD_DETAIL_ROUTES = ['/active-users', '/records', '/photos'];
@@ -53,33 +60,34 @@ export default function AdminLayout() {
 		clearAuth();
 		navigate('/login', { replace: true });
 	};
+	const menu = (
+		<Menu theme="dark" mode="inline" selectedKeys={[selectedKey]} items={MENU_ITEMS}
+			onClick={({ key }) => { setMenuOpen(false); navigate(key); }} />
+	);
 
 	return (
 		<Layout className="admin-shell">
 			<Sider className="admin-sider" theme="dark" width={200}>
 				<div className="admin-logo">育娃手记 · 后台</div>
 				<div className="admin-menu-scroll">
-					<Menu
-						theme="dark"
-						mode="inline"
-						selectedKeys={[selectedKey]}
-						items={MENU_ITEMS}
-						onClick={({ key }) => navigate(key)}
-					/>
+					{menu}
 				</div>
 			</Sider>
+			<Drawer className="admin-mobile-drawer" placement="left" width={264} open={menuOpen && isMobile}
+				onClose={() => setMenuOpen(false)} title="育娃手记 · 管理后台">
+				{menu}
+				<div className="admin-drawer-account">
+					<Typography.Text>管理员：{username}</Typography.Text>
+					<Button icon={<LogoutOutlined />} onClick={handleLogout}>退出登录</Button>
+				</div>
+			</Drawer>
 			<Layout className="admin-main">
-				<Header
-					className="admin-header"
-					style={{
-						background: '#fff',
-						padding: '0 24px',
-						display: 'flex',
-						justifyContent: 'flex-end',
-						alignItems: 'center',
-					}}
-				>
-					<Space>
+				<Header className="admin-header">
+					<div className="admin-mobile-heading">
+						<Button type="text" icon={<MenuOutlined />} aria-label="打开导航菜单" onClick={() => setMenuOpen(true)} />
+						<span>{MENU_ITEMS.find(item => item.key === selectedKey)?.label || '管理后台'}</span>
+					</div>
+					<Space className="admin-desktop-account">
 						<Typography.Text type="secondary">管理员：{username}</Typography.Text>
 						<Button icon={<LogoutOutlined />} onClick={handleLogout}>
 							退出登录
