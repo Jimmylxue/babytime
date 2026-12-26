@@ -76,7 +76,9 @@ export default function Babies() {
 			title: '家长',
 			dataIndex: 'parent',
 			width: 160,
-			render: (parent: BabyListItem['parent']) => parent?.nickname || '-',
+			render: (parent: BabyListItem['parent']) => parent?.id
+				? <Link to={`/users/${encodeURIComponent(parent.id)}`}>{parent.nickname || '微信用户'}</Link>
+				: '-',
 		},
 		{ title: '家庭成员', dataIndex: 'familyCount', width: 100, align: 'center' as const },
 		{ title: '记录数', dataIndex: 'recordCount', width: 90, align: 'center' as const },

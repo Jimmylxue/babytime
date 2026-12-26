@@ -124,7 +124,7 @@ export default function BabyDetailPage() {
 					<Descriptions.Item label="出生日期">
 						{baby.birthday ? dayjs(baby.birthday).format('YYYY-MM-DD') : '-'}
 					</Descriptions.Item>
-					<Descriptions.Item label="家长">{baby.parent?.nickname || '-'}</Descriptions.Item>
+					<Descriptions.Item label="家长">{baby.parent?.id ? <Link to={`/users/${encodeURIComponent(baby.parent.id)}`}>{baby.parent.nickname || '微信用户'}</Link> : '-'}</Descriptions.Item>
 					<Descriptions.Item label="记录数">{stats.recordCount}</Descriptions.Item>
 					<Descriptions.Item label="照片数">{stats.photoCount}</Descriptions.Item>
 					<Descriptions.Item label="首条记录">

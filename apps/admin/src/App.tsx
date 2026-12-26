@@ -4,6 +4,7 @@ import AdminLayout from './layouts/AdminLayout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Users from './pages/Users';
+import UserDetailPage from './pages/UserDetail';
 import Babies from './pages/Babies';
 import BabyDetailPage from './pages/BabyDetail';
 import ActiveUsers from './pages/ActiveUsers';
@@ -43,6 +44,7 @@ export default function App() {
 				<Route path="babies" element={<Babies />} />
 				<Route path="babies/:id" element={<BabyDetailPage />} />
 				<Route path="users" element={<Users />} />
+				<Route path="users/:id" element={<UserDetailPage />} />
 				<Route path="active-users" element={<ActiveUsers />} />
 				<Route path="records" element={<Records />} />
 				<Route path="photos" element={<PhotoGallery />} />

@@ -52,6 +52,8 @@ export default function AdminLayout() {
 	const DASHBOARD_DETAIL_ROUTES = ['/active-users', '/records', '/photos'];
 	const selectedKey = location.pathname.startsWith('/babies')
 		? '/babies'
+		: location.pathname.startsWith('/users/')
+			? '/users'
 		: DASHBOARD_DETAIL_ROUTES.includes(location.pathname)
 			? '/'
 			: location.pathname;

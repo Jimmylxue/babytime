@@ -470,6 +470,39 @@ export class AdminStatsService {
     };
   }
 
+  async getUserDetail(userId: string) {
+    const [user] = await this.dataSource.query(
+      `SELECT u.id, u.nickname, u.avatar, u.open_id AS openId,
+        u.created_at AS createdAt, u.last_seen_at AS lastSeenAt,
+        u.acquisition_source AS acquisitionSource,
+        (SELECT COUNT(*) FROM babies b WHERE b.user_id = u.id) AS babyCount,
+        (SELECT COUNT(*) FROM records r INNER JOIN babies b ON b.id = r.baby_id WHERE b.user_id = u.id) AS recordCount
+       FROM users u WHERE u.id = ?`, [userId],
+    );
+    if (!user) throw new NotFoundException('用户不存在');
+    const owned = await this.getUserBabies(userId);
+    const joined = await this.dataSource.query(
+      `SELECT b.id, b.name, b.gender, b.birthday, b.avatar,
+        b.created_at AS createdAt, fm.role, fm.access_level AS accessLevel
+       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY baby_id ORDER BY created_at DESC, id DESC) AS memberRank
+         FROM family_members WHERE user_id = ? AND status = 'accepted') fm
+       INNER JOIN babies b ON b.id = fm.baby_id
+       WHERE fm.memberRank = 1 AND b.user_id <> ?
+       ORDER BY b.created_at`, [userId, userId],
+    );
+    return {
+      user: {
+        id: user.id, nickname: user.nickname, avatar: user.avatar,
+        openId: user.openId ? `${String(user.openId).slice(0, 6)}****` : null,
+        acquisitionSource: user.acquisitionSource || null,
+        createdAt: user.createdAt, lastSeenAt: user.lastSeenAt,
+        babyCount: Number(user.babyCount), recordCount: Number(user.recordCount),
+      },
+      ownedBabies: owned.list,
+      joinedBabies: joined,
+    };
+  }
+
   // 用户名下宝宝列表（用户列表点「宝宝数」弹窗用）
   async getUserBabies(userId: string) {
     const [user] = await this.dataSource.query(`SELECT id FROM users WHERE id = ?`, [userId]);

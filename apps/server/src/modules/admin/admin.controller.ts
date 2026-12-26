@@ -397,6 +397,12 @@ export class AdminController {
   }
 
   @UseGuards(AdminJwtGuard)
+  @Get('users/:userId')
+  async getUserDetail(@Param('userId') userId: string) {
+    return this.adminStatsService.getUserDetail(userId);
+  }
+
+  @UseGuards(AdminJwtGuard)
   @Get('users/:userId/babies')
   async getUserBabies(@Param('userId') userId: string) {
     const data = await this.adminStatsService.getUserBabies(userId);

@@ -142,6 +142,12 @@ export interface UserBabiesResult {
 	list: UserBabyItem[];
 }
 
+export interface UserDetail {
+	user: AdminUser & { lastSeenAt: string | null };
+	ownedBabies: UserBabyItem[];
+	joinedBabies: (UserBabyItem & { role: string; accessLevel: string })[];
+}
+
 // 今日活跃用户明细（看板「今日活跃用户」卡片跳转）
 export interface ActiveUserBaby {
 	id: string;

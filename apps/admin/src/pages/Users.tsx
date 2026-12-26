@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, Avatar, Button, Card, Input, List, Modal, Select, Space, Spin, Table, Tag, Typography, message } from 'antd';
 import { RightOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
@@ -213,10 +213,10 @@ export default function Users() {
 			dataIndex: 'nickname',
 			width: 220,
 			render: (_, record) => (
-				<div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+				<Link to={`/users/${encodeURIComponent(record.id)}`} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
 					<Avatar src={record.avatar || undefined}>{(record.nickname || '微')[0]}</Avatar>
 					<span>{record.nickname || '微信用户'}</span>
-				</div>
+				</Link>
 			),
 		},
 		{
