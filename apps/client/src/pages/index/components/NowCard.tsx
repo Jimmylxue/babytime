@@ -58,12 +58,12 @@ export default function NowCard({
 		? formatHM(summary.lastFeedingAt)
 		: null
 
-	let insight = '宝宝节奏平稳'
+	let insight = intervalMinutes == null ? '喂奶时间已记下' : '最近的喂奶节奏'
 	let insightDetail =
 		nextFeedingAt && feedingMinutes != null
 			? `上次喂奶 ${lastFeedingClock} · 距上次 ${formatDurationLong(feedingMinutes)} · 下次约 ${formatHM(nextFeedingAt)}`
 			: feedingMinutes != null
-				? `上次喂奶 ${lastFeedingClock} · 距上次 ${formatDurationLong(feedingMinutes)}`
+				? `上次喂奶 ${lastFeedingClock} · ${feedingMinutes === 0 ? '刚刚' : `已过 ${formatDurationLong(feedingMinutes)}`}`
 				: '记下吃睡日常，这里会慢慢看出宝宝的节奏'
 	let insightTone = 'calm'
 	if (
@@ -91,11 +91,17 @@ export default function NowCard({
 		insightDetail = `已醒 ${formatDurationLong(awakeForHint)}，可以留意揉眼、打哈欠`
 		insightTone = 'warm'
 	} else if (feedingMinutes == null) {
-		insight = '先记一笔，慢慢看出规律'
-		insightDetail =
-			awakeMinutes == null
-				? '从喂奶、睡眠或尿布开始都可以'
-				: '再记几顿奶，就能看到宝宝的喂奶节奏'
+		const diaperMinutes = minutesSince(summary?.lastDiaperAt)
+		if (summary?.lastDiaperAt && diaperMinutes != null && (awakeMinutes == null || diaperMinutes < awakeMinutes)) {
+			insight = '换尿布时间已记下'
+			insightDetail = `上次换尿布 ${formatHM(summary.lastDiaperAt)} · ${diaperMinutes === 0 ? '刚刚' : formatDurationLong(diaperMinutes) + '前'}`
+		} else if (summary?.lastSleepEndAt && awakeMinutes != null) {
+			insight = '睡眠时间已记下'
+			insightDetail = `上次起床 ${formatHM(summary.lastSleepEndAt)} · ${awakeMinutes === 0 ? '刚刚醒来' : '已醒 ' + formatDurationLong(awakeMinutes)}`
+		} else {
+			insight = '记录已保存'
+			insightDetail = '在「统计」里可以按日期查看和修改记录。'
+		}
 	}
 
 	return (

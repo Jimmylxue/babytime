@@ -216,7 +216,7 @@
 
 .demo-banner-btn {
   flex-shrink: 0;
-  background: linear-gradient(135deg, #FFA5B4, #FFC4A3);
+  background: #bc3d5f;
   border-radius: 28px;
   padding: 10px 26px;
   box-shadow: 0 6px 14px rgba(255, 165, 180, 0.3);
@@ -228,234 +228,92 @@
   color: #FFFFFF;
 }
 
-// 已登录未建档：全屏空状态（按 UI 稿 1:1 还原）
-// 布局实测（750 设计稿）：插画顶 ~380、标题顶 ~672、CTA 330×76 @841、功能区 @1064
-// 高度 = 视口减去 .page 的上下内边距（236+140），刚好一屏不出现滚动
-.empty-baby-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: calc(100vh - 376px);
-  padding: 196px 40px 0;
-  box-sizing: border-box;
+.empty-baby-state, .first-record-guide {
+  padding: 26px 28px;
+  margin-bottom: 24px;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 10px 32px rgba(151, 74, 95, 0.08);
 }
-
-.ebs-illustration {
-  width: 318px;
-  height: 271px;
-}
-
-.ebs-title {
-  margin-top: 54px;
-  font-size: var(--fs-38);
-  font-weight: 800;
-  color: #3A3A3C;
-  text-align: center;
-}
-
-.ebs-desc {
-  margin-top: 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.ebs-desc-line {
-  font-size: var(--fs-26);
-  color: #9C9993;
-  line-height: 1.85;
-  text-align: center;
-}
-
-.ebs-cta {
-  margin-top: 54px;
-  width: 330px;
-  height: 76px;
-  border-radius: 38px;
-  background: #FE9AA7;
-  box-shadow: 0 12px 26px rgba(254, 154, 167, 0.35);
+.ebs-body, .frg-head, .frg-choices {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  transition: transform 0.2s;
-
-  &:active {
-    transform: scale(0.96);
-  }
+  gap: 16px;
 }
-
-.ebs-cta-icon {
-  width: 34px;
-  height: 34px;
-}
-
-.ebs-cta-text {
-  font-size: var(--fs-30);
-  font-weight: 600;
-  color: #FFFFFF;
-  letter-spacing: 2px;
-}
-
-.ebs-features {
-  margin-top: 140px;
-  display: flex;
-  gap: 88px;
-}
-
-.ebs-feature {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.ebs-feature-circle {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  &.t-amber {
-    background: #FFF6E5;
-  }
-
-  &.t-pink {
-    background: #FFF0F4;
-  }
-
-  &.t-green {
-    background: #F0F7EC;
-  }
-}
-
-.ebs-feature-icon {
-  width: 40px;
-  height: 40px;
-}
-
-.ebs-feature-name {
-  margin-top: 18px;
-  font-size: var(--fs-27);
-  font-weight: 600;
-  color: #3A3A3C;
-}
-
-.ebs-feature-desc {
-  margin-top: 8px;
-  font-size: var(--fs-22);
-  color: #B8B5AE;
-}
-
-// 新用户「记下第一条」引导卡（已建档但零记录时出现，记过一条即消失）
-.first-record-guide {
-  position: relative;
-  padding: 26px 26px 20px;
-  margin-bottom: 30px;
-  border-radius: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  background: linear-gradient(135deg, #fff8f2 0%, #fff1f4 100%);
-  box-shadow: 0 12px 28px rgba(218, 161, 175, 0.12);
-  animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.frg-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.frg-badge {
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: #fe9aa7;
-  flex-shrink: 0;
-}
-
-.frg-badge-text {
-  font-size: var(--fs-20);
-  font-weight: 600;
-  color: #ffffff;
-  letter-spacing: 1px;
-}
-
-.frg-title {
+.ebs-copy, .frg-title {
+  min-width: 0;
   flex: 1;
-  font-size: var(--fs-32);
-  font-weight: 800;
-  color: #3a3a3c;
+  overflow-wrap: anywhere;
 }
-
-.frg-close {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.ebs-illustration {
+  width: 184px;
+  height: 178px;
   flex-shrink: 0;
 }
-
-.frg-close-icon {
-  font-size: var(--fs-26);
-  color: #c4c0ba;
-}
-
-.frg-desc {
+.ebs-title, .frg-title {
   display: block;
-  margin-top: 16px;
-  font-size: var(--fs-24);
-  line-height: 1.7;
-  color: #8c8780;
+  font-size: var(--fs-36);
+  font-weight: 800;
+  color: #392d34;
 }
-
-.frg-primary {
+.ebs-desc, .frg-desc {
+  margin-top: 10px;
+  display: block;
+  color: #755f68;
+  font-size: var(--fs-26);
+  line-height: 1.55;
+}
+.ebs-cta, .frg-primary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
   margin-top: 22px;
-  height: 84px;
+  min-height: 96px;
   padding: 0 24px;
   border-radius: 24px;
-  background: linear-gradient(135deg, #ffa8b4 0%, #fe94a3 100%);
-  box-shadow: 0 10px 22px rgba(254, 154, 167, 0.32);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  transition: transform 0.15s;
-
-  &:active {
-    transform: scale(0.98);
-  }
+  background: linear-gradient(105deg, #be3b64, #d74f64);
+  color: white;
+  &:active { opacity: 0.84; }
 }
-
-.frg-primary-emoji {
-  font-size: var(--fs-34);
+.ebs-cta-icon { width: 38px; height: 38px; }
+.ebs-cta-text, .frg-primary-text {
+  font-size: var(--fs-31);
+  font-weight: 700;
 }
-
-.frg-primary-text {
-  flex: 1;
-  font-size: var(--fs-30);
-  font-weight: 600;
-  color: #ffffff;
-  letter-spacing: 1px;
-}
-
-.frg-primary-arrow {
-  font-size: var(--fs-34);
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.frg-secondary {
-  margin-top: 14px;
-  height: 56px;
+.frg-primary-text { flex: 1; }
+.frg-primary-arrow { font-size: var(--fs-40); }
+.frg-close, .frg-more {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 68px;
+  font-size: var(--fs-25);
+  color: #806873;
 }
-
-.frg-secondary-text {
-  font-size: var(--fs-24);
-  color: #b08a92;
-  text-decoration: underline;
+.frg-close { flex-shrink: 0; }
+.frg-more { margin: 6px 0 -14px; color: #aa395a; }
+.frg-choices { margin-top: 18px; }
+.frg-choice {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 86px;
+  padding: 8px 4px;
+  box-sizing: border-box;
+  font-size: var(--fs-26);
+  font-weight: 600;
+  color: #513e46;
+  border-radius: 20px;
+  background: #fff4e7;
+  &:nth-child(2) { background: #f1efff; }
+  &:nth-child(3) { background: #eaf7f2; }
 }
+.frg-icon { width: 46px; height: 46px; flex-shrink: 0; }
+.frg-primary .frg-icon { padding: 6px; background: white; border-radius: 18px; }
 
 // 宝宝信息：白色圆卡，姓名 / 月龄 / 体重身高一览
 .baby-card {

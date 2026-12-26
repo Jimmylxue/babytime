@@ -1,10 +1,8 @@
-// 创建/编辑宝宝：按 UI 稿 1:1 还原
-// 实测（750 稿）：标题顶 202、首卡顶 360、卡两侧 34、CTA 高 76 色 #FD7690、页面底 #FDF9F9
 .edit-page {
   min-height: 100vh;
   background: #FDF9F9;
   // 底部留出固定操作栏高度 + 安全区
-  padding: 0 34px calc(180px + env(safe-area-inset-bottom));
+  padding: 0 34px calc(230px + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -36,14 +34,15 @@
 // 顶部：标题 + 插画
 .edit-header {
   position: relative;
-  padding-top: 176px;
-  min-height: 184px;
-  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 
 .edit-header-copy {
   position: relative;
-  z-index: 1;
+  flex: 1;
 }
 
 .edit-title {
@@ -58,15 +57,14 @@
   display: block;
   margin-top: 16px;
   font-size: var(--fs-25);
-  color: #A79292;
+  color: #75606b;
   letter-spacing: 1px;
 }
 
 .edit-illustration {
-  position: absolute;
-  top: 24px;
-  right: 0px;
-  width: 330px;
+  width: 166px;
+  height: 146px;
+  flex-shrink: 0;
   pointer-events: none;
 }
 
@@ -104,6 +102,7 @@
   display: flex;
   align-items: flex-start;
   gap: 26px;
+  flex-wrap: wrap;
 }
 
 .avatar-upload {
@@ -169,7 +168,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1;
+  flex: 1;
 }
 
 .avatar-check-icon {
@@ -190,17 +189,18 @@
 
 .nickname-input {
   flex: 1;
+  min-width: 0;
   font-size: var(--fs-28);
   color: #3A2E2E;
 }
 
 .nickname-placeholder {
-  color: #C0BBB5;
+  color: #867978;
 }
 
 .nickname-count {
   font-size: var(--fs-24);
-  color: #C0BBB5;
+  color: #867978;
 }
 
 // 性别
@@ -211,7 +211,8 @@
 
 .gender-option {
   flex: 1;
-  height: 104px;
+  height: 92px;
+  box-sizing: border-box;
   border-radius: 24px;
   background: #F7F5F4;
   display: flex;
@@ -234,12 +235,12 @@
 
 .gender-text {
   font-size: var(--fs-29);
-  color: #8E8B82;
+  color: #75626c;
   font-weight: 600;
 }
 
 .gender-text.active {
-  color: #FD4E79;
+  color: #b33355;
   font-weight: 700;
 }
 
@@ -265,7 +266,7 @@
   color: #3A2E2E;
 
   &.placeholder {
-    color: #C0BBB5;
+    color: #867978;
   }
 }
 
@@ -282,6 +283,7 @@
 
 .birth-info-field {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   background: #F7F5F4;
@@ -304,20 +306,26 @@
 }
 
 .birth-info-placeholder {
-  color: #C0BBB5;
+  color: #867978;
 }
 
 // 保存按钮：固定底部常驻
-.edit-submit {
+.edit-footer {
   position: fixed;
-  left: 34px;
-  right: 34px;
-  bottom: calc(30px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px 34px calc(16px + env(safe-area-inset-bottom));
+  background: #fdf9f9;
+  border-top: 1px solid #f5e9ed;
   z-index: 100;
-  height: 96px;
+}
+
+.edit-submit {
+  min-height: 94px;
   border-radius: 48px;
-  background: #FD7690;
-  box-shadow: 0 14px 30px rgba(253, 118, 143, 0.35);
+  background: linear-gradient(115deg, #c64065, #d85065);
+  box-shadow: 0 8px 16px rgba(190, 58, 92, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -333,4 +341,51 @@
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: 2px;
+}
+
+.profile-main .edit-label-row { margin-bottom: 16px; }
+.profile-field + .profile-field { margin-top: 32px; }
+.profile-hint {
+  margin-left: auto;
+  color: #856f77;
+  font-size: var(--fs-23);
+}
+.birthday-options {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+}
+.birthday-choice {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 24px;
+  border-radius: 32px;
+  background: #fff3f5;
+  color: #ad405e;
+  font-size: var(--fs-24);
+  &.active { background: #ae3959; color: white; }
+}
+.profile-expand, .profile-later {
+  display: flex;
+  align-items: center;
+  min-height: 76px;
+  color: #705c65;
+  font-size: var(--fs-26);
+}
+.profile-expand {
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  border-radius: 22px;
+  background: white;
+  padding: 6px 28px;
+}
+.profile-expand-action { color: #ae3959; flex-shrink: 0; }
+.profile-later { justify-content: center; }
+.field-error {
+  display: block;
+  margin-top: 12px;
+  font-size: var(--fs-25);
+  color: #bb2340;
 }

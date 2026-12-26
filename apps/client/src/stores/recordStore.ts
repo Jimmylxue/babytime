@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { recordApi } from '../utils/request';
+import { recordApi, trackEvent } from '../utils/request';
 
 export interface Record {
   id: string;
@@ -144,6 +144,8 @@ interface RecordState {
    * 首页的新手引导靠这个字段判断，null 表示还没取到。
    */
   hasAnyRecord: boolean | null;
+  summaryBabyId: string | null;
+  onlyInitialMeasurement: boolean;
   detailItems: DetailRecord[];
   detailSummary: DetailSummary | null;
   detailPagination: DetailPagination | null;
@@ -156,7 +158,7 @@ interface RecordState {
   // 统计页要同时取「当日」和「前一日」两份汇总，只读 store 那个单值槽位就只能串行取。
   fetchDetail: (babyId: string, type: string, params: { date?: string; days?: number; page?: number; pageSize?: number; metric?: 'height' | 'weight' }) => Promise<DetailRecord[]>;
   fetchDetailSummary: (babyId: string, type: string, params: { date?: string; days?: number; metric?: 'height' | 'weight' }) => Promise<DetailSummary | null>;
-  addRecord: (data: any) => Promise<void>;
+  addRecord: (data: any, first?: boolean) => Promise<void>;
   updateRecord: (id: string, data: any) => Promise<void>;
   // babyId 由调用方给：明细页删记录时 store 的 records 里没有那条，反查不到就没法刷新
   deleteRecord: (id: string, babyId?: string) => Promise<void>;
@@ -174,6 +176,8 @@ export const useRecordStore = create<RecordState>((set, get) => ({
   latestHeightWeight: null,
   latestTemperature: null,
   hasAnyRecord: null,
+  summaryBabyId: null,
+  onlyInitialMeasurement: false,
   detailItems: [],
   detailSummary: null,
   detailPagination: null,
@@ -203,6 +207,8 @@ export const useRecordStore = create<RecordState>((set, get) => ({
         latestHeightWeight: res.data?.latestHeightWeight || null,
         latestTemperature: res.data?.latestTemperature || null,
         hasAnyRecord: res.data?.hasAnyRecord ?? null,
+        summaryBabyId: babyId,
+        onlyInitialMeasurement: res.data?.onlyInitialMeasurement === true,
       });
     } catch (error) {
       console.error('获取统计失败', error);
@@ -261,8 +267,19 @@ export const useRecordStore = create<RecordState>((set, get) => ({
   },
 
   // 写完记录后的两个刷新请求互不依赖，并行取；串行等于给「记一条」多加一个往返
-  addRecord: async (data: any) => {
-    await recordApi.create(data);
+  addRecord: async (data: any, first = false) => {
+    try {
+      await recordApi.create(data);
+    } catch (error) {
+      if (first) void trackEvent('first_record_failed');
+      throw error;
+    }
+    if (first) {
+      // 首记从首页进入，返回后首页会刷新汇总，无需等待统计图和汇总重复加载。
+      set({ hasAnyRecord: true, onlyInitialMeasurement: false, summary: null });
+      void trackEvent('first_record_saved');
+      return;
+    }
     const { fetchSummary, fetchStats } = get();
     await Promise.all([fetchSummary(data.babyId), fetchStats(data.babyId)]);
   },
@@ -295,6 +312,8 @@ export const useRecordStore = create<RecordState>((set, get) => ({
       latestHeightWeight: null,
       latestTemperature: null,
       hasAnyRecord: null,
+      summaryBabyId: null,
+      onlyInitialMeasurement: false,
       detailItems: [],
       detailSummary: null,
       detailPagination: null,

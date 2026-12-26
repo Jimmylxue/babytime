@@ -50,7 +50,7 @@ export class RecordQueryService {
   ) {}
 
   async getTodaySummary(userId: string, babyId: string) {
-    await this.babyService.findOne(babyId, userId);
+    const baby = await this.babyService.findOne(babyId, userId);
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -121,7 +121,7 @@ export class RecordQueryService {
       latestHeightRecord,
       latestWeightRecord,
       latestTempRecord,
-      hasAnyRecord,
+      sample,
       feedingRhythm,
       streak,
     ] = await Promise.all([
@@ -141,8 +141,8 @@ export class RecordQueryService {
         where: { babyId, type: RecordType.TEMPERATURE },
         order: { startTime: 'DESC' },
       }),
-      // exist() 走 SELECT 1 ... LIMIT 1，命中 idx_records_baby_type_start_time 的最左前缀
-      this.recordRepository.exist({ where: { babyId } }),
+      // 只取两条，区分空档案、仅有建档测量和已有多条记录，无需全量 COUNT。
+      this.recordRepository.find({ where: { babyId }, select: ['type', 'createdAt'], take: 2 }),
       this.getFeedingRhythm(babyId),
       // 连续记录天数：首页「宝宝卡」上的小徽章用；只查 DISTINCT 日期，不拉实体
       this.getRecordStreak(babyId),
@@ -162,7 +162,11 @@ export class RecordQueryService {
         lastMedicineDose: lastMedicine?.medicineDose ?? null,
       },
       // 该宝宝是否一条记录都没有。首页据此区分「今天还没记」和「从没记过」
-      hasAnyRecord,
+      hasAnyRecord: sample.length > 0,
+      // 老版本没有单独标记建档时填写的出生数据，按建档后一分钟内的唯一测量近似判断。
+      onlyInitialMeasurement: sample.length === 1 &&
+        sample[0].type === RecordType.HEIGHT_WEIGHT &&
+        sample[0].createdAt.getTime() - baby.createdAt.getTime() <= 60_000,
       // 首页「现在」卡据此预测下一顿；样本不足时 intervalMinutes 为 null，前端不展示预测
       rhythm: feedingRhythm,
       // 连续记录天数（current/longest/totalDays/lastRecordDate）

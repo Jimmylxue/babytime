@@ -120,6 +120,7 @@ export default function RecordPage() {
 	const router = useRouter()
 	const { type = 'feeding', babyId, id, metric, scheduleItemId } = router.params
 	const isEdit = !!id
+	const first = !isEdit && router.params.first === '1'
 	const { addRecord, updateRecord } = useRecordStore()
 
 	const [loading, setLoading] = useState(false)
@@ -173,6 +174,7 @@ export default function RecordPage() {
 			fetchRecord()
 			return
 		}
+		if (first) return
 		// 静默续期资格：只在新增态预取一次（判定要读 config/status，不能留到 tap 里做）
 		if (!silentPrefetchedRef.current) {
 			silentPrefetchedRef.current = true
@@ -259,7 +261,7 @@ export default function RecordPage() {
 		submittingRef.current = true
 		setLoading(true)
 		// 静默续期：必须在任何 await 之前同步发起，微信只认用户手势上下文里的调用
-		const settleSilentRenew = isEdit
+		const settleSilentRenew = isEdit || first
 			? null
 			: startSilentRenew(silentPlanRef.current)
 		silentPlanRef.current = null
@@ -290,7 +292,7 @@ export default function RecordPage() {
 				Taro.showToast({ title: '更新成功', icon: 'success' })
 				setTimeout(() => Taro.navigateBack(), 1500)
 			} else {
-				await addRecord(data)
+				await addRecord(data, first)
 				void trackEvent('record_created', { type, babyId })
 				// 累计记录数 +1，用于「添加到我的小程序」引导（记满 3 条弹一次）
 				const cumulative =
@@ -307,6 +309,10 @@ export default function RecordPage() {
 					})
 				} else {
 					Taro.showToast({ title: '已记录', icon: 'success' })
+				}
+				if (first) {
+					setTimeout(() => Taro.navigateBack(), 650)
+					return
 				}
 				// 先收掉静默续期：额度落库后再判预告卡，已续上的用户不会再被问一次
 				await settleSilentRenew?.()

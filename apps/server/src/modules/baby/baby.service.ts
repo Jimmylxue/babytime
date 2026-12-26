@@ -123,14 +123,13 @@ export class BabyService {
       where: { userId, status: InviteStatus.ACCEPTED },
       relations: ['baby'],
     });
-    const memberBabies = memberRecords.map(r => r.baby).filter(Boolean);
 
     // 合并去重，标记是否为创建者
     const allIds = new Set(myBabies.map(b => b.id));
-    const merged = myBabies.map(baby => ({ ...baby, isOwner: true }));
-    for (const baby of memberBabies) {
-      if (!allIds.has(baby.id)) {
-        merged.push({ ...baby, isOwner: false });
+    const merged = myBabies.map(baby => ({ ...baby, isOwner: true, canWrite: true }));
+    for (const { baby, accessLevel } of memberRecords) {
+      if (baby && !allIds.has(baby.id)) {
+        merged.push({ ...baby, isOwner: false, canWrite: accessLevel !== MemberAccess.VIEWER });
         allIds.add(baby.id);
       }
     }

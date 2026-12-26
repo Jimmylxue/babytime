@@ -35,7 +35,7 @@
   display: block;
   margin-top: 12rpx;
   font-size: var(--fs-24);
-  color: #8B8187;
+  color: #786770;
 }
 
 .hero-illus {
@@ -155,7 +155,7 @@
 
 .datetime-label {
   font-size: var(--fs-22);
-  color: #9CA0A8;
+  color: #70616b;
   line-height: 1.3;
 }
 
@@ -636,4 +636,33 @@
 .burp-skip-text {
   font-size: var(--fs-26);
   color: #98928C;
+}
+
+.feeding-extra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-top: 34rpx;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  background: #fff3f3;
+  color: #a23855;
+  font-size: var(--fs-26);
+}
+
+// 首次记录和大字模式下让日期单独占一行，日期数字不挤压右侧箭头。
+.feeding-first, .senior-mode {
+  .datetime-row { flex-direction: column; }
+  .datetime-info { flex-direction: row; align-items: center; gap: 12rpx; }
+  .datetime-value { margin: 0 12rpx 0 auto; }
+  .hero-sub { max-width: 384rpx; }
+}
+.feeding-first {
+  .save-btn {
+    height: 96rpx;
+    margin-left: 0;
+    background: linear-gradient(115deg, #bd365e, #d14960);
+  }
+  .hero-illus { width: 190rpx; }
 }

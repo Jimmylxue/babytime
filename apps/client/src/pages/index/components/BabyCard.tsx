@@ -6,10 +6,6 @@ import { CDN_ASSETS } from '../../../config/assets'
 const emptyBabyIllustration = CDN_ASSETS.emptyBaby
 
 import plusCircleIcon from '../../../assets/icons/plus-circle-white.svg'
-import editIcon from '../../../assets/icons/edit.svg'
-import trendingUpIcon from '../../../assets/icons/trending-up.svg'
-import familyIcon from '../../../assets/icons/family.svg'
-import bellIcon from '../../../assets/icons/bell.svg'
 import babyFacePink from '../../../assets/icons/baby-face-pink.svg'
 import babyFaceBlue from '../../../assets/icons/baby-face-blue.svg'
 
@@ -33,8 +29,8 @@ interface BabyCardProps {
 	tempTimeText: string
 	/** 连续记录天数；未登录 / 无宝宝 / 数据未到时为 null */
 	streakDays?: number | null
-	/** 一键提审模式：把「家庭共享」卖点换成与 UGC/分享无关的「疫苗提醒」 */
-	reviewMode?: boolean
+	listFailed: boolean
+	onRetry: () => void
 	onGhostRecord: (type: string, metric: string) => void
 }
 
@@ -50,7 +46,8 @@ export default function BabyCard({
 	tempFeverClass,
 	tempTimeText,
 	streakDays,
-	reviewMode = false,
+	listFailed,
+	onRetry,
 	onGhostRecord,
 }: BabyCardProps) {
 	// 首屏宝宝数据未回来时显示骨架屏（避免闪「还没有宝宝信息」）
@@ -72,51 +69,21 @@ export default function BabyCard({
 		)
 	}
 
-	// 已登录未建档：专属空状态（按 UI 稿还原）
 	if (isLoggedIn && !currentBaby) {
 		return (
 			<View className="empty-baby-state">
-				<Image
-					className="ebs-illustration"
-					src={emptyBabyIllustration}
-					mode="aspectFit"
-				/>
-				<Text className="ebs-title">还没有宝宝信息</Text>
-				<View className="ebs-desc">
-					<Text className="ebs-desc-line">
-						创建宝宝信息，记录成长点滴，
-					</Text>
-					<Text className="ebs-desc-line">生成专属成长统计</Text>
+				<View className="ebs-body">
+					<View className="ebs-copy">
+						<Text className="ebs-title">{listFailed ? '宝宝档案加载失败' : '上次几点喂的奶？'}</Text>
+						<Text className="ebs-desc">
+							{listFailed ? '请检查网络后重新加载。' : '记下时间，首页就能看到过了多久。先选宝宝的生日和性别，昵称和照片可以以后再补。'}
+						</Text>
+					</View>
+					<Image className="ebs-illustration" src={emptyBabyIllustration} mode="aspectFit" />
 				</View>
-				<View
-					className="ebs-cta"
-					onClick={() => Taro.navigateTo({ url: '/pages/baby-edit/index' })}
-				>
-					<Image className="ebs-cta-icon" src={plusCircleIcon} />
-					<Text className="ebs-cta-text">去创建宝宝</Text>
-				</View>
-				<View className="ebs-features">
-					<View className="ebs-feature">
-						<View className="ebs-feature-circle t-amber">
-							<Image className="ebs-feature-icon" src={editIcon} />
-						</View>
-						<Text className="ebs-feature-name">快速记录</Text>
-						<Text className="ebs-feature-desc">吃睡玩一键记</Text>
-					</View>
-					<View className="ebs-feature">
-						<View className="ebs-feature-circle t-pink">
-							<Image className="ebs-feature-icon" src={trendingUpIcon} />
-						</View>
-						<Text className="ebs-feature-name">成长统计</Text>
-						<Text className="ebs-feature-desc">趋势一目了然</Text>
-					</View>
-					<View className="ebs-feature">
-						<View className="ebs-feature-circle t-green">
-							<Image className="ebs-feature-icon" src={reviewMode ? bellIcon : familyIcon} />
-						</View>
-						<Text className="ebs-feature-name">{reviewMode ? '疫苗提醒' : '家庭共享'}</Text>
-						<Text className="ebs-feature-desc">{reviewMode ? '接种时间不错过' : '全家一起看娃'}</Text>
-					</View>
+				<View className="ebs-cta" onClick={listFailed ? onRetry : () => Taro.navigateTo({ url: '/pages/baby-edit/index' })}>
+					{!listFailed && <Image className="ebs-cta-icon" src={plusCircleIcon} />}
+					<Text className="ebs-cta-text">{listFailed ? '重新加载' : '创建宝宝档案'}</Text>
 				</View>
 			</View>
 		)

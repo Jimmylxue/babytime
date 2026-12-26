@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Card, Col, Progress, Row, Segmented, Statistic, Table, Typography } from 'antd';
 import ReactECharts from 'echarts-for-react';
 import { apiGet } from '../api/client';
-import type { AlbumMetrics, Engagement, Funnel, Retention, VaccineFunnel } from '../types';
+import type { ActivationCohort, AlbumMetrics, Engagement, Funnel, Retention, VaccineFunnel } from '../types';
 
 const COHORT_OPTIONS = [
 	{ label: '近 90 天注册', value: 90 },
@@ -41,6 +41,9 @@ export default function Analytics() {
 		loadRetention(days);
 	}, [days, loadRetention]);
 
+	const recent = funnel?.activation?.find(item => item.periodKey === 'recent');
+	const rate = (part: number, whole: number) => whole ? `${pct(part, whole)}%（${part}/${whole}）` : '—';
+
 	const funnelOption = {
 		tooltip: { trigger: 'item', formatter: '{b}: {c} 人' },
 		series: [
@@ -64,7 +67,48 @@ export default function Analytics() {
 
 	return (
 		<div>
-			<Card title="转化漏斗" className="chart-card" style={{ marginBottom: 16 }}>
+			{recent && (
+				<Card title="新账号注册后 24 小时内的使用情况" style={{ marginBottom: 16 }}>
+					<Typography.Paragraph type="secondary">
+						仅统计已注册满 24 小时的账号。仅加入家庭的成员单列，建档率以其余账号为分母。
+						首记按自建档案中任一家人保存的记录计算，剔除建档 1 分钟内的身高体重，近似排除出生数据。
+					</Typography.Paragraph>
+					<Table<ActivationCohort>
+						size="small" rowKey="periodKey" pagination={false} scroll={{ x: 800 }}
+						dataSource={funnel?.activation}
+						columns={[
+							{ title: '注册时间', render: (_, c) => c.periodKey === 'recent' ? '最近 30 天' : '前 30 天' },
+							{ title: '注册', dataIndex: 'registrations' },
+							{ title: '仅加入家庭', dataIndex: 'familyOnly' },
+							{ title: '无档案', render: (_, c) => c.registrations - c.familyOnly - c.created },
+							{ title: '建档率', render: (_, c) => rate(c.created, c.registrations - c.familyOnly) },
+							{ title: '已建档未首记', render: (_, c) => c.created - c.recorded },
+							{ title: '建档后首记率', render: (_, c) => rate(c.recorded, c.created) },
+						]}
+					/>
+					<Typography.Paragraph strong style={{ marginTop: 20 }}>
+						最近 30 天 · 建档页操作人数
+					</Typography.Paragraph>
+					{recent.viewed ? (
+						<Row gutter={[16, 12]}>
+							{([
+								['打开建档页', recent.viewed], ['开始填写', recent.started],
+								['提交档案', recent.submitted], ['主动跳过', recent.skipped],
+								['校验未通过', recent.invalid], ['保存失败', recent.failed],
+							] as const).map(([title, value]) => (
+								<Col key={title} xs={12} md={8} xl={4}><Statistic title={title} value={value} /></Col>
+							))}
+						</Row>
+					) : <Typography.Paragraph>暂无新版建档页上报数据。</Typography.Paragraph>}
+					<Typography.Paragraph style={{ marginTop: 16 }}>
+						从新手引导进入记录流程 {recent.openedRecord} 人，保存成功 {recent.savedRecord} 人，保存失败 {recent.failedRecord} 人。
+					</Typography.Paragraph>
+					<Typography.Text type="secondary">
+						档案列表加载或登录后跳转失败 {recent.loadFailed} 人。操作仅统计新版上报，每项按账号去重，重试成功者也可能出现在失败项中。
+					</Typography.Text>
+				</Card>
+			)}
+			<Card title="累计转化漏斗（仅自建档案，含出生记录）" className="chart-card" style={{ marginBottom: 16 }}>
 				<Row gutter={16} align="middle">
 					<Col xs={24} md={12}>
 						<ReactECharts option={funnelOption} style={{ height: 300 }} notMerge />

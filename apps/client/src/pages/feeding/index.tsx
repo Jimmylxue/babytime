@@ -240,21 +240,23 @@ export default function FeedingPage() {
 	const router = useRouter()
 	const { babyId, id } = router.params
 	const isEdit = !!id
+	const first = !isEdit && router.params.first === '1'
+	const [details, setDetails] = useState(!first)
 	const { addRecord, updateRecord } = useRecordStore()
 
 	const [loading, setLoading] = useState(false)
 	const submittingRef = useRef(false)
 	const prefillRef = useRef(false)
-	const [feedingMethod, setFeedingMethod] = useState('breast')
+	const [feedingMethod, setFeedingMethod] = useState(first ? '' : 'breast')
 	// 订阅预告卡（保存成功后按频控判定展示）
 	const [promptPlan, setPromptPlan] = useState<SubscriptionPromptPlan | null>(null)
 	const [promptBusy, setPromptBusy] = useState(false)
 	// 「静默续期」资格要在进页面时预取好，保存按钮的 tap 回调里只能同步读结果
 	const silentPlanRef = useRef<SilentRenewPlan | null>(null)
 	const silentPrefetchedRef = useRef(false)
-	const [amount, setAmount] = useState(140)
-	const [breastAmount, setBreastAmount] = useState(140)
-	const [formulaAmount, setFormulaAmount] = useState(100)
+	const [amount, setAmount] = useState(0)
+	const [breastAmount, setBreastAmount] = useState(0)
+	const [formulaAmount, setFormulaAmount] = useState(0)
 	const [duration, setDuration] = useState('')
 	const [note, setNote] = useState('')
 	const [recordDate, setRecordDate] = useState(formatDate(new Date()))
@@ -293,6 +295,7 @@ export default function FeedingPage() {
 			fetchRecord()
 			return
 		}
+		if (first) return
 		// 静默续期资格：只在新增态预取一次（判定要读 config/status，不能留到 tap 里做）
 		if (!silentPrefetchedRef.current) {
 			silentPrefetchedRef.current = true
@@ -330,6 +333,7 @@ export default function FeedingPage() {
 
 	const fetchRecord = async () => {
 		try {
+			if (!id) return
 			const res = await recordApi.getOne(id)
 			const record = res.data
 			if (!record) return
@@ -396,10 +400,14 @@ export default function FeedingPage() {
 			Taro.showToast({ title: '请先选择宝宝', icon: 'none' })
 			return
 		}
+		if (!feedingMethod) {
+			Taro.showToast({ title: '请选择这次的喂养方式', icon: 'none' })
+			return
+		}
 		submittingRef.current = true
 		setLoading(true)
 		// 静默续期：必须在任何 await 之前同步发起，微信只认用户手势上下文里的调用
-		const settleSilentRenew = isEdit
+		const settleSilentRenew = isEdit || first
 			? null
 			: startSilentRenew(silentPlanRef.current)
 		silentPlanRef.current = null
@@ -425,11 +433,17 @@ export default function FeedingPage() {
 				await updateRecord(id, updateData)
 				Taro.showToast({ title: '更新成功', icon: 'success' })
 			} else {
-				await addRecord(data)
+				await addRecord(data, first)
 				void trackEvent('record_created', { type: 'feeding', babyId })
 				// 累计记录数 +1，用于「添加到我的小程序」引导（记满 3 条弹一次）
 				const cumulative = (Taro.getStorageSync('stats:cumulativeRecords') || 0) + 1
 				Taro.setStorageSync('stats:cumulativeRecords', cumulative)
+				if (first) {
+					// 首次先回首页看到刚记下的时间和间隔，避免连续出现两层提示。
+					Taro.showToast({ title: '喂奶已记录', icon: 'success' })
+					setTimeout(() => Taro.navigateBack(), 650)
+					return
+				}
 				// 保存成功后先展示拍嗝倒计时；订阅预告卡等倒计时关闭后再弹
 				postSaveRef.current = {
 					burpClosed: false,
@@ -477,13 +491,13 @@ export default function FeedingPage() {
 	}
 
 	return (
-		<View className={`feeding-page${seniorMode ? ' senior-mode' : ''}`}>
+		<View className={`feeding-page${first ? ' feeding-first' : ''}${seniorMode ? ' senior-mode' : ''}`}>
 			<View className='hero'>
 				<View className='hero-title-row'>
 					<Text className='hero-title'>喂奶记录</Text>
 					<Text className='hero-emoji'>🍼</Text>
 				</View>
-				<Text className='hero-sub'>记录宝宝每一次营养时刻</Text>
+				<Text className='hero-sub'>{first ? '选好时间和方式，就能保存' : '记录宝宝每一次营养时刻'}</Text>
 				<Image className='hero-illus' src={heroIllustration} mode='widthFix' />
 			</View>
 
@@ -553,59 +567,69 @@ export default function FeedingPage() {
 					))}
 				</View>
 
-				{feedingMethod !== 'mixed' ? (
+				{!details && (
+					<View className="feeding-extra" onClick={() => setDetails(true)}>
+						<Text>加上奶量、时长或备注（选填）</Text>
+						<Text>＋</Text>
+					</View>
+				)}
+				{details && (
 					<>
-						<View className='section-header'>
-							<Text className='section-title'>奶量 (ml)</Text>
-							<View className='amount-tip' onClick={showAmountTip}>
-								<Text className='amount-tip-text'>估算奶量小贴士</Text>
-								<Text className='amount-tip-arrow'>›</Text>
-							</View>
+						{feedingMethod !== 'mixed' ? (
+							<>
+								<View className='section-header'>
+									<Text className='section-title'>奶量 (ml)</Text>
+									<View className='amount-tip' onClick={showAmountTip}>
+										<Text className='amount-tip-text'>估算奶量小贴士</Text>
+										<Text className='amount-tip-arrow'>›</Text>
+									</View>
+								</View>
+								<AmountRuler value={amount} onChange={setAmount} />
+							</>
+						) : (
+							<>
+								<View className='section-header'>
+									<Text className='section-title'>母乳量 (ml)</Text>
+									<View className='amount-tip' onClick={showAmountTip}>
+										<Text className='amount-tip-text'>估算奶量小贴士</Text>
+										<Text className='amount-tip-arrow'>›</Text>
+									</View>
+								</View>
+								<AmountRuler value={breastAmount} onChange={setBreastAmount} />
+								<View className='section-header'>
+									<Text className='section-title'>奶粉量 (ml)</Text>
+								</View>
+								<AmountRuler value={formulaAmount} onChange={setFormulaAmount} />
+							</>
+						)}
+
+						<View className='section-title duration-title'>时长（分钟，选填）</View>
+						<View className='duration-input'>
+							<Input
+								className='duration-field'
+								type='number'
+								placeholder='请输入时长'
+								placeholderStyle='color: #C4C3C7'
+								value={duration}
+								onInput={handleDurationInput}
+							/>
+							<Text className='duration-unit'>分钟</Text>
 						</View>
-						<AmountRuler value={amount} onChange={setAmount} />
-					</>
-				) : (
-					<>
-						<View className='section-header'>
-							<Text className='section-title'>母乳量 (ml)</Text>
-							<View className='amount-tip' onClick={showAmountTip}>
-								<Text className='amount-tip-text'>估算奶量小贴士</Text>
-								<Text className='amount-tip-arrow'>›</Text>
-							</View>
+
+						<View className='section-title note-title'>备注 (可选)</View>
+						<View className='note-box'>
+							<Textarea
+								className='note-field'
+								placeholder='添加备注...'
+								placeholderStyle='color: #C4C3C7'
+								maxlength={100}
+								value={note}
+								onInput={handleNoteInput}
+							/>
+							<Text className='note-counter'>{note.length}/100</Text>
 						</View>
-						<AmountRuler value={breastAmount} onChange={setBreastAmount} />
-						<View className='section-header'>
-							<Text className='section-title'>奶粉量 (ml)</Text>
-						</View>
-						<AmountRuler value={formulaAmount} onChange={setFormulaAmount} />
 					</>
 				)}
-
-				<View className='section-title duration-title'>时长 (分钟)</View>
-				<View className='duration-input'>
-					<Input
-						className='duration-field'
-						type='number'
-						placeholder='请输入时长'
-						placeholderStyle='color: #C4C3C7'
-						value={duration}
-						onInput={handleDurationInput}
-					/>
-					<Text className='duration-unit'>分钟</Text>
-				</View>
-
-				<View className='section-title note-title'>备注 (可选)</View>
-				<View className='note-box'>
-					<Textarea
-						className='note-field'
-						placeholder='添加备注...'
-						placeholderStyle='color: #C4C3C7'
-						maxLength={100}
-						value={note}
-						onInput={handleNoteInput}
-					/>
-					<Text className='note-counter'>{note.length}/100</Text>
-				</View>
 			</View>
 
 			<View className='bottom-bar'>
@@ -615,16 +639,18 @@ export default function FeedingPage() {
 				>
 					<Image className='save-icon' src={saveWhiteIcon} />
 					<Text className='save-text'>
-						{loading ? '保存中...' : isEdit ? '保存修改' : '保存记录'}
+						{loading ? '保存中...' : isEdit ? '保存修改' : first ? '保存这次喂奶' : '保存记录'}
 					</Text>
 				</View>
-				<View
-					className='stats-btn'
-					onClick={() => Taro.switchTab({ url: '/pages/stats/index' })}
-				>
-					<Image className='stats-icon' src={statsCoralIcon} />
-					<Text className='stats-label'>喂养统计</Text>
-				</View>
+				{!first && (
+					<View
+						className='stats-btn'
+						onClick={() => Taro.switchTab({ url: '/pages/stats/index' })}
+					>
+						<Image className='stats-icon' src={statsCoralIcon} />
+						<Text className='stats-label'>喂养统计</Text>
+					</View>
+				)}
 			</View>
 
 			<BurpCountdownSheet

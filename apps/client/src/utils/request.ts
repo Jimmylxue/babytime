@@ -759,7 +759,7 @@ export const notificationApi = {
 }
 
 export const trackEvent = (name: string, properties?: Record<string, any>) =>
-	request<any>({ url: '/user/events', method: 'POST', data: { name, properties } }).catch(() => undefined)
+	request<any>({ url: '/user/events', method: 'POST', silent: true, data: { name, properties } }).catch(() => undefined)
 
 // 文件上传
 const uploadInternal = (filePath: string, isRetry: boolean): Promise<{ url: string }> => {

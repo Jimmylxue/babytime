@@ -508,7 +508,71 @@ export class AdminStatsService {
       `,
     );
 
+    // 只看已满 24 小时的新账号。按用户聚合，避免多宝宝、多条记录和重复事件放大人数。
+    const cohorts = await this.dataSource.query(
+      `WITH recent AS (
+        SELECT id, created_at, created_at + INTERVAL 1 DAY AS cutoff,
+               IF(created_at >= NOW() - INTERVAL 31 DAY, 'recent', 'previous') AS periodKey
+        FROM users
+        WHERE created_at >= NOW() - INTERVAL 61 DAY AND created_at < NOW() - INTERVAL 1 DAY
+      ), profiles AS (
+        SELECT u.id, MAX(b.id IS NOT NULL) AS owns,
+          MAX(EXISTS(SELECT 1 FROM records r WHERE r.baby_id = b.id
+              AND r.created_at < u.cutoff
+              AND (r.type <> 'height_weight' OR r.created_at > b.created_at + INTERVAL 60 SECOND)
+          )) AS recorded
+        FROM recent u LEFT JOIN babies b ON b.user_id = u.id AND b.created_at < u.cutoff
+        GROUP BY u.id
+      ), events AS (
+        SELECT u.id, MAX(e.name = 'profile_view') AS viewed,
+          MAX(e.name = 'profile_started') AS started,
+          MAX(e.name = 'profile_submit') AS submitted,
+          MAX(e.name = 'profile_failed') AS failed,
+          MAX(e.name IN ('onboarding_list_failed','onboarding_route_failed')) AS loadFailed,
+          MAX(e.name = 'profile_invalid') AS invalid,
+          MAX(e.name = 'profile_skip') AS skipped,
+          MAX(e.name IN ('first_record_resume','first_record_open')) AS openedRecord,
+          MAX(e.name = 'first_record_saved') AS savedRecord,
+          MAX(e.name = 'first_record_failed') AS failedRecord
+        FROM recent u JOIN user_events e ON e.user_id = u.id
+          AND e.created_at >= u.created_at AND e.created_at < u.cutoff
+        GROUP BY u.id
+      )
+      SELECT u.periodKey, COUNT(*) AS registrations,
+        SUM(p.owns) AS created, SUM(p.recorded) AS recorded,
+        SUM(p.owns = 0 AND EXISTS (
+          SELECT 1 FROM family_members f JOIN babies fb ON fb.id = f.baby_id
+          WHERE f.user_id = u.id AND f.status = 'accepted' AND f.created_at < u.cutoff
+        )) AS familyOnly,
+        SUM(e.viewed) AS viewed, SUM(e.started) AS started, SUM(e.submitted) AS submitted,
+        SUM(e.failed) AS failed, SUM(e.invalid) AS invalid, SUM(e.skipped) AS skipped,
+        SUM(e.loadFailed) AS loadFailed, SUM(e.openedRecord) AS openedRecord,
+        SUM(e.savedRecord) AS savedRecord, SUM(e.failedRecord) AS failedRecord
+      FROM recent u JOIN profiles p ON p.id = u.id LEFT JOIN events e ON e.id = u.id
+      GROUP BY u.periodKey`,
+    );
+
     return {
+      activation: ['recent', 'previous'].map(periodKey => {
+        const c = cohorts.find(item => item.periodKey === periodKey);
+        return {
+          periodKey,
+          registrations: Number(c?.registrations || 0),
+          familyOnly: Number(c?.familyOnly || 0),
+          created: Number(c?.created || 0),
+          recorded: Number(c?.recorded || 0),
+          viewed: Number(c?.viewed || 0),
+          started: Number(c?.started || 0),
+          submitted: Number(c?.submitted || 0),
+          failed: Number(c?.failed || 0),
+          invalid: Number(c?.invalid || 0),
+          skipped: Number(c?.skipped || 0),
+          loadFailed: Number(c?.loadFailed || 0),
+          openedRecord: Number(c?.openedRecord || 0),
+          savedRecord: Number(c?.savedRecord || 0),
+          failedRecord: Number(c?.failedRecord || 0),
+        };
+      }),
       totalUsers: Number(row.totalUsers),
       usersWithBaby: Number(row.usersWithBaby),
       usersWithRecord: Number(row.usersWithRecord),

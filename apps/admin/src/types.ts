@@ -347,7 +347,26 @@ export interface BabyPhotoListResult {
 }
 
 // 漏斗与留存
+export interface ActivationCohort {
+	periodKey: 'recent' | 'previous';
+	registrations: number;
+	familyOnly: number;
+	created: number;
+	recorded: number;
+	viewed: number;
+	started: number;
+	submitted: number;
+	failed: number;
+	invalid: number;
+	skipped: number;
+	loadFailed: number;
+	openedRecord: number;
+	savedRecord: number;
+	failedRecord: number;
+}
+
 export interface Funnel {
+	activation?: ActivationCohort[];
 	totalUsers: number;
 	usersWithBaby: number;
 	usersWithRecord: number;

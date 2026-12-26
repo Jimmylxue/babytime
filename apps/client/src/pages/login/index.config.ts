@@ -1,3 +1,3 @@
 export default definePageConfig({
-  navigationTitleText: '登录',
+  navigationBarTitleText: '登录',
 })

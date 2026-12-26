@@ -1,9 +1,10 @@
 import { View, Text, Image } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { useBabyStore } from '../../stores/babyStore'
-import { userApi } from '../../utils/request'
+import { recordIntent, recordUrl } from '../../utils/onboarding'
+import { userApi, trackEvent } from '../../utils/request'
 import { getAcquisitionSource } from '../../utils/attribution'
 import { getSystemConfig } from '../../utils/systemConfig'
 import { CDN_ASSETS } from '../../config/assets'
@@ -20,6 +21,9 @@ export default function LoginPage() {
 	const seniorMode = useSeniorMode()
 	const router = useRouter()
 	const [loading, setLoading] = useState(false)
+	const intent = recordIntent(router.params.intent)
+	const [retry, setRetry] = useState(false)
+	const busy = useRef(false)
 	const [agreed, setAgreed] = useState(false)
 	// 一键提审模式：配置确认前按提审处理，不露出「家庭共享」卖点
 	const [reviewMode, setReviewMode] = useState(true)
@@ -28,63 +32,62 @@ export default function LoginPage() {
 		getSystemConfig().then(config => setReviewMode(config.reviewMode))
 	}, [])
 
+	const continueLogin = async () => {
+		const { redirect, invite, id } = router.params
+		if (redirect === 'family-join' && invite) {
+			return Taro.redirectTo({ url: `/pages/family-join/index?invite=${encodeURIComponent(invite)}` })
+		}
+		if (redirect === 'feature-request-submit') {
+			return Taro.redirectTo({ url: '/pages/feature-requests/submit' })
+		}
+		if (redirect === 'feature-request-detail' && id) {
+			return Taro.redirectTo({ url: `/pages/feature-requests/detail?id=${encodeURIComponent(id)}` })
+		}
+
+		const loaded = await useBabyStore.getState().fetchBabies()
+		if (!loaded) {
+			void trackEvent('onboarding_list_failed')
+			setRetry(true)
+			return
+		}
+		const { babies, currentBaby } = useBabyStore.getState()
+		if (!currentBaby) {
+			void trackEvent('onboarding_start', { intent: intent?.key || 'none' })
+			return Taro.redirectTo({ url: '/pages/baby-edit/index' + (intent?.query || '') })
+		}
+		// 多个宝宝时先回首页确认当前档案，避免把记录写给错误的宝宝。
+		if (intent && currentBaby.canWrite !== false && babies.length === 1 && Taro.getCurrentPages().length > 1) {
+			return Taro.redirectTo({ url: recordUrl(currentBaby.id, intent.key) })
+		}
+		return Taro.switchTab({ url: '/pages/index/index' })
+	}
+
 	const handleLogin = async () => {
+		if (busy.current) return
 		if (!agreed) {
 			Taro.showToast({ title: '请先同意用户协议和隐私政策', icon: 'none' })
 			return
 		}
+		busy.current = true
 		setLoading(true)
 		try {
-			const loginRes = await Taro.login()
-			const { code } = loginRes
-
-			const res = await userApi.login(code, getAcquisitionSource())
-
-			Taro.setStorageSync('token', res.data.token)
-			Taro.setStorageSync('userInfo', res.data.user)
-
-			useAuthStore.setState({
-				token: res.data.token,
-				userInfo: res.data.user,
-				isLoggedIn: true,
-			})
-
-			Taro.showToast({ title: '登录成功', icon: 'success' })
-
-			setTimeout(async () => {
-				// 从邀请卡进入的：登录后直接回到加入家庭页
-				if (router.params.redirect === 'family-join' && router.params.invite) {
-					Taro.redirectTo({
-						url: `/pages/family-join/index?invite=${router.params.invite}`,
-					})
-					return
-				}
-				if (router.params.redirect === 'feature-request-submit') {
-					Taro.redirectTo({ url: '/pages/feature-requests/submit' })
-					return
-				}
-				if (router.params.redirect === 'feature-request-detail' && router.params.id) {
-					Taro.redirectTo({
-						url: `/pages/feature-requests/detail?id=${encodeURIComponent(router.params.id)}`,
-					})
-					return
-				}
-				// 新用户还没有宝宝档案时，先进引导页创建
-				try {
-					await useBabyStore.getState().fetchBabies()
-					const hasBaby = useBabyStore.getState().babies.length > 0
-					if (hasBaby) {
-						Taro.switchTab({ url: '/pages/index/index' })
-					} else {
-						Taro.redirectTo({ url: '/pages/baby-edit/index' })
-					}
-				} catch {
-					Taro.switchTab({ url: '/pages/index/index' })
-				}
-			}, 1500)
-		} catch (error) {
-			Taro.showToast({ title: '登录失败', icon: 'none' })
+			if (!retry || !useAuthStore.getState().isLoggedIn) {
+				const { code } = await Taro.login()
+				const { data } = await userApi.login(code, getAcquisitionSource())
+				Taro.setStorageSync('token', data.token)
+				Taro.setStorageSync('userInfo', data.user)
+				useAuthStore.setState({ token: data.token, userInfo: data.user, isLoggedIn: true })
+			}
+			await continueLogin()
+		} catch {
+			if (useAuthStore.getState().isLoggedIn) {
+				setRetry(true)
+				void trackEvent('onboarding_route_failed')
+			} else {
+				Taro.showToast({ title: '登录失败，请重试', icon: 'none' })
+			}
 		} finally {
+			busy.current = false
 			setLoading(false)
 		}
 	}
@@ -110,7 +113,7 @@ export default function LoginPage() {
 						<Image className="logo-icon-img" src={appLogo} />
 					</View>
 					<Text className="app-title">育娃手记</Text>
-					<Text className="app-subtitle">记录宝宝成长的每一天</Text>
+					<Text className="app-subtitle">{intent ? `登录后继续${intent.key === 'photo' ? '查看' : '记录'}${intent.label}` : '记下上次喂奶时间，随时看间隔'}</Text>
 				</View>
 
 				<View className="features">
@@ -137,13 +140,14 @@ export default function LoginPage() {
 					</View>
 				</View>
 
+				{retry && <Text className="login-retry">加载失败，请重试。已登录的账号可直接继续。</Text>}
 				<View
 					className={`login-btn ${!agreed ? 'login-btn-disabled' : ''}`}
 					onClick={handleLogin}
 				>
 					<Image className="login-btn-icon-img" src={messageCircleIcon} />
 					<Text className="login-btn-text">
-						{loading ? '登录中...' : '微信一键登录'}
+						{loading ? '正在加载…' : retry ? '重新加载' : '微信一键登录'}
 					</Text>
 				</View>
 
@@ -155,8 +159,8 @@ export default function LoginPage() {
 						<View className={`checkbox ${agreed ? 'checkbox-checked' : ''}`}>
 							{agreed && <Text className="checkbox-icon">✓</Text>}
 						</View>
+						<Text className="agreement-text">我已阅读并同意</Text>
 					</View>
-					<Text className="agreement-text">我已阅读并同意</Text>
 					<Text className="agreement-link" onClick={navigateToAgreement}>
 						《用户协议》
 					</Text>

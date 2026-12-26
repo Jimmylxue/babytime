@@ -9,13 +9,14 @@ export interface Baby {
   avatar?: string;
   createdAt: string;
   isOwner?: boolean;
+  canWrite?: boolean;
 }
 
 interface BabyState {
   babies: Baby[];
   currentBaby: Baby | null;
   loading: boolean;
-  fetchBabies: () => Promise<void>;
+  fetchBabies: () => Promise<boolean>;
   setCurrentBaby: (baby: Baby) => void;
   addBaby: (baby: {
     name: string;
@@ -37,21 +38,20 @@ export const useBabyStore = create<BabyState>((set, get) => ({
     set({ loading: true });
     try {
       const res = await babyApi.getAll();
-      const babies = res.data || [];
+      if (!Array.isArray(res.data)) throw new Error('宝宝档案返回异常');
+      const babies = res.data;
       const { currentBaby } = get();
-      // 只有当前宝宝为空或不在列表中时才更新
-      const newCurrentBaby = currentBaby && babies.find((b) => b.id === currentBaby.id)
-        ? currentBaby
-        : babies.length > 0
-          ? babies[0]
-          : null;
+      // 保留当前选择，同时刷新家庭成员的读写权限。
+      const newCurrentBaby = babies.find(b => b.id === currentBaby?.id) ?? babies[0] ?? null;
       set({
         babies,
         currentBaby: newCurrentBaby,
         loading: false,
       });
+      return true;
     } catch (error) {
       set({ loading: false });
+      return false;
     }
   },
 

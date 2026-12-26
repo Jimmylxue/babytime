@@ -10,7 +10,6 @@ import { useAuthStore } from '../../stores/authStore'
 import { useBabyStore } from '../../stores/babyStore'
 import { useRecordStore } from '../../stores/recordStore'
 import { calculateAge, formatHM } from '../../utils/date'
-import { needLogin } from '../../utils/needLogin'
 import { announcementApi, photoApi, trackEvent } from '../../utils/request'
 import {
 	isAnnouncementLocallyRead,
@@ -18,10 +17,7 @@ import {
 } from '../../utils/announcementRead'
 import { getSystemConfig } from '../../utils/systemConfig'
 import { MOCK_BABY, MOCK_STATS } from '../../utils/mock'
-import {
-	hasAutoRedirectedToOnboarding,
-	markAutoRedirectedToOnboarding,
-} from '../../utils/onboarding'
+import { recordIntent, recordUrl } from '../../utils/onboarding'
 import sendRoseIcon from '../../assets/ui-icons/send-rose.svg'
 import heartRoseIcon from '../../assets/ui-icons/heart-rose.svg'
 import heartBlushIcon from '../../assets/ui-icons/heart-blush.svg'
@@ -59,11 +55,14 @@ export default function Index() {
 		latestHeightWeight,
 		latestTemperature,
 		hasAnyRecord,
+		summaryBabyId,
+		onlyInitialMeasurement,
 	} = useRecordStore()
 	const [handoff, setHandoff] = useState<HandoffPayload | null>(null)
 	const [showAddGuide, setShowAddGuide] = useState(false)
 	// 新用户引导卡是否已被手动关掉（关掉后本次会话内不再出现，换设备/重进小程序仍可见）
-	const [firstGuideDismissed, setFirstGuideDismissed] = useState(false)
+	const [dismissedBaby, setDismissedBaby] = useState('')
+	const [listFailed, setListFailed] = useState(false)
 	const [now, setNow] = useState(() => Date.now())
 	// 疫苗提醒随页面展示刷新订阅状态与下一针计划
 	const [vaccineRefreshKey, setVaccineRefreshKey] = useState(0)
@@ -241,23 +240,30 @@ export default function Index() {
 		showAnnouncementIfNeeded()
 		if (isLoggedIn) {
 			setVaccineRefreshKey(key => key + 1)
-			fetchBabies().then(() => {
-				setBabyReady(true)
-				const baby = useBabyStore.getState().currentBaby
-				if (baby) {
-					// 本页只要「今日汇总 + 最近一次身高体重/体温」，summary 一个请求就都带了；
-					// 原来另开的 fetchStats 会扫全区间记录并生成 dailyStats，只为其中两个数
-					fetchSummary(baby.id)
-					fetchRecentPhotos(baby.id)
-					maybeShowAddGuide()
-				} else if (!hasAutoRedirectedToOnboarding()) {
-					// 已登录但没有宝宝档案，进引导页创建
-					markAutoRedirectedToOnboarding()
-					Taro.navigateTo({ url: '/pages/baby-edit/index' })
-				}
-			})
+			void loadBaby()
 		}
 	})
+
+	const loadBaby = async () => {
+		setListFailed(false)
+		const loaded = await fetchBabies()
+		const baby = useBabyStore.getState().currentBaby
+		if (!loaded && !baby) {
+			setListFailed(true)
+			setBabyReady(true)
+			void trackEvent('onboarding_list_failed', { source: 'home' })
+			return
+		}
+		setBabyReady(true)
+		if (baby) {
+			setNow(Date.now())
+			void fetchSummary(baby.id)
+			fetchRecentPhotos(baby.id)
+			maybeShowAddGuide()
+		} else {
+			void trackEvent('profile_empty_view')
+		}
+	}
 
 	const openHandoff = () => {
 		// 提审模式/分享关闭时不允许转发记录摘要
@@ -290,22 +296,19 @@ export default function Index() {
 		}
 	})
 
-	// 新用户引导：已登录、已建档、且这个宝宝一条记录都没有。
-	// hasAnyRecord 为 null（未取到）时不显示，避免加载瞬间闪一下引导卡。
-	const showFirstGuide =
-		isLoggedIn &&
-		Boolean(currentBaby) &&
-		(hasAnyRecord === false || forceFirstGuide) &&
-		!firstGuideDismissed
+	// 只有当前宝宝的汇总可以触发首记引导，切换宝宝后按档案重新判断。
+	const summaryMatches = !!currentBaby && summaryBabyId === currentBaby.id
+	const needsFirstRecord = !!currentBaby && currentBaby.canWrite !== false &&
+		summaryMatches && (hasAnyRecord === false || onlyInitialMeasurement)
+	const showFirstGuide = isLoggedIn && babyReady && currentBaby && currentBaby.canWrite !== false &&
+		(needsFirstRecord || forceFirstGuide) && dismissedBaby !== currentBaby.id
 
-	// 曝光只在真正展示时上报一次，用于计算「看到引导 → 记下第一条」的转化。
-	// 强制打开的调试态不上报，避免污染转化率分母。
-	const firstGuideTrackedRef = useRef(false)
+	const firstGuideTrackedRef = useRef('')
 	useEffect(() => {
-		if (!showFirstGuide || firstGuideTrackedRef.current) return
-		firstGuideTrackedRef.current = true
-		if (!forceFirstGuide) void trackEvent('first_record_guide_show')
-	}, [showFirstGuide, forceFirstGuide])
+		if (!showFirstGuide || !currentBaby || forceFirstGuide || firstGuideTrackedRef.current === currentBaby.id) return
+		firstGuideTrackedRef.current = currentBaby.id
+		void trackEvent('first_record_guide_show')
+	}, [showFirstGuide, forceFirstGuide, currentBaby])
 
 	// 「现在」卡的数据门槛。hasAnyRecord 是较新的服务端字段，未部署时会返回 null；
 	// 这时用 summary 里的历史时间戳兜底，避免新客户端配旧服务端时整张卡不出现。
@@ -324,51 +327,33 @@ export default function Index() {
 		)
 
 	const dismissFirstGuide = () => {
-		setFirstGuideDismissed(true)
+		setDismissedBaby(currentBaby?.id || '')
 		void trackEvent('first_record_guide_dismiss')
 	}
 
-	const navigateToRecord = async (type: string, metric?: string) => {
-		if (!isLoggedIn) {
-			needLogin()
-			return
-		}
-		if (!currentBaby) {
-			Taro.navigateTo({ url: '/pages/baby-edit/index' })
+	const navigateToRecord = (type: string, metric?: string) => {
+		const intent = recordIntent(type, metric)
+		if (!intent) return
+		if (!isLoggedIn || !currentBaby) {
+			const path = isLoggedIn ? '/pages/baby-edit/index' : '/pages/login/index'
+			Taro.navigateTo({ url: path + intent.query })
 			return
 		}
 		if (type === 'photo') {
 			void trackEvent('photo_add_click', { from: 'home' })
 			Taro.navigateTo({
-				url: canPublishPrivatePhoto
+				url: canPublishPrivatePhoto && currentBaby.canWrite !== false
 					? `/pages/photo-edit/index?babyId=${currentBaby.id}`
-					: `/pages/photo/index?babyId=${currentBaby.id}`,
+					: recordUrl(currentBaby.id, intent.key),
 			})
 			return
 		}
-		if (type === 'feeding') {
-			// 喂奶记录使用独立设计页
-			Taro.navigateTo({
-				url: `/pages/feeding/index?babyId=${currentBaby.id}`,
-			})
-		} else if (type === 'sleep') {
-			// 睡眠记录使用独立设计页
-			Taro.navigateTo({
-				url: `/pages/sleep/index?babyId=${currentBaby.id}`,
-			})
-		} else {
-			Taro.navigateTo({
-				url: `/pages/record/index?type=${type}&babyId=${currentBaby.id}${
-					metric ? `&metric=${metric}` : ''
-				}`,
-			})
+		if (currentBaby.canWrite === false) {
+			Taro.showToast({ title: '当前档案仅可查看', icon: 'none' })
+			return
 		}
-	}
-
-	// 引导卡的两个入口：主按钮喂奶，次级入口用原生 ActionSheet 让用户自己挑
-	const startFirstRecord = (type: string) => {
-		void trackEvent('first_record_guide_click', { type })
-		void navigateToRecord(type)
+		if (needsFirstRecord) void trackEvent('first_record_open', { type: intent.key })
+		Taro.navigateTo({ url: recordUrl(currentBaby.id, intent.key, needsFirstRecord) })
 	}
 
 	// 今日概览条点整行：切到统计页（那里有完整的当日时间线，还能按类型筛）
@@ -378,33 +363,18 @@ export default function Index() {
 		Taro.switchTab({ url: '/pages/stats/index' })
 	}
 
-	const startFirstRecordOther = () => {
-		const options: { label: string; type: string }[] = [
-			{ label: '记尿布', type: 'diaper' },
-			{ label: '记睡眠', type: 'sleep' },
-			{ label: '记辅食', type: 'food' },
-		]
-		Taro.showActionSheet({
-			itemList: options.map(item => item.label),
-			success: res => {
-				const picked = options[res.tapIndex]
-				if (picked) startFirstRecord(picked.type)
-			},
-		})
-	}
-
 	// 未登录时使用 mock 数据
 	const displayBaby = isLoggedIn ? currentBaby : MOCK_BABY
 	const displayAge = displayBaby ? calculateAge(displayBaby.birthday) : null
 
 	// 身高体重是慢变的存量数据，示例模式补一份样例；体温是瞬时健康信号，示例里不展示
 	const displayHeightWeight = isLoggedIn
-		? latestHeightWeight
+		? (summaryMatches ? latestHeightWeight : null)
 		: MOCK_STATS.latestHeightWeight
 	// 体温是瞬时健康信号：只有最近 24 小时内量过才在首页展示，过期数据交给明细页/趋势图
 	const TEMPERATURE_WINDOW_MS = 24 * 60 * 60 * 1000
 	const displayTemperature =
-		latestTemperature &&
+		isLoggedIn && summaryMatches && latestTemperature &&
 		now - new Date(latestTemperature.date).getTime() <= TEMPERATURE_WINDOW_MS
 			? latestTemperature
 			: null
@@ -466,7 +436,7 @@ export default function Index() {
 					</View>
 					<Text className="home-topbar-subtitle">记录成长的每一个瞬间</Text>
 				</View>
-				{isLoggedIn && currentBaby && (
+				{isLoggedIn && currentBaby && summaryMatches && !!summary && (
 					<View
 						className="daily-pill"
 						style={{
@@ -493,7 +463,7 @@ export default function Index() {
 					<View className="upgrade-notice-copy">
 						<Text className="upgrade-notice-title">系统升级中</Text>
 						<Text className="upgrade-notice-desc">
-							部分功能暂时无法使用，我们会尽快恢复
+							部分功能暂时无法使用，日常记录可正常使用
 						</Text>
 					</View>
 				</View>
@@ -521,15 +491,26 @@ export default function Index() {
 				<View className="demo-banner">
 					<Text className="demo-banner-emoji">👀</Text>
 					<Text className="demo-banner-text">
-						示例数据预览，登录后记录宝宝的成长
+						这里是示例，登录后可记录宝宝的日常。
 					</Text>
 					<View
 						className="demo-banner-btn"
 						onClick={() => Taro.navigateTo({ url: '/pages/login/index' })}
 					>
-						<Text className="demo-banner-btn-text">去登录</Text>
+						<Text className="demo-banner-btn-text">开始记录</Text>
 					</View>
 				</View>
+			)}
+
+			{showFirstGuide && currentBaby && (
+				<FirstRecordGuide
+					babyName={currentBaby.name}
+					onChoose={type => {
+						void trackEvent('first_record_guide_click', { type })
+						navigateToRecord(type)
+					}}
+					onDismiss={dismissFirstGuide}
+				/>
 			)}
 
 			<BabyCard
@@ -542,14 +523,16 @@ export default function Index() {
 				temperature={displayTemperature}
 				tempFeverClass={tempFeverClass}
 				tempTimeText={tempTimeText}
-				streakDays={streak?.current ?? null}
+				streakDays={summaryMatches ? streak?.current ?? null : null}
 				onGhostRecord={navigateToRecord}
-				reviewMode={reviewMode}
+				listFailed={listFailed}
+				onRetry={() => { setBabyReady(false); void loadBaby() }}
 			/>
 
 			{isLoggedIn &&
 				currentBaby &&
-				summary &&
+				summary && summaryMatches &&
+				!showFirstGuide &&
 				hasAnyRecord !== false &&
 				hasAnyHistory && (
 					<NowCard
@@ -562,27 +545,16 @@ export default function Index() {
 					/>
 				)}
 
-			{/* 新用户「记下第一条」引导：已建档且零记录时出现 */}
-			{showFirstGuide && (
-				<FirstRecordGuide
-					babyName={currentBaby?.name || ''}
-					onPrimary={() => startFirstRecord('feeding')}
-					onSecondary={startFirstRecordOther}
-					onDismiss={dismissFirstGuide}
-				/>
-			)}
-
-			{/* 快速记录保持在首屏内，状态卡只占一条提示的高度 */}
-			{displayBaby && (
+			{(!isLoggedIn || (babyReady && !showFirstGuide && !listFailed && currentBaby?.canWrite !== false)) && (
 				<QuickRecord onNavigate={navigateToRecord} />
 			)}
 
 			{/* 今日概览条：一行给「记了几条、都记了什么」，明细交给统计页。
 			    未登录不展示（示例数据没有真实 records，硬数会误导） */}
-			{isLoggedIn && currentBaby && (
+			{isLoggedIn && currentBaby && !showFirstGuide && (
 				<TodayGlance
 					records={records}
-					ready={summary !== null}
+					ready={summaryMatches && summary !== null}
 					onOpenDay={openTodayDetail}
 				/>
 			)}
@@ -604,7 +576,7 @@ export default function Index() {
 					babyName={displayBaby.name}
 					photos={recentPhotos}
 					ready={photosReady}
-					canCreate={canPublishPrivatePhoto}
+					canCreate={canPublishPrivatePhoto && currentBaby?.canWrite !== false}
 					onPreview={handleMomentsPreview}
 					onOpenAlbum={() =>
 						Taro.navigateTo({
