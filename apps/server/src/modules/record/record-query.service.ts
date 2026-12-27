@@ -60,7 +60,7 @@ export class RecordQueryService {
     const records = await this.recordRepository.find({
       where: {
         babyId,
-        startTime: Between(today, tomorrow),
+        startTime: Between(today, new Date(tomorrow.getTime() - 1)),
       },
       // 首页「今日时间线」直接按这个数组顺序渲染，必须由服务端给出时间正序，
       // 不能靠 MySQL 的默认返回顺序（不保证按主键或时间）
@@ -116,6 +116,7 @@ export class RecordQueryService {
     const [
       lastFeeding,
       lastSleep,
+      activeSleep,
       lastDiaper,
       lastMedicine,
       latestHeightRecord,
@@ -127,6 +128,12 @@ export class RecordQueryService {
     ] = await Promise.all([
       this.recordRepository.findOne({ where: { babyId, type: RecordType.FEEDING }, order: { startTime: 'DESC' } }),
       this.recordRepository.findOne({ where: { babyId, type: RecordType.SLEEP }, order: { startTime: 'DESC' } }),
+      // 计时可跨午夜，补记其他时段也不能把正在计时的记录遮住。
+      this.recordRepository.findOne({
+        select: ['id', 'startTime'],
+        where: { babyId, type: RecordType.SLEEP, endTime: IsNull(), duration: IsNull() },
+        order: { startTime: 'DESC' },
+      }),
       this.recordRepository.findOne({ where: { babyId, type: RecordType.DIAPER }, order: { startTime: 'DESC' } }),
       this.recordRepository.findOne({ where: { babyId, type: RecordType.MEDICINE }, order: { startTime: 'DESC' } }),
       this.recordRepository.findOne({
@@ -154,6 +161,7 @@ export class RecordQueryService {
         ...summary,
         lastFeedingAt: lastFeeding?.startTime || null,
         lastFeedingAmount: lastFeeding?.amount ?? null,
+        activeSleep,
         lastSleepAt: lastSleep?.startTime || null,
         lastSleepEndAt: lastSleep?.endTime || null,
         lastDiaperAt: lastDiaper?.startTime || null,

@@ -9,18 +9,17 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { useBabyStore } from '../../stores/babyStore'
 import { useRecordStore } from '../../stores/recordStore'
-import { calculateAge, formatHM } from '../../utils/date'
+import { calculateAge, formatDurationLong, formatHM } from '../../utils/date'
 import { announcementApi, photoApi, trackEvent } from '../../utils/request'
 import {
 	isAnnouncementLocallyRead,
 	markAnnouncementLocallyRead,
 } from '../../utils/announcementRead'
 import { getSystemConfig } from '../../utils/systemConfig'
-import { MOCK_BABY, MOCK_STATS } from '../../utils/mock'
+import GuestExperience from './components/GuestExperience'
+import { guestEvent, GuestRecord, readGuest } from '../../utils/guestRecord'
 import { recordIntent, recordUrl } from '../../utils/onboarding'
 import sendRoseIcon from '../../assets/ui-icons/send-rose.svg'
-import heartRoseIcon from '../../assets/ui-icons/heart-rose.svg'
-import heartBlushIcon from '../../assets/ui-icons/heart-blush.svg'
 import sparkleGoldIcon from '../../assets/icons/sparkle-gold.svg'
 import { deliverDailyPoster } from '../../utils/chartExport'
 import { fetchPosterQrCode } from '../../utils/posterQr'
@@ -63,6 +62,8 @@ export default function Index() {
 	// 新用户引导卡是否已被手动关掉（关掉后本次会话内不再出现，换设备/重进小程序仍可见）
 	const [dismissedBaby, setDismissedBaby] = useState('')
 	const [listFailed, setListFailed] = useState(false)
+	const [guest, setGuest] = useState<GuestRecord | null>(null)
+	const [guestError, setGuestError] = useState(false)
 	const [now, setNow] = useState(() => Date.now())
 	// 疫苗提醒随页面展示刷新订阅状态与下一针计划
 	const [vaccineRefreshKey, setVaccineRefreshKey] = useState(0)
@@ -109,9 +110,17 @@ export default function Index() {
 	const handoffShareTitleRef = useRef<string | null>(null)
 
 	useEffect(() => {
-		const timer = setInterval(() => setNow(Date.now()), 60 * 1000)
+		let day = new Date().toDateString()
+		const timer = setInterval(() => {
+			const current = new Date()
+			setNow(current.getTime())
+			if (day === current.toDateString()) return
+			day = current.toDateString()
+			const baby = useBabyStore.getState().currentBaby
+			if (baby && useAuthStore.getState().isLoggedIn) void fetchSummary(baby.id)
+		}, 60 * 1000)
 		return () => clearInterval(timer)
-	}, [])
+	}, [fetchSummary])
 
 	useDidShow(() => {
 		void getSystemConfig().then(config => {
@@ -227,6 +236,14 @@ export default function Index() {
 			momentsPreviewRef.current = false
 			return
 		}
+		setNow(Date.now())
+		try {
+			setGuest(readGuest())
+			setGuestError(false)
+		} catch {
+			setGuestError(true)
+		}
+		if (!isLoggedIn) guestEvent('view')
 		if (isLoggedIn) void trackEvent('app_open')
 		const source = Taro.getCurrentInstance().router?.params?.source
 		if (
@@ -300,7 +317,7 @@ export default function Index() {
 	const summaryMatches = !!currentBaby && summaryBabyId === currentBaby.id
 	const needsFirstRecord = !!currentBaby && currentBaby.canWrite !== false &&
 		summaryMatches && (hasAnyRecord === false || onlyInitialMeasurement)
-	const showFirstGuide = isLoggedIn && babyReady && currentBaby && currentBaby.canWrite !== false &&
+	const showFirstGuide = !guest && isLoggedIn && babyReady && currentBaby && currentBaby.canWrite !== false &&
 		(needsFirstRecord || forceFirstGuide) && dismissedBaby !== currentBaby.id
 
 	const firstGuideTrackedRef = useRef('')
@@ -331,6 +348,56 @@ export default function Index() {
 		void trackEvent('first_record_guide_dismiss')
 	}
 
+	const sleepBusy = useRef(false)
+	const activeSleep = summaryMatches ? summary?.activeSleep : null
+	const handleSleep = async (babyId: string, manualUrl: string) => {
+		if (sleepBusy.current) return
+		sleepBusy.current = true
+		const { addRecord, updateRecord } = useRecordStore.getState()
+		try {
+			if (activeSleep) {
+				const elapsed = Date.now() - new Date(activeSleep.startTime).getTime()
+				if (elapsed >= 86400000 || elapsed < 0) {
+					Taro.navigateTo({ url: manualUrl + '&id=' + activeSleep.id })
+					return
+				}
+				if (elapsed < 60000) {
+					Taro.showToast({ title: '入睡还不到 1 分钟', icon: 'none' })
+					return
+				}
+				const endTime = new Date().toISOString()
+				const { confirm } = await Taro.showModal({
+					title: '宝宝睡醒了吗？',
+					content: `${formatHM(activeSleep.startTime)} 入睡，已睡 ${formatDurationLong(Math.round(elapsed / 60000))}`,
+					confirmText: '睡醒了',
+					cancelText: '继续睡',
+				})
+				if (!confirm) return
+				await updateRecord(activeSleep.id, { finishSleep: true, endTime })
+				Taro.showToast({ title: '已记录睡眠', icon: 'success' })
+			} else {
+				const choice = await Taro.showActionSheet({
+					itemList: ['睡着了，开始计时', '补记一段睡眠'],
+				}).catch(() => null)
+				if (!choice) return
+				if (choice.tapIndex === 1) {
+					Taro.navigateTo({ url: manualUrl })
+					return
+				}
+				await addRecord({ babyId, type: 'sleep', startTime: new Date().toISOString() }, needsFirstRecord)
+				if (needsFirstRecord) await fetchSummary(babyId)
+				void trackEvent('record_created', { type: 'sleep', babyId })
+				Taro.showToast({ title: '已开始计时', icon: 'success' })
+			}
+			setNow(Date.now())
+		} catch {
+			// 家人可能已同时操作，写入失败后以服务端最新状态为准。
+			await fetchSummary(babyId)
+		} finally {
+			sleepBusy.current = false
+		}
+	}
+
 	const navigateToRecord = (type: string, metric?: string) => {
 		const intent = recordIntent(type, metric)
 		if (!intent) return
@@ -353,24 +420,18 @@ export default function Index() {
 			return
 		}
 		if (needsFirstRecord) void trackEvent('first_record_open', { type: intent.key })
-		Taro.navigateTo({ url: recordUrl(currentBaby.id, intent.key, needsFirstRecord) })
+		const url = recordUrl(currentBaby.id, intent.key, needsFirstRecord)
+		if (type === 'sleep' && summaryMatches && summary?.activeSleep !== undefined) {
+			void handleSleep(currentBaby.id, url)
+			return
+		}
+		Taro.navigateTo({ url })
 	}
 
-	// 今日概览条点整行：切到统计页（那里有完整的当日时间线，还能按类型筛）
-	const openTodayDetail = () => {
-		if (!currentBaby) return
-		void trackEvent('today_glance_open')
-		Taro.switchTab({ url: '/pages/stats/index' })
-	}
-
-	// 未登录时使用 mock 数据
-	const displayBaby = isLoggedIn ? currentBaby : MOCK_BABY
+	const displayBaby = currentBaby
 	const displayAge = displayBaby ? calculateAge(displayBaby.birthday) : null
 
-	// 身高体重是慢变的存量数据，示例模式补一份样例；体温是瞬时健康信号，示例里不展示
-	const displayHeightWeight = isLoggedIn
-		? (summaryMatches ? latestHeightWeight : null)
-		: MOCK_STATS.latestHeightWeight
+	const displayHeightWeight = summaryMatches ? latestHeightWeight : null
 	// 体温是瞬时健康信号：只有最近 24 小时内量过才在首页展示，过期数据交给明细页/趋势图
 	const TEMPERATURE_WINDOW_MS = 24 * 60 * 60 * 1000
 	const displayTemperature =
@@ -412,11 +473,10 @@ export default function Index() {
 	}
 
 	return (
-		<View className={`page${seniorMode ? ' senior-mode' : ''}`}>
-			{/* 背景装饰爱心：只在头部区域若隐若现，随页面一起滚动 */}
-			<Image className="bg-heart bg-heart-1" src={heartBlushIcon} />
-			<Image className="bg-heart bg-heart-2" src={heartBlushIcon} />
-			<Image className="bg-heart bg-heart-3" src={heartBlushIcon} />
+		<View
+			className={`page${seniorMode ? ' senior-mode' : ''}`}
+			style={{ paddingTop: `calc(${statusBarHeight + capsuleBand.topOffset + capsuleBand.height}px + 32rpx)` }}
+		>
 			<View
 				className="home-topbar"
 				style={{ paddingTop: `${statusBarHeight}px` }}
@@ -432,9 +492,7 @@ export default function Index() {
 						>
 							育娃手记
 						</Text>
-						<Image className="home-topbar-heart" src={heartRoseIcon} />
 					</View>
-					<Text className="home-topbar-subtitle">记录成长的每一个瞬间</Text>
 				</View>
 				{isLoggedIn && currentBaby && summaryMatches && !!summary && (
 					<View
@@ -461,9 +519,9 @@ export default function Index() {
 						/>
 					</View>
 					<View className="upgrade-notice-copy">
-						<Text className="upgrade-notice-title">系统升级中</Text>
+						<Text className="upgrade-notice-title">功能使用提示</Text>
 						<Text className="upgrade-notice-desc">
-							部分功能暂时无法使用，日常记录可正常使用
+							部分功能暂未开放，宝宝日常记录可正常使用
 						</Text>
 					</View>
 				</View>
@@ -486,20 +544,22 @@ export default function Index() {
 					<Text className="reply-notice-link">{replies.total === 1 ? '查看回复' : '查看全部'} ›</Text>
 				</View>
 			)}
-			{/* 未登录：示例数据提示 */}
-			{!isLoggedIn && (
-				<View className="demo-banner">
-					<Text className="demo-banner-emoji">👀</Text>
-					<Text className="demo-banner-text">
-						这里是示例，登录后可记录宝宝的日常。
-					</Text>
-					<View
-						className="demo-banner-btn"
-						onClick={() => Taro.navigateTo({ url: '/pages/login/index' })}
-					>
-						<Text className="demo-banner-btn-text">开始记录</Text>
-					</View>
-				</View>
+			{guestError && <View className="first-record-guide">本机记录读取失败，请重新进入首页。</View>}
+			{(!isLoggedIn || guest) && (
+				<GuestExperience
+					record={guest}
+					now={now}
+					loggedIn={isLoggedIn}
+					ready={babyReady && !listFailed}
+					onImported={baby => {
+						setDismissedBaby(baby.id)
+						useBabyStore.getState().setCurrentBaby(baby)
+						setRecentPhotos([])
+						void fetchRecentPhotos(baby.id)
+						void fetchSummary(baby.id)
+					}}
+					onChange={value => { setNow(Date.now()); setGuest(value) }}
+				/>
 			)}
 
 			{showFirstGuide && currentBaby && (
@@ -513,7 +573,7 @@ export default function Index() {
 				/>
 			)}
 
-			<BabyCard
+			{isLoggedIn && <BabyCard
 				isLoggedIn={isLoggedIn}
 				babyReady={babyReady}
 				currentBaby={currentBaby}
@@ -523,39 +583,37 @@ export default function Index() {
 				temperature={displayTemperature}
 				tempFeverClass={tempFeverClass}
 				tempTimeText={tempTimeText}
-				streakDays={summaryMatches ? streak?.current ?? null : null}
 				onGhostRecord={navigateToRecord}
 				listFailed={listFailed}
 				onRetry={() => { setBabyReady(false); void loadBaby() }}
-			/>
+			>
+				{currentBaby &&
+					summary && summaryMatches &&
+					!showFirstGuide &&
+					hasAnyRecord !== false &&
+					hasAnyHistory && (
+						<NowCard
+							birthday={currentBaby.birthday}
+							summary={summary}
+							rhythm={rhythm}
+							now={now}
+							handoffEnabled={shareEnabled}
+							onOpenHandoff={openHandoff}
+						/>
+					)}
+			</BabyCard>}
 
-			{isLoggedIn &&
-				currentBaby &&
-				summary && summaryMatches &&
-				!showFirstGuide &&
-				hasAnyRecord !== false &&
-				hasAnyHistory && (
-					<NowCard
-						birthday={currentBaby.birthday}
-						summary={summary}
-						rhythm={rhythm}
-						now={now}
-						handoffEnabled={shareEnabled}
-						onOpenHandoff={openHandoff}
-					/>
-				)}
-
-			{(!isLoggedIn || (babyReady && !showFirstGuide && !listFailed && currentBaby?.canWrite !== false)) && (
-				<QuickRecord onNavigate={navigateToRecord} />
+			{(isLoggedIn && babyReady && !showFirstGuide && !listFailed && currentBaby?.canWrite !== false) && (
+				<QuickRecord sleeping={!!activeSleep} onNavigate={navigateToRecord} showPhoto={!reviewMode} />
 			)}
 
-			{/* 今日概览条：一行给「记了几条、都记了什么」，明细交给统计页。
-			    未登录不展示（示例数据没有真实 records，硬数会误导） */}
 			{isLoggedIn && currentBaby && !showFirstGuide && (
 				<TodayGlance
 					records={records}
 					ready={summaryMatches && summary !== null}
-					onOpenDay={openTodayDetail}
+					streakDays={summaryMatches ? streak?.current ?? null : null}
+					key={currentBaby.id}
+					onOpenDay={() => void trackEvent('today_glance_open')}
 				/>
 			)}
 
@@ -564,11 +622,11 @@ export default function Index() {
 				<FoodObserveCard babyId={currentBaby.id} refreshKey={vaccineRefreshKey} />
 			)}
 
-			<VaccineReminderCard
+			{isLoggedIn && <VaccineReminderCard
 				isLoggedIn={isLoggedIn}
 				babyId={currentBaby?.id}
 				refreshKey={vaccineRefreshKey}
-			/>
+			/>}
 
 			{/* 最近的瞬间：相册入口前置到首页 */}
 			{isLoggedIn && displayBaby && (

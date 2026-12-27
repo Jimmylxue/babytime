@@ -12,6 +12,10 @@ import { FeedingMethod, DiaperStatus } from '../entities/record.entity';
 
 // 编辑记录时不允许修改 babyId 和 type，其余字段均可选
 export class UpdateRecordDto {
+  @IsBoolean()
+  @IsOptional()
+  finishSleep?: boolean;
+
   @IsDateString()
   @IsOptional()
   startTime?: string;

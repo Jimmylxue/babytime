@@ -1,3 +1,4 @@
+import { guestEvent } from '../../utils/guestRecord'
 import { View, Text, Image } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
 import { useEffect, useRef, useState } from 'react'
@@ -77,6 +78,7 @@ export default function LoginPage() {
 				Taro.setStorageSync('token', data.token)
 				Taro.setStorageSync('userInfo', data.user)
 				useAuthStore.setState({ token: data.token, userInfo: data.user, isLoggedIn: true })
+				guestEvent('login')
 			}
 			await continueLogin()
 		} catch {

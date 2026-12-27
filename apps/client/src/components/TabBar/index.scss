@@ -1,3 +1,5 @@
+@use '../../styles/theme' as *;
+
 .tab-bar {
   position: fixed;
   bottom: 0;
@@ -29,11 +31,11 @@
     .tab-icon {
       transform: scale(1.15) translateY(-4px);
       opacity: 1;
-      color: #FFA5B4;
+      color: $primary;
     }
 
     .tab-text {
-      color: #FFA5B4;
+      color: $rose-text;
       font-weight: 700;
     }
   }
@@ -102,6 +104,6 @@
 
 .tab-text {
   font-size: var(--fs-22);
-  color: #A8A59E;
+  color: $caption;
   transition: color 0.3s;
 }

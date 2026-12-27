@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Baby } from '../baby/entities/baby.entity';
+import { ConflictException, Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, In, IsNull, Not, Repository } from 'typeorm';
 import { Record, RecordType } from './entities/record.entity';
@@ -53,7 +54,10 @@ export class RecordService {
     ];
   }
 
-  async create(userId: string, createRecordDto: CreateRecordDto) {
+  async create(userId: string, createRecordDto: CreateRecordDto, guestId?: string) {
+    if (guestId && ![RecordType.FEEDING, RecordType.SLEEP, RecordType.DIAPER].includes(createRecordDto.type)) {
+      throw new BadRequestException('不支持导入该类型');
+    }
     const imageUploadEnabled = await this.systemSettings.isEnabled(
       'record.imageUploadEnabled',
     );
@@ -93,7 +97,33 @@ export class RecordService {
         : null,
       actorUserId: userId,
     });
-    return this.recordRepository.save(record);
+    if (record.type === RecordType.SLEEP && !record.endTime && record.duration == null) {
+      if (guestId) throw new BadRequestException('请先结束睡眠再导入');
+      // 锁同一宝宝的档案，避免两位家人同时点入睡时产生两个计时。
+      return this.recordRepository.manager.transaction(async manager => {
+        await manager.findOneOrFail(Baby, { where: { id: record.babyId }, lock: { mode: 'pessimistic_write' } });
+        const active = await manager.findOneBy(Record, {
+          babyId: record.babyId, type: RecordType.SLEEP, endTime: IsNull(), duration: IsNull(),
+        });
+        if (active) throw new ConflictException('宝宝已在睡眠计时中');
+        return manager.save(record);
+      });
+    }
+    if (!guestId) return this.recordRepository.save(record);
+
+    // 游客记录的本地 UUID 同时是导入幂等键。只 INSERT，避免 save 在重试时更新已有记录。
+    record.id = guestId;
+    try {
+      await this.recordRepository.insert(record);
+    } catch (error) {
+      if (error?.code !== 'ER_DUP_ENTRY') throw error;
+      const existing = await this.recordRepository.findOneBy({ id: guestId });
+      if (!existing || existing.actorUserId !== userId || existing.babyId !== record.babyId ||
+          existing.type !== record.type) {
+        throw new ConflictException('该记录已归档，请核对原宝宝档案');
+      }
+    }
+    return { id: guestId, babyId: record.babyId };
   }
 
   async findAllByBaby(userId: string, babyId: string, date?: string) {
@@ -184,6 +214,23 @@ export class RecordService {
     if (reviewMode) delete updateRecordDto.diaperImage;
     const record = await this.findOne(id, userId);
     await this.babyService.assertCanWrite(record.babyId, userId);
+    const finishSleep = updateRecordDto.finishSleep;
+    delete updateRecordDto.finishSleep;
+    if (finishSleep) {
+      if (record.type !== RecordType.SLEEP || !updateRecordDto.endTime) {
+        throw new BadRequestException('请选择睡眠记录和起床时间');
+      }
+      const endTime = new Date(updateRecordDto.endTime);
+      const elapsed = endTime.getTime() - record.startTime.getTime();
+      if (elapsed <= 0 || elapsed > 86400000) throw new BadRequestException('请核对入睡和起床时间');
+      const duration = Math.max(1, Math.round(elapsed / 60000));
+      const result = await this.recordRepository.update(
+        { id, startTime: record.startTime, endTime: IsNull(), duration: IsNull() },
+        { endTime, duration },
+      );
+      if (!result.affected) throw new ConflictException('睡眠记录已变更，请刷新');
+      return { ...record, endTime, duration };
+    }
     if (updateRecordDto.startTime) {
       this.validateHeightWeightDate(record.type, updateRecordDto.startTime);
     }

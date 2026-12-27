@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  ParseUUIDPipe,
   Query,
   UseGuards,
   Request,
@@ -27,6 +28,16 @@ export class RecordController {
   async create(@Request() req, @Body() createRecordDto: CreateRecordDto) {
     const record = await this.recordService.create(req.user.id, createRecordDto);
     return record;
+  }
+
+  @Post('guest/:id')
+  @HttpCode(200)
+  async importGuest(
+    @Request() req,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: CreateRecordDto,
+  ) {
+    return this.recordService.create(req.user.id, dto, id);
   }
 
   @Get('baby/:babyId')

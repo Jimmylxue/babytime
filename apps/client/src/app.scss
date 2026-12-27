@@ -1,16 +1,5 @@
+@use './styles/theme' as *;
 @import "tailwindcss/utilities";
-
-// 新版设计变量：更优雅、简约的奶茶系/莫兰迪色系
-$primary: #FFA5B4; // 柔和的桃粉色
-$primary-light: #FFC4D0;
-$secondary: #8BCBFF; // 柔和的婴儿蓝
-$bg: #FFFAF9; // 偏暖的奶油白
-$card: #FFFFFF;
-$text: #2D2A2E; // 更柔和的深灰
-$text-secondary: #8E8B82; // 暖灰
-$border: #F0EDE6;
-$success: #82D0B4;
-$warning: #FFC570;
 
 /**
  * 全局字号变量（大字模式 / 老年模式）

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { View, Text, Image } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { CDN_ASSETS } from '../../../config/assets'
@@ -16,6 +17,7 @@ interface DisplayBaby {
 }
 
 interface BabyCardProps {
+	children?: ReactNode
 	isLoggedIn: boolean
 	/** 首屏宝宝数据是否已回来（区分「加载中」与「真的没有档案」） */
 	babyReady: boolean
@@ -27,8 +29,6 @@ interface BabyCardProps {
 	temperature: { temperature: number } | null
 	tempFeverClass: string
 	tempTimeText: string
-	/** 连续记录天数；未登录 / 无宝宝 / 数据未到时为 null */
-	streakDays?: number | null
 	listFailed: boolean
 	onRetry: () => void
 	onGhostRecord: (type: string, metric: string) => void
@@ -36,6 +36,7 @@ interface BabyCardProps {
 
 // 宝宝档案区：骨架屏 / 未建档空状态 / 宝宝卡 三分支
 export default function BabyCard({
+	children,
 	isLoggedIn,
 	babyReady,
 	currentBaby,
@@ -45,7 +46,6 @@ export default function BabyCard({
 	temperature,
 	tempFeverClass,
 	tempTimeText,
-	streakDays,
 	listFailed,
 	onRetry,
 	onGhostRecord,
@@ -127,14 +127,6 @@ export default function BabyCard({
 							? `${displayAge.months}个月 ${displayAge.days}天`
 							: '添加宝宝档案后开始记录'}
 					</Text>
-					{/* 连续记录徽章：只在真的连续 ≥2 天时出现，第 1 天不给压力 */}
-					{typeof streakDays === 'number' && streakDays >= 2 && (
-						<View className="baby-streak">
-							<Text className="baby-streak-text">
-								连续记录 {streakDays} 天
-							</Text>
-						</View>
-					)}
 					{temperature && (
 						<Text className={`baby-temp-inline${tempFeverClass}`}>
 							体温 {temperature.temperature}°C · {tempTimeText}
@@ -179,6 +171,7 @@ export default function BabyCard({
 					)}
 				</View>
 			</View>
+			{children}
 		</View>
 	)
 }

@@ -71,13 +71,14 @@ export function getRecordMainText(
 		if (item.feedingMethod === 'mixed') {
 			return `混合 · 母乳${item.breastAmount || 0}ml + 奶粉${item.formulaAmount || 0}ml`
 		}
-		const method = feedingMethodLabel[item.feedingMethod] || item.feedingMethod
+		const method = feedingMethodLabel[item.feedingMethod] || item.feedingMethod || '喂奶'
 		return `${method}${item.amount ? ` ${item.amount}ml` : ''}`
 	}
 	if (type === 'diaper') {
 		return diaperStatusLabel[item.diaperStatus] || item.diaperStatus
 	}
 	if (type === 'sleep') {
+		if (!item.endTime && item.duration == null) return '正在睡觉'
 		return `睡了 ${formatDurationLong(item.duration || 0)}`
 	}
 	if (type === 'height_weight') {

@@ -40,11 +40,12 @@ export function buildHandoff({
 	}
 
 	const feedingMinutes = minutesSince(summary?.lastFeedingAt)
-	const awakeMinutes = minutesSince(summary?.lastSleepEndAt)
+	const awakeMinutes = summary?.activeSleep ? null : minutesSince(summary?.lastSleepEndAt)
 	const diaperMinutes = minutesSince(summary?.lastDiaperAt)
 	const medicineMinutes = minutesSince(summary?.lastMedicineAt)
 
-	const statusValue =
+	const asleep = minutesSince(summary?.activeSleep?.startTime)
+	const statusValue = asleep != null ? `正在睡觉，已睡 ${formatDuration(asleep)}` :
 		awakeMinutes == null ? '还没有睡眠记录' : `醒着，已醒 ${formatDuration(awakeMinutes)}`
 
 	const feedingAmount =
@@ -117,7 +118,7 @@ export function buildHandoff({
 				}`
 			: statusValue
 	const shareTitle = `宝宝交接：${shareHeadline}${
-		awakeMinutes != null ? `，已醒 ${formatDuration(awakeMinutes)}` : ''
+		feedingMinutes != null && (asleep != null || awakeMinutes != null) ? `，${statusValue}` : ''
 	}`
 
 	return { rows, text, shareTitle }

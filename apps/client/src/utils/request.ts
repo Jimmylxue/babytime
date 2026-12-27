@@ -186,6 +186,8 @@ export const babyApi = {
 
 // 记录相关 API
 export const recordApi = {
+	importGuest: (id: string, data: object) =>
+		request<{ id: string; babyId: string }>({ url: `/record/guest/${id}`, method: 'POST', data }),
 	create: (data: any) => request<any>({ url: '/record', method: 'POST', data }),
 	update: (id: string, data: any) =>
 		request<any>({ url: `/record/${id}`, method: 'PUT', data }),

@@ -1,7 +1,9 @@
+@use '../../styles/theme' as *;
+
 // 应用 tab：一行四个的宫格入口，新应用追加进数组即可自动换行
 .tools-page {
   min-height: 100vh;
-  background: linear-gradient(180deg, #FBF5F8 0%, #FDF8FA 42%, #FDFDFD 100%);
+  background: $bg;
   padding: 28px 24px calc(150px + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }

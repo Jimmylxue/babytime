@@ -1,23 +1,22 @@
-// 「我的」页：按 UI 稿 1:1 还原
-// 粉白渐变页底 + 资料卡（右缘小猪插画）+ 分组标签（彩色小图标）+ 白卡行列表
-// 导航栏用系统默认（胶囊保持原生），标题与底色在 index.config.ts
+@use '../../styles/theme' as *;
+
+// 资料卡右侧保留小猪插画，页面底色与原生导航一致。
 .mine-page {
   min-height: 100vh;
-  background: linear-gradient(180deg, #FBF5F8 0%, #FDF8FA 42%, #FDFDFD 100%);
+  background: $bg;
   padding: 24px 32px calc(160px + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
-// 资料卡：奶油白→粉渐变，右缘小猪被卡片圆角裁切（multiply 键控白底）
+// 小猪插画通过 multiply 融入资料卡底色。
 .profile-card {
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   min-height: 210px;
-  border-radius: 40px;
-  background: linear-gradient(100deg, #FDF8F5 0%, #FDF6F6 55%, #FCF1F3 100%);
-  box-shadow: 0 12px 30px rgba(230, 170, 160, 0.1);
+  border-radius: 28px;
+  background: $blush;
   animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   flex-wrap: wrap;
   padding: 0 20px;
@@ -176,7 +175,7 @@
   }
 
   &:active {
-    background: #FFFAF9;
+    background: $bg;
   }
 }
 
@@ -406,7 +405,7 @@
 .sheet-handle {
   width: 48px;
   height: 6px;
-  background: #F0EDE6;
+  background: $border;
   border-radius: 3px;
   margin: 16px auto 0;
 }
@@ -762,7 +761,7 @@
   transition: background 0.25s ease;
 
   &.on {
-    background: #FFA5B4;
+    background: $primary;
   }
 }
 

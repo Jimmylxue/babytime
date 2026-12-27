@@ -51,6 +51,7 @@ export interface TodaySummary {
   outdoorCount: number;
   lastFeedingAt?: string | null;
   lastFeedingAmount?: number | null;
+  activeSleep?: { id: string; startTime: string } | null;
   lastSleepAt?: string | null;
   lastSleepEndAt?: string | null;
   lastDiaperAt?: string | null;
