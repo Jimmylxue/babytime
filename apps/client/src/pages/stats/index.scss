@@ -46,79 +46,39 @@
   }
 }
 
-// 上周成长周报入口
+// 上周周报作为小结的延伸，保留独立日期，避免与滚动七天混淆。
 .weekly-entry {
 	display: flex;
 	align-items: center;
 	gap: 16px;
-	margin-bottom: 24px;
-	padding: 22px 26px;
-	border-radius: 30px;
-	background:
-		radial-gradient(circle at 92% 10%, rgba(255, 255, 255, 0.9), transparent 36%),
-		linear-gradient(135deg, #ffe5eb 0%, #fff1f4 55%, #f7f1ff 100%);
-	border: 1px solid rgba(255, 255, 255, 0.9);
-	box-shadow: 0 10px 24px rgba(230, 150, 166, 0.1);
+	margin-top: 20px;
+	padding: 20px 0 0;
+	border-top: 1px solid rgba(219, 187, 175, 0.35);
 }
 
 .weekly-entry-icon-wrap {
-	width: 78px;
-	height: 78px;
-	border-radius: 24px;
-	background: rgba(255, 255, 255, 0.8);
+	width: 68px;
+	height: 68px;
+	border-radius: 20px;
+	background: #ffebe6;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
 }
 
-.weekly-entry-icon {
-	width: 42px;
-	height: 42px;
-}
-
-.weekly-entry-copy {
-	flex: 1;
-	min-width: 0;
-}
-
-.weekly-entry-title-row {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.weekly-entry-title {
-	font-size: var(--fs-29);
-	font-weight: 700;
-	color: #33272b;
-}
-
-.weekly-entry-tag {
-	padding: 2px 10px;
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.75);
-	font-size: var(--fs-18);
-	font-weight: 600;
-	color: #e5546e;
-}
-
+.weekly-entry-icon { width: 38px; height: 38px; }
+.weekly-entry-copy { flex: 1; min-width: 0; }
+.weekly-entry-title-row { display: flex; align-items: center; }
+.weekly-entry-title { font-size: var(--fs-26); font-weight: 600; color: #75534d; }
 .weekly-entry-range {
 	display: block;
 	margin-top: 5px;
 	font-size: var(--fs-21);
-	color: #9c7f89;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	color: #a58e87;
+	line-height: 1.4;
 }
-
-.weekly-entry-arrow {
-	font-size: var(--fs-42);
-	color: #c9a9b3;
-	line-height: 1;
-	flex-shrink: 0;
-}
+.weekly-entry-arrow { font-size: var(--fs-36); color: #d6a99e; line-height: 1; flex-shrink: 0; }
 
 // 类型切换 Tab：单行展示，身高和体重作为独立项并列。
 .type-tabs {
@@ -1511,3 +1471,27 @@
     font-weight: 500;
   }
 }
+
+// 近七天小结：沿用首页柔和的奶油色与圆润插画。
+.insight-card {
+  margin-bottom: 24px;
+  padding: 30px;
+  border: 1px solid #fff;
+  border-radius: 32px;
+  background: linear-gradient(145deg, #fff5ed 0%, #fffaf7 55%, #fff1f4 100%);
+  box-shadow: 0 10px 30px rgba(191, 143, 127, 0.1);
+}
+.insight-header { display: flex; align-items: center; justify-content: space-between; }
+.insight-copy { display: flex; flex-direction: column; gap: 8px; }
+.insight-eyebrow { color: #d28d83; font-size: var(--fs-22); letter-spacing: 2px; }
+.insight-title { color: #463431; font-size: var(--fs-36); font-weight: 700; }
+.insight-range { color: #a3938d; font-size: var(--fs-22); }
+.insight-illustration { position: relative; width: 112px; height: 112px; border-radius: 40px; background: #ffe5dc; display: flex; align-items: center; justify-content: center; transform: rotate(8deg); }
+.insight-baby { width: 76px; height: 76px; }
+.insight-sparkle { position: absolute; right: -8px; top: -10px; color: #edb765; font-size: var(--fs-28); }
+.insight-body { margin-top: 24px; padding: 20px 22px; border-radius: 24px; background: rgba(255, 255, 255, 0.78); }
+.insight-line { display: flex; align-items: flex-start; gap: 14px; color: #655550; font-size: var(--fs-26); line-height: 1.65; }
+.insight-line + .insight-line { margin-top: 12px; }
+.insight-dot { width: 10px; height: 10px; margin-top: 16px; border-radius: 50%; background: #f3a395; flex-shrink: 0; }
+.insight-loading { color: #a3938d; font-size: var(--fs-26); }
+.insight-note { display: block; margin-top: 18px; color: #a99891; font-size: var(--fs-22); line-height: 1.6; }

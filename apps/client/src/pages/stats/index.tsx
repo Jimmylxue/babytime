@@ -10,6 +10,7 @@ import {
 	HeightWeightTrendPoint,
 	DetailRecord,
 	DetailSummary,
+	DailyStat,
 } from '../../stores/recordStore'
 import { formatDate } from '../../utils/date'
 import { formatMeasurement } from '../../utils/format'
@@ -22,6 +23,8 @@ import { ChartPosterOptions, deliverChartPoster } from '../../utils/chartExport'
 import { fetchPosterQrCode } from '../../utils/posterQr'
 import { buildGrowthSeries, shiftDate } from './utils'
 import { getLastCompleteWeek } from '../../utils/weeklyReportRange'
+import { buildWeeklyInsights } from './weeklyInsights'
+import babySmileIcon from '../../assets/icons/baby-smile.svg'
 import calendarHeartIcon from '../../assets/icons/calendar-heart.svg'
 import GrowthHeroCard from './components/GrowthHeroCard'
 import DateNav from './components/DateNav'
@@ -47,6 +50,21 @@ export default function StatsPage() {
 		fetchDetailSummary,
 		deleteRecord,
 	} = useRecordStore()
+	const [insightData, setInsightData] = useState<{ babyId: string; stats: DailyStat[]; sleeps: DetailRecord[] } | null>(null)
+	const [insightError, setInsightError] = useState(false)
+	const insightRequest = useRef(0)
+	const loadInsights = async (babyId: string) => {
+		const requestId = ++insightRequest.current
+		setInsightData(null)
+		setInsightError(false)
+		try {
+			const [stats, first] = await Promise.all([recordApi.getStats(babyId, 15), recordApi.getDetail(babyId, 'sleep', { days: 15, pageSize: 50 })])
+			const pages = await Promise.all(Array.from({ length: Math.max(0, first.data.totalPages - 1) }, (_, i) => recordApi.getDetail(babyId, 'sleep', { days: 15, pageSize: 50, page: i + 2 })))
+			if (requestId === insightRequest.current) setInsightData({ babyId, stats: stats.data.dailyStats || [], sleeps: [first, ...pages].flatMap(page => page.data.items) })
+		} catch {
+			if (requestId === insightRequest.current) setInsightError(true)
+		}
+	}
 	const [days, setDays] = useState(7)
 	const [activeType, setActiveType] = useState('feeding')
 	// 身高/体重为独立入口，metric 记录当前选中项；非身高体重类型时为 null
@@ -111,10 +129,16 @@ export default function StatsPage() {
 				const baby = useBabyStore.getState().currentBaby
 				if (baby) {
 					fetchStats(baby.id, days)
+					loadInsights(baby.id)
 					loadDayDetail(baby.id, activeType, selectedDate)
 				}
 			})
 	})
+
+	useEffect(() => {
+		if (isLoggedIn && currentBaby) loadInsights(currentBaby.id)
+		else { insightRequest.current++; setInsightData(null); setInsightError(false) }
+	}, [isLoggedIn, currentBaby?.id])
 
 	useEffect(() => {
 		if (isLoggedIn && currentBaby && activeType !== 'vaccine') {
@@ -171,7 +195,7 @@ export default function StatsPage() {
 				const result = await Taro.showModal({ title: '删除记录', content: '确定要删除这条记录吗？' })
 				if (!result.confirm) return
 				await deleteRecord(item.id, babyId)
-				await Promise.all([fetchStats(babyId, days), loadDayDetail(babyId, type, selectedDate)])
+				await Promise.all([fetchStats(babyId, days), loadDayDetail(babyId, type, selectedDate), loadInsights(babyId)])
 				Taro.showToast({ title: '已删除', icon: 'success' })
 			}
 		} catch {
@@ -290,6 +314,7 @@ export default function StatsPage() {
 			)
 		: null
 
+	const insights = insightData && insightData.babyId === currentBaby?.id ? buildWeeklyInsights(insightData.stats, insightData.sleeps, new Date()) : null
 	const lastWeek = getLastCompleteWeek()
 
 	// 各图表卡片共用的海报上下文
@@ -330,25 +355,31 @@ export default function StatsPage() {
 				</View>
 			)}
 
-			{/* 上周成长周报入口：只在有登录态和宝宝时展示 */}
 			{isLoggedIn && currentBaby && (
-				<View
-					className="weekly-entry"
-					onClick={() => Taro.navigateTo({ url: '/pages/weekly-report/index' })}
-				>
-					<View className="weekly-entry-icon-wrap">
-						<Image className="weekly-entry-icon" src={calendarHeartIcon} />
+				<View className="insight-card">
+					<View className="insight-header">
+						<View className="insight-copy"><Text className="insight-eyebrow">一点一滴，都是成长</Text><Text className="insight-title">宝宝最近 7 天</Text><Text className="insight-range">{insights ? `${insights.range} · 不含今天` : '截至昨天的完整 7 天'}</Text></View>
+						<View className="insight-illustration"><Image className="insight-baby" src={babySmileIcon} /><Text className="insight-sparkle">✦</Text></View>
 					</View>
-					<View className="weekly-entry-copy">
-						<View className="weekly-entry-title-row">
-							<Text className="weekly-entry-title">成长周报</Text>
-							<Text className="weekly-entry-tag">上周</Text>
+					<View className="insight-body">
+						{insights ? insights.lines.map((line, index) => <View className="insight-line" key={index}><View className="insight-dot" /><Text>{line}</Text></View>) : <Text className="insight-loading">{insightError ? '总结暂时加载失败，请稍后再试。' : '正在整理最近的记录…'}</Text>}
+					</View>
+					<Text className="insight-note">睡眠按入睡日归属；漏记会影响结果。仅供日常参考，不作为医疗判断。</Text>
+					<View
+						className="weekly-entry"
+						onClick={() => Taro.navigateTo({ url: '/pages/weekly-report/index' })}
+					>
+						<View className="weekly-entry-icon-wrap">
+							<Image className="weekly-entry-icon" src={calendarHeartIcon} />
 						</View>
-						<Text className="weekly-entry-range">
-							{lastWeek.label} · 记录、成长、里程碑和照片
-						</Text>
+						<View className="weekly-entry-copy">
+							<View className="weekly-entry-title-row">
+								<Text className="weekly-entry-title">看看上周成长周报</Text>
+							</View>
+							<Text className="weekly-entry-range">{lastWeek.label} · 记录、成长与照片</Text>
+						</View>
+						<Text className="weekly-entry-arrow">›</Text>
 					</View>
-					<Text className="weekly-entry-arrow">›</Text>
 				</View>
 			)}
 
