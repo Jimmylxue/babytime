@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Avatar, Card, Input, Select, Table } from 'antd';
+import { Avatar, Card, Input, Select, Table, Typography } from 'antd';
 import { Link, useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { apiGet } from '../api/client';
@@ -7,7 +7,7 @@ import { GENDER_LABELS, formatAge } from '../constants';
 import type { BabyListItem } from '../types';
 
 const SORT_OPTIONS = [
-	{ label: '按最近活跃', value: 'active' },
+	{ label: '按最近记录', value: 'active' },
 	{ label: '按记录数', value: 'records' },
 	{ label: '按创建时间', value: 'created' },
 ];
@@ -60,33 +60,54 @@ export default function Babies() {
 		{
 			title: '宝宝',
 			dataIndex: 'name',
-			width: 180,
+			width: 148,
 			render: (_: string, record: BabyListItem) => (
 				<Link to={`/babies/${record.id}`}>
 					<div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
 						<Avatar src={record.avatar || undefined}>{(record.name || '宝')[0]}</Avatar>
-						<span style={{ color: 'inherit' }}>{record.name}</span>
+						<div>
+							<div>{record.name}</div>
+							<ShortId id={record.id} />
+						</div>
 					</div>
 				</Link>
 			),
 		},
-		{ title: '性别', dataIndex: 'gender', width: 90, render: (v: string) => GENDER_LABELS[v] ?? v },
-		{ title: '月龄', dataIndex: 'birthday', width: 110, render: (v: string) => formatAge(v) },
 		{
 			title: '家长',
 			dataIndex: 'parent',
-			width: 160,
+			width: 121,
 			render: (parent: BabyListItem['parent']) => parent?.id
-				? <Link to={`/users/${encodeURIComponent(parent.id)}`}>{parent.nickname || '微信用户'}</Link>
+				? <Link to={`/users/${encodeURIComponent(parent.id)}`}>
+					<div>{parent.nickname || '微信用户'}</div>
+					<ShortId id={parent.id} />
+				</Link>
 				: '-',
 		},
-		{ title: '家庭成员', dataIndex: 'familyCount', width: 100, align: 'center' as const },
-		{ title: '记录数', dataIndex: 'recordCount', width: 90, align: 'center' as const },
-		{ title: '照片数', dataIndex: 'photoCount', width: 90, align: 'center' as const },
 		{
-			title: '最近活跃',
-			dataIndex: 'lastRecordAt',
+			title: '性别/月龄',
+			dataIndex: 'gender',
+			width: 96,
+			render: (gender: string, record: BabyListItem) => (
+				<>
+					<div>{GENDER_LABELS[gender] ?? gender}</div>
+					<Typography.Text type="secondary">{formatAge(record.birthday)}</Typography.Text>
+				</>
+			),
+		},
+		{ title: '家庭成员', dataIndex: 'familyCount', width: 96, align: 'center' as const },
+		{ title: '记录数', dataIndex: 'recordCount', width: 80, align: 'center' as const },
+		{ title: '照片数', dataIndex: 'photoCount', width: 80, align: 'center' as const },
+		{
+			title: '建档时间',
+			dataIndex: 'createdAt',
 			width: 170,
+			render: (v: string) => dayjs(v).format('YYYY-MM-DD HH:mm:ss'),
+		},
+		{
+			title: '最近记录时间',
+			dataIndex: 'lastRecordAt',
+			width: 189,
 			render: (v: string | null) =>
 				v ? (
 					<span>
@@ -130,13 +151,14 @@ export default function Babies() {
 				rowKey="id"
 				columns={columns}
 				dataSource={list}
+				scroll={{ x: 980 }}
 				loading={loading}
 				pagination={{
 					current: page,
 					pageSize,
 					total,
 					showSizeChanger: true,
-					showTotal: (t) => `共 ${t} 位宝宝`,
+					showTotal: (t) => `共 ${t} 份档案`,
 					onChange: (nextPage, nextPageSize) => {
 						setPage(nextPage);
 						setPageSize(nextPageSize);
@@ -145,6 +167,10 @@ export default function Babies() {
 			/>
 		</Card>
 	);
+}
+
+function ShortId({ id }: { id: string }) {
+	return <Typography.Text type="secondary" title={id} style={{ fontSize: 12 }}>ID {id.slice(0, 8)}</Typography.Text>;
 }
 
 function TagQuiet({ days }: { days: number }) {

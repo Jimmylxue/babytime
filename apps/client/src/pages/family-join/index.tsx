@@ -1,6 +1,6 @@
-import { View, Text, Image, Button } from '@tarojs/components'
+import { View, Text, Image, Button, Input } from '@tarojs/components'
 import Taro, { useDidShow, useShareAppMessage, useRouter } from '@tarojs/taro'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { familyApi } from '../../utils/request'
 import { getSystemConfig } from '../../utils/systemConfig'
@@ -11,21 +11,24 @@ import PageLoading from '../../components/PageLoading'
 import './index.scss'
 
 /**
- * 家庭邀请落地页：家人点分享卡片进入
+ * 家庭邀请落地页：从首次建档输入邀请码，或点分享卡片进入
  * 流程：未登录 → 去登录（带回流参数）→ 查邀请信息 → 确认加入 → 回首页
  */
 export default function FamilyJoinPage() {
   const seniorMode = useSeniorMode()
   const router = useRouter()
   const inviteCode = router.params.invite || ''
+  const [inputCode, setInputCode] = useState('')
 
   const { isLoggedIn } = useAuthStore()
   // 一键提审模式：家庭共享整块关闭，邀请落地页也不再允许加入。
   // 默认按关闭处理，配置确认不是提审模式后才展示邀请内容
   const [reviewMode, setReviewMode] = useState(true)
+  const [shareEnabled, setShareEnabled] = useState(false)
   const [configReady, setConfigReady] = useState(false)
   const [loading, setLoading] = useState(false)
   const [joining, setJoining] = useState(false)
+  const joiningRef = useRef(false)
   const [info, setInfo] = useState<{
     valid: boolean
     reason: 'invalid' | 'expired' | 'own' | 'already_member' | 'bound_other' | 'full' | null
@@ -52,6 +55,8 @@ export default function FamilyJoinPage() {
           return
         }
         void Taro.setNavigationBarTitle({ title: '加入家庭' })
+        setShareEnabled(config.shareEnabled)
+        if (!inviteCode || !config.shareEnabled) Taro.hideShareMenu()
         if (isLoggedIn && inviteCode) fetchInviteInfo()
       })
       .catch(() => {
@@ -85,20 +90,28 @@ export default function FamilyJoinPage() {
     Taro.switchTab({ url: '/pages/index/index' })
   }
 
+  const previewInvite = () => {
+    const code = inputCode.trim().toUpperCase()
+    if (!/^[A-Z0-9]{8}$/.test(code)) {
+      Taro.showToast({ title: '请输入 8 位邀请码', icon: 'none' })
+      return
+    }
+    // 复用邀请卡确认页，返回可修改邀请码，输入阶段不创建档案或绑定家庭。
+    void Taro.navigateTo({ url: `/pages/family-join/index?invite=${code}` })
+  }
+
   const handleJoin = async () => {
-    if (joining || reviewMode) return
+    if (joiningRef.current || reviewMode || !info?.valid) return
+    joiningRef.current = true
     setJoining(true)
     try {
       await familyApi.acceptInvite(inviteCode)
+      await Taro.switchTab({ url: '/pages/index/index' })
       Taro.showToast({ title: '加入成功', icon: 'success' })
-      setTimeout(() => {
-        Taro.switchTab({ url: '/pages/index/index' })
-      }, 1200)
     } catch (error) {
+      joiningRef.current = false
       setJoining(false)
       fetchInviteInfo()
-    } finally {
-      setJoining(false)
     }
   }
 
@@ -122,6 +135,27 @@ export default function FamilyJoinPage() {
       return (
         <View className="fj-state">
           <Text className="fj-state-desc">正在获取邀请信息...</Text>
+        </View>
+      )
+    }
+
+    if (!inviteCode && router.params.from === 'profile') {
+      return (
+        <View className="fj-state">
+          <Text className="fj-state-title">和家人一起记录</Text>
+          <Text className="fj-state-desc">
+            请家人打开「我的 → 家庭成员」，复制宝宝的邀请码发给你。加入后就能共用已有档案。
+          </Text>
+          <Input
+            className="fj-code"
+            placeholder="输入 8 位邀请码"
+            value={inputCode}
+            onInput={e => setInputCode(e.detail.value)}
+            onConfirm={previewInvite}
+          />
+          <View className="fj-primary-btn" onClick={previewInvite}>
+            <Text className="fj-primary-btn-text">查看邀请</Text>
+          </View>
         </View>
       )
     }
@@ -221,7 +255,7 @@ export default function FamilyJoinPage() {
     <View className={`fj-page${seniorMode ? ' senior-mode' : ''}`}>
       {renderBody()}
       {/* 仅供微信里长按转发用，正常界面不展示分享按钮；提审模式不提供转发 */}
-      {!reviewMode && isLoggedIn && info?.valid && (
+      {shareEnabled && isLoggedIn && info?.valid && (
         <Button
           className="fj-share-fallback"
           openType="share"

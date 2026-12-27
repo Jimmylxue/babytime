@@ -6,6 +6,7 @@ import { babyApi, recordApi, trackEvent } from '../../utils/request';
 import { chooseAndUploadImage } from '../../utils/upload';
 import { formatDate } from '../../utils/date';
 import { recordIntent, recordUrl } from '../../utils/onboarding';
+import { getSystemConfig } from '../../utils/systemConfig';
 import { CDN_ASSETS } from '../../config/assets';
 const editIllustration = CDN_ASSETS.editIllustration;
 const avatarBoy = CDN_ASSETS.avatarBoy;
@@ -35,6 +36,8 @@ export default function BabyEditPage() {
   const initialized = useRef(false);
   const started = useRef(false);
   const { addBaby, updateBaby, babies } = useBabyStore();
+  const firstProfile = !isEdit && !babies.length;
+  const [familyAvailable, setFamilyAvailable] = useState(false);
 
   const [name, setName] = useState('');
   const [gender, setGender] = useState<'male' | 'female' | ''>('');
@@ -83,6 +86,9 @@ export default function BabyEditPage() {
   const yesterday = formatDate(previous);
 
   useDidShow(() => {
+    if (firstProfile) {
+      void getSystemConfig().then(config => setFamilyAvailable(!config.reviewMode));
+    }
     // 选照片也会触发 onShow，不覆盖尚未保存的表单。
     if (initialized.current) return;
     initialized.current = true;
@@ -257,6 +263,20 @@ export default function BabyEditPage() {
         </View>
         <Image className="edit-illustration" src={editIllustration} mode="aspectFit" />
       </View>
+
+      {firstProfile && familyAvailable && (
+        <View
+          className="profile-expand"
+          onClick={() => {
+            if (!submittingRef.current && !createdRef.current) {
+              void Taro.navigateTo({ url: '/pages/family-join/index?from=profile' });
+            }
+          }}
+        >
+          <Text>家人已建档？无需重复创建</Text>
+          <Text className="profile-expand-action">输入邀请码 ›</Text>
+        </View>
+      )}
 
       <View className="edit-card profile-main">
         <View id="field-birthday" className="profile-field">
@@ -455,7 +475,7 @@ export default function BabyEditPage() {
               : '保存并开始记录'}
           </Text>
         </View>
-        {!isEdit && !babies.length && (
+        {firstProfile && (
           <View className="profile-later" onClick={handleBack}>
             暂不建档，先逛逛
           </View>

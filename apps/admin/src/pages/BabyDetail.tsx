@@ -121,6 +121,9 @@ export default function BabyDetailPage() {
 					</div>
 				</div>
 				<Descriptions column={{ xs: 1, sm: 2, md: 4 }} size="small">
+					<Descriptions.Item label="档案 ID" span={2}>
+						<Typography.Text copyable style={{ wordBreak: 'break-all' }}>{baby.id}</Typography.Text>
+					</Descriptions.Item>
 					<Descriptions.Item label="出生日期">
 						{baby.birthday ? dayjs(baby.birthday).format('YYYY-MM-DD') : '-'}
 					</Descriptions.Item>
@@ -133,7 +136,7 @@ export default function BabyDetailPage() {
 					<Descriptions.Item label="最近记录">
 						{stats.lastRecordAt ? dayjs(stats.lastRecordAt).format('YYYY-MM-DD HH:mm') : '-'}
 					</Descriptions.Item>
-					<Descriptions.Item label="建档时间">{dayjs(baby.createdAt).format('YYYY-MM-DD')}</Descriptions.Item>
+					<Descriptions.Item label="建档时间">{dayjs(baby.createdAt).format('YYYY-MM-DD HH:mm:ss')}</Descriptions.Item>
 				</Descriptions>
 			</Card>
 
