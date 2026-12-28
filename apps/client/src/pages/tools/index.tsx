@@ -11,7 +11,7 @@ import TabBar from '../../components/TabBar'
 import TipsSheet from '../index/components/TipsSheet'
 // 发现页图标全部改为自绘 SVG（24×24 / 线宽 1.7 / 圆角端点），
 // 与记录页 grid 图标同一套视觉语言；emoji 在不同机型渲染差异太大。
-import toolAgeIcon from '../../assets/tool-icons/tool-age.svg'
+import { ageTool, dailyTools } from '../tool/catalog'
 import toolVaccineTableIcon from '../../assets/tool-icons/tool-vaccine-table.svg'
 import toolCatchupIcon from '../../assets/tool-icons/tool-catchup.svg'
 import toolMilkIcon from '../../assets/tool-icons/tool-milk.svg'
@@ -41,13 +41,7 @@ interface ToolItem {
 }
 
 const tools: ToolItem[] = [
-	{
-		key: 'age_calc',
-		iconSrc: toolAgeIcon,
-		title: '月龄计算器',
-		tint: 'pink',
-		path: '/pages/tool/age-calc/index',
-	},
+	ageTool,
 	{
 		key: 'vaccine_table',
 		iconSrc: toolVaccineTableIcon,
@@ -69,6 +63,7 @@ const tools: ToolItem[] = [
 		tint: 'cream',
 		path: '/pages/tool/milk-calc/index',
 	},
+	...Object.values(dailyTools),
 	{
 		key: 'milestone',
 		iconSrc: toolMilestoneIcon,
@@ -229,7 +224,7 @@ export default function ToolsPage() {
 							</View>
 							{tool.badge && (
 								<View className="tool-badge">
-									<Text>{tool.badge}</Text>
+									<Text className="tool-badge-label">{tool.badge}</Text>
 								</View>
 							)}
 						</View>

@@ -1,6 +1,6 @@
 import { usePageSharing } from '../../../utils/usePageSharing'
 import { View, Text } from '@tarojs/components'
-import Taro, { useDidShow, useShareAppMessage } from '@tarojs/taro'
+import { useDidShow, useShareAppMessage } from '@tarojs/taro'
 import { useAuthStore } from '../../../stores/authStore'
 import { useBabyStore } from '../../../stores/babyStore'
 import {
@@ -10,7 +10,7 @@ import {
 } from '@baby-time/shared'
 import { calculateAge } from '../../../utils/date'
 import { trackEvent } from '../../../utils/request'
-import { needLogin } from '../../../utils/needLogin'
+import { useToolEntry } from '../../../utils/toolEntry'
 import { useSeniorMode } from '../../../stores/settingsStore'
 import './index.scss'
 
@@ -28,6 +28,7 @@ VACCINE_SCHEDULE.forEach(item => {
 export default function VaccineTablePage() {
 	usePageSharing('timeline')
 	const seniorMode = useSeniorMode()
+	const openTool = useToolEntry()
 	const { isLoggedIn } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 
@@ -39,7 +40,7 @@ export default function VaccineTablePage() {
 	})
 
 	useShareAppMessage(() => ({
-		title: '宝宝疫苗接种时间表 · 育娃手记',
+		title: '宝宝疫苗接种时间表 · 按月龄查看接种安排',
 		path: '/pages/tool/vaccine-table/index',
 	}))
 
@@ -48,14 +49,6 @@ export default function VaccineTablePage() {
 		isLoggedIn && currentBaby?.birthday
 			? getCurrentVaccineStage(calculateAge(currentBaby.birthday).months)[0]?.ageMonths
 			: undefined
-
-	const goTimeline = () => {
-		if (!isLoggedIn) {
-			needLogin()
-			return
-		}
-		Taro.navigateTo({ url: '/pages/vaccine-timeline/index' })
-	}
 
 	return (
 		<View className={`vtable-page${seniorMode ? ' senior-mode' : ''}`}>
@@ -100,7 +93,7 @@ export default function VaccineTablePage() {
 				})}
 			</View>
 
-			<View className="vtable-cta" onClick={goTimeline}>
+			<View className="vtable-cta" onClick={() => void openTool('vaccine_timeline')}>
 				<View className="vtable-cta-body">
 					<Text className="vtable-cta-title">查看宝宝的疫苗时间轴</Text>
 					<Text className="vtable-cta-sub">

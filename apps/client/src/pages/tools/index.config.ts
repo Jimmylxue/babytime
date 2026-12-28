@@ -1,5 +1,5 @@
 export default definePageConfig({
-	navigationTitleText: '应用中心',
+	navigationBarTitleText: '发现',
 	navigationBarTextStyle: 'black',
 	enableShareAppMessage: true,
 	enableShareTimeline: true,

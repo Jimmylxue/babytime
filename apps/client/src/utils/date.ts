@@ -13,6 +13,20 @@ function toLocalDate(value: string | Date): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+// 整月纪念日以出生日期为锚点，目标月没有这一天时取月底。
+export function addMonthsClamped(date: Date, months: number): Date {
+  const year = date.getFullYear();
+  const month = date.getMonth() + months;
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  return new Date(year, month, Math.min(date.getDate(), lastDay));
+}
+
+// 只比较本地日历日期，跨夏令时也按整天计算。
+export function calendarDaysBetween(start: Date, end: Date): number {
+  const day = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return (day(end) - day(start)) / 86400000;
+}
+
 /**
  * 计算宝宝在某一天的月龄和天数（里程碑按打卡当天算，不是按今天）
  */
@@ -33,19 +47,9 @@ export function calculateAgeAt(
   let months = (today.getFullYear() - birthDate.getFullYear()) * 12;
   months += today.getMonth() - birthDate.getMonth();
 
-  // 如果还没到出生日，减一个月
-  if (today.getDate() < birthDate.getDate()) {
-    months--;
-  }
-
-  // 计算剩余天数
-  const lastMonthDate = new Date(today.getFullYear(), today.getMonth() - (today.getDate() < birthDate.getDate() ? 1 : 0), birthDate.getDate());
-  const days = Math.floor((today.getTime() - lastMonthDate.getTime()) / (1000 * 60 * 60 * 24));
-
-  return {
-    months: Math.max(0, months),
-    days: Math.max(0, days),
-  };
+  if (addMonthsClamped(birthDate, months) > today) months--;
+  const days = calendarDaysBetween(addMonthsClamped(birthDate, months), today);
+  return { months, days };
 }
 
 /**

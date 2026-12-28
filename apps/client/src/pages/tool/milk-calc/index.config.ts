@@ -1,5 +1,5 @@
 export default definePageConfig({
-	navigationTitleText: '宝宝奶量估算器',
+	navigationBarTitleText: '宝宝奶量估算器',
 	navigationBarBackgroundColor: '#FBF5F8',
 	navigationBarTextStyle: 'black',
 	enableShareAppMessage: true,

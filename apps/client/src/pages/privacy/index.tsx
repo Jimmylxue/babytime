@@ -8,7 +8,7 @@ export default function PrivacyPage() {
 		<View className={`privacy-page${seniorMode ? ' senior-mode' : ''}`}>
 			<View className="privacy-header">
 				<Text className="privacy-title">《育娃手记》隐私政策</Text>
-				<Text className="privacy-update">更新日期：2026年12月27日</Text>
+				<Text className="privacy-update">更新日期：2026年12月28日</Text>
 			</View>
 
 			<View className="privacy-body">
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
 				<Text className="section-text">
 					3.
 					您记录的内容：包括喂养记录、睡眠记录、尿布记录、身高等成长数据、照片等，这些是本应用核心功能所需的必要数据。
-					游客首页的试用记录仅保存在当前设备，可在首页删除。登录并确认目标宝宝后，记录才会上传到该宝宝档案。我们通过微信统计游客首页访问、首次记录、登录、导入和次日回访情况，统计事件不包含宝宝资料或记录内容。
+					游客首页的试用记录仅保存在当前设备，可在首页删除。登录并确认目标宝宝后，记录才会上传到该宝宝档案。我们通过微信统计游客首页访问、实用工具访问、首次记录、登录、导入和次日回访情况，统计事件不包含宝宝资料或记录内容。
 				</Text>
 				<Text className="section-text">
 					4.
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
 				</Text>
 				<Text className="section-text">
 					5.
-					您填写的照护说明、家庭待办和补货清单会保存在服务器，并向该宝宝家庭成员展示。就诊资料由已有记录整理，页面中临时补充的内容不会上传；出门清单和成长准备的勾选保存在当前设备。
+					您填写的照护说明、家庭待办和补货清单会保存在服务器，并向该宝宝家庭成员展示。就诊资料由已有记录整理，页面中临时补充的内容不会上传。出门清单、待产包清单及成长准备的勾选保存在当前设备。我们会统计您打开了哪些工具，登录后的访问记录会关联您的账号。工具访问统计不包含计算器输入或清单内容。
 				</Text>
 				<Text className="section-text">
 					6.

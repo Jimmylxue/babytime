@@ -5,7 +5,7 @@ import { useBabyStore, type Baby } from '../../stores/babyStore';
 import { babyApi, recordApi, trackEvent } from '../../utils/request';
 import { chooseAndUploadImage } from '../../utils/upload';
 import { formatDate } from '../../utils/date';
-import { recordIntent, recordUrl } from '../../utils/onboarding';
+import { onboardingIntent, recordUrl } from '../../utils/onboarding';
 import { getSystemConfig } from '../../utils/systemConfig';
 import { CDN_ASSETS } from '../../config/assets';
 const editIllustration = CDN_ASSETS.editIllustration;
@@ -30,7 +30,7 @@ export default function BabyEditPage() {
   const router = useRouter();
   const { babyId } = router.params;
   const isEdit = !!babyId;
-  const intent = recordIntent(router.params.intent);
+  const intent = isEdit ? null : onboardingIntent(router.params.intent, router.params.birthday);
   const [expanded, setExpanded] = useState(isEdit);
   const [invalid, setInvalid] = useState('');
   const initialized = useRef(false);
@@ -41,7 +41,7 @@ export default function BabyEditPage() {
 
   const [name, setName] = useState('');
   const [gender, setGender] = useState<'male' | 'female' | ''>('');
-  const [birthday, setBirthday] = useState('');
+  const [birthday, setBirthday] = useState(intent?.birthday || '');
   const [avatar, setAvatar] = useState('');
   // 已上传的自定义照片：与「选中」解耦，切回预设后照片格保留
   const [customPhoto, setCustomPhoto] = useState('');
@@ -217,8 +217,11 @@ export default function BabyEditPage() {
           });
         }
       }
-      if (intent && Taro.getCurrentPages().length > 1) {
-        if (intent.key !== 'photo') void trackEvent('first_record_resume', { type: intent.key });
+      if (intent?.birthday) useBabyStore.getState().setCurrentBaby(baby);
+      if (intent?.key === 'birthday') {
+        await home();
+      } else if (intent && Taro.getCurrentPages().length > 1) {
+        if (!intent.viewing) void trackEvent('first_record_resume', { type: intent.key });
         await Taro.redirectTo({ url: recordUrl(baby.id, intent.key, true) });
       } else if (babies.length) {
         await back();
@@ -468,11 +471,7 @@ export default function BabyEditPage() {
               ? '正在保存…'
               : isEdit
               ? '保存修改'
-              : intent
-              ? intent.key === 'photo'
-                ? '保存并打开相册'
-                : '保存并记' + intent.label
-              : '保存并开始记录'}
+              : intent?.submitText || '保存并开始记录'}
           </Text>
         </View>
         {firstProfile && (

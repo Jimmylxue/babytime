@@ -4,7 +4,8 @@ import Taro, { useRouter } from '@tarojs/taro'
 import { useEffect, useRef, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { useBabyStore } from '../../stores/babyStore'
-import { recordIntent, recordUrl } from '../../utils/onboarding'
+import { onboardingIntent, recordUrl } from '../../utils/onboarding'
+import { resolveToolUrl } from '../../utils/toolEntry'
 import { userApi, trackEvent } from '../../utils/request'
 import { getAcquisitionSource } from '../../utils/attribution'
 import { getSystemConfig } from '../../utils/systemConfig'
@@ -22,7 +23,7 @@ export default function LoginPage() {
 	const seniorMode = useSeniorMode()
 	const router = useRouter()
 	const [loading, setLoading] = useState(false)
-	const intent = recordIntent(router.params.intent)
+	const intent = onboardingIntent(router.params.intent, router.params.birthday)
 	const [retry, setRetry] = useState(false)
 	const busy = useRef(false)
 	const [agreed, setAgreed] = useState(false)
@@ -52,6 +53,13 @@ export default function LoginPage() {
 			return
 		}
 		const { babies, currentBaby } = useBabyStore.getState()
+		if (currentBaby && intent && (intent.birthday || intent.key === 'vaccine_timeline')) {
+			const url = await resolveToolUrl(intent, true)
+			if (url) return Taro.redirectTo({ url })
+			return Taro.getCurrentPages().length > 1
+				? Taro.navigateBack()
+				: Taro.switchTab({ url: '/pages/index/index' })
+		}
 		if (!currentBaby) {
 			void trackEvent('onboarding_start', { intent: intent?.key || 'none' })
 			return Taro.redirectTo({ url: '/pages/baby-edit/index' + (intent?.query || '') })
@@ -115,7 +123,7 @@ export default function LoginPage() {
 						<Image className="logo-icon-img" src={appLogo} />
 					</View>
 					<Text className="app-title">育娃手记</Text>
-					<Text className="app-subtitle">{intent ? `登录后继续${intent.key === 'photo' ? '查看' : '记录'}${intent.label}` : '记下上次喂奶时间，随时看间隔'}</Text>
+					<Text className="app-subtitle">{intent?.loginText || '记下上次喂奶时间，随时看间隔'}</Text>
 				</View>
 
 				<View className="features">

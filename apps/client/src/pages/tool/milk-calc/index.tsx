@@ -1,11 +1,9 @@
 import { usePageSharing } from '../../../utils/usePageSharing'
 import { View, Text, Picker, Input } from '@tarojs/components'
-import Taro, { useDidShow, useShareAppMessage } from '@tarojs/taro'
+import { useDidShow, useShareAppMessage } from '@tarojs/taro'
 import { useState } from 'react'
-import { useAuthStore } from '../../../stores/authStore'
-import { useBabyStore } from '../../../stores/babyStore'
 import { trackEvent } from '../../../utils/request'
-import { needLogin } from '../../../utils/needLogin'
+import { useToolEntry } from '../../../utils/toolEntry'
 import { useSeniorMode } from '../../../stores/settingsStore'
 import './index.scss'
 
@@ -81,8 +79,7 @@ function milkReference(ageMonths: number, weightKg?: number): MilkReference {
 export default function MilkCalcPage() {
 	usePageSharing('timeline')
 	const seniorMode = useSeniorMode()
-	const { isLoggedIn } = useAuthStore()
-	const { currentBaby } = useBabyStore()
+	const openTool = useToolEntry()
 	const [ageMonths, setAgeMonths] = useState(2)
 	const [weight, setWeight] = useState('')
 
@@ -91,24 +88,12 @@ export default function MilkCalcPage() {
 	})
 
 	useShareAppMessage(() => ({
-		title: '宝宝奶量估算器 · 育娃手记',
+		title: '新生儿和宝宝奶量估算器 · 按月龄查看喂养参考',
 		path: '/pages/tool/milk-calc/index',
 	}))
 
 	const weightNum = Number(weight)
 	const ref = milkReference(ageMonths, weight && !Number.isNaN(weightNum) ? weightNum : undefined)
-
-	const goFeeding = () => {
-		if (!isLoggedIn) {
-			needLogin()
-			return
-		}
-		if (!currentBaby) {
-			Taro.navigateTo({ url: '/pages/baby-edit/index' })
-			return
-		}
-		Taro.navigateTo({ url: `/pages/feeding/index?babyId=${currentBaby.id}` })
-	}
 
 	return (
 		<View className={`milkcalc-page${seniorMode ? ' senior-mode' : ''}`}>
@@ -156,7 +141,7 @@ export default function MilkCalcPage() {
 				{ref.note && <Text className="result-note">{ref.note}</Text>}
 			</View>
 
-			<View className="milkcalc-cta" onClick={goFeeding}>
+			<View className="milkcalc-cta" onClick={() => void openTool('feeding')}>
 				<Text className="milkcalc-cta-text">去记一笔喂奶 ›</Text>
 			</View>
 

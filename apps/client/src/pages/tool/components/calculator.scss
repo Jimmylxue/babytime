@@ -1,0 +1,53 @@
+.calc-result {
+  background: var(--care-tint);
+  color: var(--care-accent);
+  text-align: center;
+  border-radius: 24px;
+  padding: 28px 22px;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+
+  &__value {
+    display: block;
+    margin: 4px 0;
+    font-size: var(--fs-48);
+    font-weight: 800;
+  }
+}
+
+.calc-field,
+.calc-times {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.calc-field .care-tool__field-label { width: 38%; }
+.calc-unit { width: 2em; font-size: var(--fs-26); }
+.calc-error {
+  display: block;
+  color: #b33858;
+  font-size: var(--fs-24);
+  text-align: right;
+  margin-top: 6px;
+}
+
+.calc-times { margin: 12px 0; }
+.calc-time { flex: 1; min-width: 0; }
+.calc-time__inner {
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #f8f5f5;
+}
+
+.calc-time__value {
+  display: block;
+  color: var(--care-accent);
+  font-size: var(--fs-36);
+  font-weight: 700;
+}
+
+.calc-section {
+  margin-bottom: 18px;
+  color: var(--care-accent);
+}

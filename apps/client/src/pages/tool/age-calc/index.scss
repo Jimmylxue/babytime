@@ -1,8 +1,8 @@
-// 月龄计算器：表单卡 + 结果英雄卡 + 整月纪念日卡
+// 月龄计算器：生日、月龄与纪念日、建档和记录入口
 .agecalc-page {
   min-height: 100vh;
   background: linear-gradient(180deg, #FBF5F8 0%, #FDF8FA 42%, #FDFDFD 100%);
-  padding: 24px 32px 60px;
+  padding: 24px 32px calc(40px + env(safe-area-inset-bottom));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -21,7 +21,7 @@
   display: block;
   font-size: var(--fs-24);
   font-weight: 600;
-  color: #A8A59E;
+  color: #806d72;
   margin-bottom: 16px;
 }
 
@@ -46,12 +46,12 @@
 
 .form-picker-placeholder {
   font-size: var(--fs-28);
-  color: #C6C2BA;
+  color: #8d747a;
 }
 
 .form-picker-arrow {
   font-size: var(--fs-24);
-  color: #C6C2BA;
+  color: #8d747a;
 }
 
 .form-hint {
@@ -74,96 +74,144 @@
   line-height: 1;
 }
 
+.empty-card .calendar-title {
+  margin-bottom: 0;
+  text-align: center;
+}
+
 .empty-text {
+  text-align: center;
   font-size: var(--fs-24);
-  color: #A8A59E;
+  color: #806d72;
 }
 
 .result-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: linear-gradient(160deg, #FDF4F6 0%, #FCE6EC 100%);
+  text-align: center;
+  background: linear-gradient(160deg, #fdf4f6 0%, #fce6ec 100%);
 }
 
-.result-caption {
-  font-size: var(--fs-24);
-  color: #B08A93;
+.result-caption,
+.result-line {
+  display: block;
+  font-size: var(--fs-26);
+  color: #865c67;
 }
 
 .result-hero {
   display: flex;
   align-items: baseline;
+  justify-content: center;
   gap: 12px;
+  margin: 12px 0;
+  line-height: 1;
 }
 
 .result-hero-num {
-  font-size: var(--fs-108);
+  font-size: var(--fs-88);
   font-weight: 800;
-  color: #FB7F96;
-  line-height: 1;
+  color: #dc5673;
 }
 
 .result-hero-unit {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.result-hero-unit-main {
-  font-size: var(--fs-34);
+  font-size: var(--fs-32);
   font-weight: 700;
-  color: #2F2E2F;
+  color: #573842;
 }
 
-.result-hero-unit-sub {
-  font-size: var(--fs-24);
-  color: #B08A93;
+.calendar-title {
+  display: block;
+  font-size: var(--fs-30);
+  color: #573842;
+  font-weight: 700;
+  margin-bottom: 12px;
 }
 
-.result-line {
-  font-size: var(--fs-26);
-  color: #2F2E2F;
-}
-
-.result-line.dim {
-  color: #A8A59E;
-}
-
-.milestone-card {
+.milestone-row {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 10px;
+  min-height: 80px;
+  padding: 8px 0;
+  box-sizing: border-box;
+  color: #6c595e;
+  font-size: var(--fs-24);
+  line-height: 1.4;
+
+  & + & { border-top: 1px solid #faedf0; }
+  &.is-highlight { color: #ba3556; font-weight: 700; }
 }
 
-.milestone-emoji {
-  font-size: var(--fs-44);
-  line-height: 1;
-}
-
-.milestone-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.milestone-name,
+.milestone-status {
   flex: 1;
-  min-width: 0;
 }
 
 .milestone-title {
-  font-size: var(--fs-26);
+  display: block;
+  font-size: var(--fs-27);
   font-weight: 600;
-  color: #2F2E2F;
 }
 
-.milestone-sub {
-  font-size: var(--fs-22);
-  color: #A8A59E;
+.birthday-tag {
+  display: block;
+  font-size: var(--fs-21);
+}
+
+.milestone-status {
+  text-align: right;
+}
+
+.milestone-date {
+  font-variant-numeric: tabular-nums;
+}
+
+.agecalc-actions {
+  background: #fff;
+  border-radius: 32px;
+  padding: 16px 24px;
+  box-shadow: 0 12px 30px rgba(230, 170, 160, 0.1);
+}
+
+.agecalc-save,
+.agecalc-link {
+  display: flex;
+  align-items: center;
+  min-height: 88px;
+  padding: 6px 12px;
+  font-size: var(--fs-28);
+  font-weight: 600;
+
+  &:active {
+    opacity: 0.75;
+  }
+}
+
+.agecalc-save {
+  justify-content: center;
+  margin-bottom: 8px;
+  color: #fff;
+  background: linear-gradient(110deg, #ed768d, #df5777);
+  border-radius: 28px;
+}
+
+.agecalc-link {
+  justify-content: space-between;
+  color: #49373d;
+
+  & + & {
+    border-top: 2px solid #fbf0f3;
+  }
+}
+
+.agecalc-arrow {
+  font-size: var(--fs-38);
+  color: #dc5673;
 }
 
 .agecalc-footer {
   text-align: center;
   font-size: var(--fs-20);
-  color: #C6C2BA;
+  color: #806d72;
   margin-top: 8px;
 }
 
