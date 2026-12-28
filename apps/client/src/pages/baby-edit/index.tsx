@@ -87,7 +87,7 @@ export default function BabyEditPage() {
 
   useDidShow(() => {
     if (firstProfile) {
-      void getSystemConfig().then(config => setFamilyAvailable(!config.reviewMode));
+      void getSystemConfig().then(config => setFamilyAvailable(config.familyInviteEnabled));
     }
     // 选照片也会触发 onShow，不覆盖尚未保存的表单。
     if (initialized.current) return;
@@ -273,8 +273,8 @@ export default function BabyEditPage() {
             }
           }}
         >
-          <Text>家人已建档？无需重复创建</Text>
-          <Text className="profile-expand-action">输入邀请码 ›</Text>
+          <Text>家人已建档？一起用同一份记录</Text>
+          <Text className="profile-expand-action">输入邀请码加入 ›</Text>
         </View>
       )}
 

@@ -7,6 +7,7 @@ import { thumbUrl, THUMB_W } from '../../../utils/imageThumb'
 import { getDateLabel, isToday } from '../utils'
 
 interface DayDetailCardProps {
+	invitePrompt: React.ReactNode
 	activeType: string
 	growthMetric: 'height' | 'weight'
 	selectedDate: string
@@ -19,6 +20,7 @@ interface DayDetailCardProps {
 
 // 今日/某日总结卡：统计格（含「较昨日」对比）+ 当日记录时间线
 export default function DayDetailCard({
+	invitePrompt,
 	activeType,
 	growthMetric,
 	selectedDate,
@@ -278,6 +280,7 @@ export default function DayDetailCard({
 				))}
 			</View>
 
+			{invitePrompt}
 			{growthItems.length > 0 ? (
 				<View className="timeline">
 					{growthItems.map((item, idx) => (

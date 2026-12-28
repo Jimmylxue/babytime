@@ -13,7 +13,8 @@
   width: 100%;
   background: linear-gradient(140deg, #FFF4EA 0%, #FFEAF1 52%, #F0EDFB 100%);
   border-radius: 32px;
-  padding: 60px 40px 50px;
+  box-sizing: border-box;
+  padding: 34px 26px 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -25,7 +26,7 @@
   font-size: var(--fs-34);
   font-weight: 700;
   color: #2D2A2E;
-  margin-bottom: 40px;
+  margin-bottom: 22px;
   text-align: center;
 }
 
@@ -37,8 +38,8 @@
 }
 
 .fj-baby-avatar {
-  width: 140px;
-  height: 140px;
+  width: 108px;
+  height: 108px;
   border-radius: 50%;
   background: #FFFFFF;
   display: flex;
@@ -62,7 +63,7 @@
 .fj-invite-desc {
   font-size: var(--fs-26);
   color: #8E8B82;
-  margin-bottom: 48px;
+  margin-bottom: 28px;
 }
 
 // 状态提示（未登录/过期/已满等）
@@ -127,15 +128,6 @@
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: 2px;
-}
-
-// 转发兜底按钮
-.fj-share-fallback {
-  margin-top: 60px;
-  border: none;
-  background: transparent;
-  color: #FFA5B4;
-  font-size: var(--fs-26);
 }
 
 @keyframes fjFadeUp {

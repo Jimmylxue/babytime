@@ -1,0 +1,13 @@
+.family-scope {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 26px;
+  padding: 24px;
+  border-radius: 20px;
+  background: #fffaf8;
+  color: #675458;
+  font-size: var(--fs-25);
+  line-height: 1.6;
+}
+.family-scope-row + .family-scope-row { margin-top: 16px; }
+.family-scope-title { display: block; font-weight: 700; color: #4b343c; font-size: var(--fs-27); }

@@ -130,6 +130,7 @@ export interface DetailPagination {
 }
 
 interface RecordState {
+  lastSaved: { id: string; at: number } | null;
   records: Record[];
   summary: TodaySummary | null;
   rhythm: FeedingRhythm | null;
@@ -167,6 +168,7 @@ interface RecordState {
 }
 
 export const useRecordStore = create<RecordState>((set, get) => ({
+  lastSaved: null,
   records: [],
   summary: null,
   rhythm: null,
@@ -270,7 +272,8 @@ export const useRecordStore = create<RecordState>((set, get) => ({
   // 写完记录后的两个刷新请求互不依赖，并行取；串行等于给「记一条」多加一个往返
   addRecord: async (data: any, first = false) => {
     try {
-      await recordApi.create(data);
+      const res = await recordApi.create(data);
+      set({ lastSaved: res.data?.id ? { id: res.data.id, at: Date.now() } : null });
     } catch (error) {
       if (first) void trackEvent('first_record_failed');
       throw error;
@@ -287,6 +290,7 @@ export const useRecordStore = create<RecordState>((set, get) => ({
 
   updateRecord: async (id: string, data: any) => {
     const res = await recordApi.update(id, data);
+    set({ lastSaved: data.finishSleep ? { id, at: Date.now() } : null });
     const { fetchSummary, fetchStats } = get();
     const babyId = res.data?.babyId;
     if (babyId) {
@@ -303,6 +307,7 @@ export const useRecordStore = create<RecordState>((set, get) => ({
 
   reset: () => {
     set({
+      lastSaved: null,
       records: [],
       summary: null,
       rhythm: null,

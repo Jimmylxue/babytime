@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { useBabyStore } from '../../stores/babyStore'
 import { useRecordStore } from '../../stores/recordStore'
-import { userApi, notificationApi, announcementApi, trackEvent } from '../../utils/request'
+import { familyApi, userApi, notificationApi, announcementApi, trackEvent } from '../../utils/request'
 import { isAnnouncementLocallyRead } from '../../utils/announcementRead'
 import { chooseAndUploadImage } from '../../utils/upload'
 import babySmileIcon from '../../assets/icons/baby-smile.svg'
@@ -68,24 +68,21 @@ export default function MinePage() {
 	// 消息中心未读角标：登录态读服务端计数，游客按本机已读记录算
 	const [announcementCount, setAnnouncementCount] = useState(0)
 	const unreadCount = announcementCount + replies.total
-	// 一键提审模式：家庭共享（邀请/加入）整块关闭，入口一并隐藏。
-	// 默认按隐藏处理，配置确认不是提审模式后才展示——网络慢时不能先露出来
-	const [reviewMode, setReviewMode] = useState(true)
+	const [familyAvailable, setFamilyAvailable] = useState(false)
 	const deleteSubmittingRef = useRef(false)
 	const deletePreviewLoadingRef = useRef(false)
 	const deleteConfirmingRef = useRef(false)
 
 	useDidShow(() => {
 		fetchUnreadCount()
-		// 未登录也要读配置：「我的」游客页的卖点/入口同样按提审模式切换
-		getSystemConfig()
-			.then(config => {
-				setReviewMode(config.reviewMode)
-			})
-			.catch(() => {
-				// 配置失败按关闭处理：宁可少展示，也不在提审期间漏出入口
-				setReviewMode(true)
-			})
+		setFamilyAvailable(false)
+		void getSystemConfig().then(async config => {
+			if (config.reviewMode) return
+			// 独立关闭新增邀请时，已有家庭仍需要改权限、移除成员和退出。
+			const available = config.familyInviteEnabled ||
+				(isLoggedIn && (await familyApi.getBindingStatus(true)).data?.isBound === true)
+			setFamilyAvailable(available)
+		}).catch(() => setFamilyAvailable(false))
 		if (isLoggedIn) {
 			fetchProfile()
 			fetchBabies()
@@ -354,8 +351,8 @@ export default function MinePage() {
 							<Text className="perk-text">成长统计</Text>
 						</View>
 						<View className="perk">
-							<Image className="perk-icon-img" src={reviewMode ? bellIcon : familyIcon} />
-							<Text className="perk-text">{reviewMode ? '疫苗提醒' : '家庭共享'}</Text>
+							<Image className="perk-icon-img" src={!familyAvailable ? bellIcon : familyIcon} />
+							<Text className="perk-text">{!familyAvailable ? '疫苗提醒' : '家庭共享'}</Text>
 						</View>
 					</View>
 
@@ -473,7 +470,7 @@ export default function MinePage() {
 						<Text className="mi-arrow">›</Text>
 					</View>
 				</View>
-				{!reviewMode && (
+				{familyAvailable && (
 					<View
 						className="mine-item"
 						onClick={() => Taro.navigateTo({ url: '/pages/family/index' })}

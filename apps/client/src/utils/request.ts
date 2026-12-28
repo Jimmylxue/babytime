@@ -521,6 +521,8 @@ export interface SystemClientConfig {
 	expenseEnabled: boolean
 	/** 记录配图是否开启 */
 	recordImageUploadEnabled: boolean
+	/** 允许生成、预览和接受家庭邀请，独立于微信分享 */
+	familyInviteEnabled: boolean
 	/** 内容分享面板是否开启 */
 	shareEnabled: boolean
 	/** 公共需求征集是否开启 */
@@ -820,7 +822,7 @@ export const familyApi = {
 			data: { babyId, force },
 		}),
 	acceptInvite: (inviteCode: string, role?: string) =>
-		request<any>({ url: `/family/accept/${inviteCode}`, method: 'POST', data: { role } }),
+		request<{ babyId: string }>({ url: `/family/accept/${inviteCode}`, method: 'POST', data: { role } }),
 	getInviteInfo: (inviteCode: string) =>
 		request<{
 			valid: boolean
@@ -828,13 +830,14 @@ export const familyApi = {
 			inviterNickname: string
 			babyName: string
 			babyGender?: 'male' | 'female'
+			accessLevel?: 'editor' | 'viewer'
 		}>({ url: `/family/invite/info/${inviteCode}` }),
 	getMembers: () =>
 		request<any[]>({ url: '/family/members' }),
 	getMyFamilies: () =>
 		request<any[]>({ url: '/family/my-families' }),
-	getBindingStatus: () =>
-		request<{ isBound: boolean; reason: 'owner' | 'member' | null }>({ url: '/family/binding-status' }),
+	getBindingStatus: (silent = false) =>
+		request<{ isBound: boolean; reason: 'owner' | 'member' | null }>({ url: '/family/binding-status', silent }),
 	// 修改成员在本家庭内的昵称（备注名）；nickname 传空串表示恢复默认
 	updateMemberNickname: (targetUserId: string, nickname: string) =>
 		request<{ success: boolean; nickname: string | null; restored?: boolean }>({

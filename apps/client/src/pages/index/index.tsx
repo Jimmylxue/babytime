@@ -1,3 +1,5 @@
+import { useFamilyInvitePrompt } from '../../components/FamilyInvite/Prompt'
+import { homeOccasion } from '../../components/FamilyInvite/occasion'
 import { usePageSharing } from '../../utils/usePageSharing'
 import { Canvas, View, Text, Image } from '@tarojs/components'
 import Taro, {
@@ -50,6 +52,7 @@ export default function Index() {
 		rhythm,
 		streak,
 		records,
+		lastSaved,
 		fetchSummary,
 		latestHeightWeight,
 		latestTemperature,
@@ -319,6 +322,11 @@ export default function Index() {
 		summaryMatches && (hasAnyRecord === false || onlyInitialMeasurement)
 	const showFirstGuide = !guest && isLoggedIn && babyReady && currentBaby && currentBaby.canWrite !== false &&
 		(needsFirstRecord || forceFirstGuide) && dismissedBaby !== currentBaby.id
+
+	const invitePrompt = useFamilyInvitePrompt(
+		!guest && !guestError && !showFirstGuide && !showAddGuide && summaryMatches && summary
+			? homeOccasion(currentBaby, records, lastSaved, now) : null,
+	)
 
 	const firstGuideTrackedRef = useRef('')
 	useEffect(() => {
@@ -616,6 +624,8 @@ export default function Index() {
 					onOpenDay={() => void trackEvent('today_glance_open')}
 				/>
 			)}
+
+			{invitePrompt}
 
 			{/* 新食物 3 天观察：只在有「正在观察」的辅食时出现，观察期结束自动消失 */}
 			{isLoggedIn && currentBaby && (

@@ -26,11 +26,11 @@ export default function LoginPage() {
 	const [retry, setRetry] = useState(false)
 	const busy = useRef(false)
 	const [agreed, setAgreed] = useState(false)
-	// 一键提审模式：配置确认前按提审处理，不露出「家庭共享」卖点
-	const [reviewMode, setReviewMode] = useState(true)
+	// 家庭邀请开放前，不露出「家庭共享」卖点
+	const [familyAvailable, setFamilyAvailable] = useState(false)
 
 	useEffect(() => {
-		getSystemConfig().then(config => setReviewMode(config.reviewMode))
+		getSystemConfig().then(config => setFamilyAvailable(config.familyInviteEnabled))
 	}, [])
 
 	const continueLogin = async () => {
@@ -135,10 +135,10 @@ export default function LoginPage() {
 					</View>
 					<View className="feature-card">
 						<View className="feature-icon-wrap fi-3">
-							<Image className="feature-icon-img" src={reviewMode ? bellIcon : familyIcon} />
+							<Image className="feature-icon-img" src={!familyAvailable ? bellIcon : familyIcon} />
 						</View>
-						<Text className="feature-text">{reviewMode ? '疫苗提醒' : '家庭共享'}</Text>
-						<Text className="feature-desc">{reviewMode ? '接种时间不错过' : '全家一起看娃'}</Text>
+						<Text className="feature-text">{!familyAvailable ? '疫苗提醒' : '家庭共享'}</Text>
+						<Text className="feature-desc">{!familyAvailable ? '接种时间不错过' : '全家一起看娃'}</Text>
 					</View>
 				</View>
 

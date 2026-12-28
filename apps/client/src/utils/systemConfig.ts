@@ -11,6 +11,7 @@ const DEFAULT_CONFIG: SystemClientConfig = {
 	// 配图入口默认隐藏、分享面板默认禁用（改仅保存）—— 真实配置里为开的值会覆盖这里的默认
 	recordImageUploadEnabled: false,
 	shareEnabled: false,
+	familyInviteEnabled: false,
 	// 公共需求征集含公开用户内容，配置失败时按关闭处理
 	featureRequestEnabled: false,
 	// 提审模式默认按开处理：配置接口失败/弱网时宁可少展示，也不能漏出 UGC/分享入口
@@ -35,6 +36,7 @@ export async function getSystemConfig(force = false): Promise<SystemClientConfig
 		.getConfig()
 		.then((res) => {
 			const data = { ...DEFAULT_CONFIG, ...(res.data || {}) };
+			data.familyInviteEnabled = data.reviewMode === false && data.familyInviteEnabled === true;
 			// 兼容尚未将公共需求征集纳入总开关的服务端。
 			if (data.reviewMode) {
 				data.featureRequestEnabled = false;
@@ -43,7 +45,10 @@ export async function getSystemConfig(force = false): Promise<SystemClientConfig
 			cached = { at: Date.now(), data };
 			return data;
 		})
-		.catch(() => DEFAULT_CONFIG)
+		.catch(() => {
+			cached = null;
+			return DEFAULT_CONFIG;
+		})
 		.finally(() => {
 			inflight = null;
 		});

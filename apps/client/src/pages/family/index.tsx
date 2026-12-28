@@ -1,8 +1,10 @@
 import { View, Text, Image, Input, Button } from '@tarojs/components'
 import Taro, { useDidShow, useShareAppMessage } from '@tarojs/taro'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
+import { useRecordStore } from '../../stores/recordStore'
 import { useBabyStore } from '../../stores/babyStore'
+import FamilyScope from '../../components/FamilyInvite/Scope'
 import { familyApi } from '../../utils/request'
 import { getSystemConfig } from '../../utils/systemConfig'
 import { CDN_ASSETS } from '../../config/assets'
@@ -22,6 +24,7 @@ definePageConfig({
 interface Member {
   id: string
   userId: string
+  babyId?: string
   role: string
   /** 权限级别：owner=创建者 / editor=可记录 / viewer=只读 */
   accessLevel?: 'owner' | 'editor' | 'viewer'
@@ -59,22 +62,20 @@ const ROLE_MAP: Record<string, string> = {
 export default function FamilyPage() {
 	const seniorMode = useSeniorMode()
   const { userInfo } = useAuthStore()
-  const { fetchBabies } = useBabyStore()
+  const { currentBaby, babies, fetchBabies } = useBabyStore()
   const [members, setMembers] = useState<Member[]>([])
   const [isBound, setIsBound] = useState(false)
   const [isOwner, setIsOwner] = useState(false)
 
-  // Invite & Join state
-	// 分享面板总闸（一键提审模式强制关）：关闭时隐藏邀请卡分享按钮，复制邀请码仍可用
-	const [shareEnabled, setShareEnabled] = useState(false)
-	// 一键提审模式：家庭共享属于「把记录分享给他人」，提审期间整块隐藏（入口/邀请/加入）
-	// 默认按关闭处理：配置确认不是提审模式后才允许展示，避免网络慢时先闪出内容
-	const [reviewMode, setReviewMode] = useState(true)
-	const [familyAvailable, setFamilyAvailable] = useState(false)
-	// 配置回来前不渲染邀请区，避免提审模式下先闪一下邀请卡
-	const [configReady, setConfigReady] = useState(false)
+  const [familyAvailable, setFamilyAvailable] = useState(false)
+  const [inviteEnabled, setInviteEnabled] = useState(false)
+  const [shareEnabled, setShareEnabled] = useState(false)
   const [inviteInfo, setInviteInfo] = useState<InviteInfo | null>(null)
+  const preparingRef = useRef(false)
+  const [preparing, setPreparing] = useState(false)
   const [inputInviteCode, setInputInviteCode] = useState('')
+  const version = useRef(0)
+  const canInvite = inviteEnabled && isOwner && currentBaby?.isOwner === true
 
   // 成员操作弹层 / 修改昵称弹层
   const [actionMember, setActionMember] = useState<Member | null>(null)
@@ -111,30 +112,15 @@ export default function FamilyPage() {
   }
 
   useDidShow(() => {
-		getSystemConfig()
-			.then(config => {
-				const available = !config.reviewMode
-				setShareEnabled(config.shareEnabled)
-				setReviewMode(config.reviewMode)
-				setFamilyAvailable(available)
-				if (!available) {
-					// 提审模式：不展示「暂未开放」页（仍会暴露家庭共享），直接回首页
-					Taro.hideShareMenu()
-					Taro.switchTab({ url: '/pages/index/index' })
-				}
-				setConfigReady(true)
-				// 提审模式不拉成员、不生成邀请码
-				if (available) init(false)
-			})
-			.catch(() => {
-				// 配置失败按关闭处理：宁可少展示，也不让提审期间漏出家庭共享
-				setShareEnabled(false)
-				setReviewMode(true)
-				setFamilyAvailable(false)
-				setConfigReady(true)
-				Taro.hideShareMenu()
-				Taro.switchTab({ url: '/pages/index/index' })
-			})
+    setFamilyAvailable(false)
+    setInviteEnabled(false)
+    setShareEnabled(false)
+    setInviteInfo(null)
+    preparingRef.current = false
+    setPreparing(false)
+    // 仅开放邀请卡按钮，避免右上角菜单把成员列表截图带出去。
+    void Taro.hideShareMenu()
+    void loadData()
   })
 
   // 列表展示名：优先本家庭备注名，其次微信昵称
@@ -161,8 +147,8 @@ export default function FamilyPage() {
       title: next === 'viewer' ? '改为只读' : '改为可记录',
       content:
         next === 'viewer'
-          ? `${name} 将只能查看宝宝记录，不能新增或修改。`
-          : `${name} 可以新增和修改宝宝的记录了。`,
+          ? `${name} 不能再增删改记录和照片。仍可编辑宝宝资料和已开放的账本。`
+          : `${name} 将可增删改宝宝的记录和照片。`,
       confirmText: '确定',
     })
     if (!res.confirm) return
@@ -179,61 +165,69 @@ export default function FamilyPage() {
     }
   }
 
-  const init = async (blockInvite = false) => {
-    await fetchBabies()
-    await loadData(blockInvite)
-  }
-
-  const loadData = async (blockInvite = reviewMode) => {
+  const loadData = async () => {
+    const id = ++version.current
     try {
-      const [membersRes, bindingRes] = await Promise.all([
-        familyApi.getMembers(),
-        familyApi.getBindingStatus(),
+      const config = await getSystemConfig(true)
+      if (id !== version.current) return
+      if (config.reviewMode) {
+        void Taro.switchTab({ url: '/pages/index/index' })
+        return
+      }
+      const [membersRes, bindingRes, loaded] = await Promise.all([
+        familyApi.getMembers(), familyApi.getBindingStatus(), fetchBabies(),
       ])
+      if (id !== version.current) return
+      const { isBound, reason } = bindingRes.data
+      if (!config.familyInviteEnabled && !isBound) {
+        void Taro.switchTab({ url: '/pages/mine/index' })
+        return
+      }
       setMembers(membersRes.data || [])
-      const bound = bindingRes.data?.isBound ?? false
-      const reason = bindingRes.data?.reason
-      setIsBound(bound)
-      // 未绑定说明没有家庭成员，自己就是创建者；已绑定且 reason 是 owner 也是创建者
-      const owner = !bound || reason === 'owner'
-      setIsOwner(owner)
-      // 创建者自动准备邀请卡（分享按钮即点即用）；提审模式下不生成、不下发邀请码
-      if (owner && !blockInvite) {
-        prepareInvite()
+      setIsBound(isBound)
+      setIsOwner(!isBound || reason === 'owner')
+      if (!loaded && !isBound) {
+        handleBack()
+        return
       }
-    } catch (error) {
-      console.error('加载家庭数据失败', error)
+      setInviteEnabled(loaded && config.familyInviteEnabled)
+      setShareEnabled(config.shareEnabled)
+      setInviteInfo(null)
+      preparingRef.current = false
+      setPreparing(false)
+      setFamilyAvailable(true)
+    } catch {
+      if (id === version.current) handleBack()
     }
   }
 
-  // 生成/复用邀请卡（force=true 时作废旧卡重新生成）
+  // 用户读完共享范围后主动取码，单纯管理成员不会生成新邀请。
   const prepareInvite = async (force = false) => {
-    // 提审模式不生成邀请码（入口已隐藏，兜底防事件残留）
-    if (reviewMode) return
-    const { currentBaby: baby, babies: list } = useBabyStore.getState()
-    const target = baby || list[0]
-    if (!target) return
+    if (!canInvite || !currentBaby || preparingRef.current) return
+    preparingRef.current = true
+    const id = version.current
+    setPreparing(true)
     try {
-      const res = await familyApi.createInvite(target.id, force)
-      setInviteInfo({
-        inviteCode: res.data.inviteCode,
-        expiresAt: res.data.expiresAt,
-      })
-    } catch (error) {
-      if (force) {
-        Taro.showToast({ title: '生成失败，请重试', icon: 'none' })
+      const res = await familyApi.createInvite(currentBaby.id, force)
+      if (id === version.current) setInviteInfo(res.data)
+    } catch {
+      if (id === version.current) setInviteInfo(null)
+    } finally {
+      if (id === version.current) {
+        preparingRef.current = false
+        setPreparing(false)
       }
     }
   }
 
-  // 分享卡片（转发不断链：落地页可继续转发）。
-  // 标题用通用「家人」视角说清点开能得到什么，不特指某类家人
-  useShareAppMessage(() => {
-    const { currentBaby: baby, babies: list } = useBabyStore.getState()
-    const babyName = baby?.name || list[0]?.name || '宝宝'
+  useShareAppMessage(({ from }) => {
+    if (from !== 'button' || !canInvite || !shareEnabled || !inviteInfo || preparing) {
+      return { title: '育娃手记', path: '/pages/index/index', imageUrl: familyIllustration }
+    }
     return {
-      title: `${babyName}的日常都在这里，家人点开就能看`,
-      path: `/pages/family-join/index?invite=${inviteInfo?.inviteCode || ''}`,
+      title: '邀请你一起记录宝宝日常，确认加入后即可查看',
+      path: `/pages/family-join/index?invite=${inviteInfo.inviteCode}`,
+      imageUrl: familyIllustration,
     }
   })
 
@@ -246,11 +240,12 @@ export default function FamilyPage() {
     const name = getDisplayName(member)
     const res = await Taro.showModal({
       title: '移除成员',
-      content: `确定要移除 ${name} 吗？移除后 TA 将无法查看宝宝的记录。`,
+      content: `确定要移除 ${name} 吗？移除后无法再访问，对应宝宝已发出的邀请码也会失效，其他已加入的成员不受影响。`,
     })
     if (res.confirm) {
       try {
         await familyApi.removeMember(member.id)
+        setInviteInfo(null)
         Taro.showToast({ title: '已移除', icon: 'success' })
         loadData()
       } catch (error) {
@@ -298,7 +293,7 @@ export default function FamilyPage() {
   }
 
   const handleCopyInviteCode = () => {
-    if (!inviteInfo) return
+    if (!canInvite || !inviteInfo || preparing) return
     Taro.setClipboardData({
       data: inviteInfo.inviteCode,
       success: () => {
@@ -309,8 +304,8 @@ export default function FamilyPage() {
 
   const handleRegenerate = async () => {
     const res = await Taro.showModal({
-      title: '重新生成邀请卡',
-      content: '旧邀请卡将立即失效，已分享出去的卡片无法再加入，确定重新生成吗？',
+      title: '重新生成邀请码',
+      content: '旧码和对应的邀请卡将失效，已加入的成员不受影响。确定重新生成吗？',
       confirmText: '重新生成',
     })
     if (res.confirm) {
@@ -318,19 +313,13 @@ export default function FamilyPage() {
     }
   }
 
-  const handleAcceptInvite = async () => {
-    if (!inputInviteCode.trim()) {
-      Taro.showToast({ title: '请输入邀请码', icon: 'none' })
+  const previewInvite = () => {
+    const code = inputInviteCode.trim().toUpperCase()
+    if (!/^[A-Z0-9]{8}$/.test(code)) {
+      Taro.showToast({ title: '请输入 8 位邀请码', icon: 'none' })
       return
     }
-    try {
-      await familyApi.acceptInvite(inputInviteCode.trim())
-      Taro.showToast({ title: '加入成功', icon: 'success' })
-      setInputInviteCode('')
-      loadData()
-    } catch (error) {
-      Taro.showToast({ title: '邀请码无效或已绑定家庭', icon: 'none' })
-    }
+    if (inviteEnabled && !isBound) void Taro.navigateTo({ url: `/pages/family-join/index?invite=${code}` })
   }
 
   const handleLeaveFamily = async () => {
@@ -343,8 +332,10 @@ export default function FamilyPage() {
     if (res.confirm) {
       try {
         await familyApi.leaveFamily()
+        useBabyStore.getState().reset()
+        useRecordStore.getState().reset()
+        await Taro.reLaunch({ url: '/pages/index/index' })
         Taro.showToast({ title: '已退出家庭', icon: 'success' })
-        loadData()
       } catch (error) {
         // 错误提示由全局拦截器统一 toast
       }
@@ -356,7 +347,7 @@ export default function FamilyPage() {
   const formatExpiry = (iso: string) => {
     if (!iso) return ''
     const d = new Date(iso)
-    return `${d.getMonth() + 1}月${d.getDate()}日`
+    return `${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`
   }
 
   const backStyle = {
@@ -400,7 +391,7 @@ export default function FamilyPage() {
       <View className="family-hero">
         <View className="family-hero-copy">
           <Text className="family-hero-title">家庭成员</Text>
-          <Text className="family-hero-desc">管理家庭成员，守护家人健康</Text>
+          <Text className="family-hero-desc">查看家人和记录权限</Text>
         </View>
         <Image
           className="family-hero-illustration"
@@ -410,16 +401,7 @@ export default function FamilyPage() {
       </View>
 
       {/* 成员列表 */}
-      {members.length === 0 ? (
-        <View className="family-card members-empty">
-          <Text className="members-empty-text">暂无其他成员</Text>
-          <Text className="members-empty-desc">
-            {reviewMode
-              ? '家庭共享功能在提审期间暂未开放'
-              : '分享邀请卡给家人，一起看宝宝长大'}
-          </Text>
-        </View>
-      ) : (
+      {members.length > 0 && (
         <View className="family-members">
           {members.map(member => (
             <View
@@ -441,25 +423,18 @@ export default function FamilyPage() {
                     <Text className="member-name-badge">备注</Text>
                   ) : null}
                 </View>
+                {isOwner && babies.length > 1 && member.babyId && (
+                  <Text className="member-baby-name">共享档案 · {babies.find(b => b.id === member.babyId)?.name}</Text>
+                )}
                 <View className="member-role-row">
                   <View className="member-role-pill">
                     <Text className="member-role-pill-text">
                       {getRoleText(member.user?.role || member.role)}
                     </Text>
                   </View>
-                  {/* 权限徽章：只读要显眼（说明为什么不能改），可记录/创建者不占用视觉 */}
-                  {member.accessLevel === 'viewer' && (
-                    <View className="member-access-pill viewer">
-                      <Text className="member-access-pill-text">
-                        {ACCESS_LABEL.viewer}
-                      </Text>
-                    </View>
-                  )}
-                  {member.accessLevel === 'owner' && (
-                    <View className="member-access-pill owner">
-                      <Text className="member-access-pill-text">
-                        {ACCESS_LABEL.owner}
-                      </Text>
+                  {member.accessLevel && (
+                    <View className={`member-access-pill ${member.accessLevel}`}>
+                      <Text className="member-access-pill-text">{ACCESS_LABEL[member.accessLevel]}</Text>
                     </View>
                   )}
                 </View>
@@ -476,13 +451,15 @@ export default function FamilyPage() {
       )}
 
       {/* 邀请家人 - only for owner；一键提审模式整块隐藏 */}
-      {configReady && !reviewMode && isOwner && (
+      {canInvite && currentBaby && (
         <View className="family-card invite-card">
           <View className="edit-label-row">
             <View className="edit-label-dot" />
-            <Text className="edit-label">邀请家人</Text>
+            <Text className="edit-label">邀请家人一起照顾「{currentBaby.name}」</Text>
           </View>
-          {inviteInfo ? (
+          <FamilyScope />
+          <Text className="invite-warning">持码人可见你的昵称和宝宝的名字、性别。有效期内多人可加入，默认可记录，无需再次审批。请只发给信任的家人，发错可重新生成让旧码失效。</Text>
+          {inviteInfo && !preparing ? (
             <View className="invite-panel">
               <View className="invite-code-box">
                 <Text className="invite-code-text">{inviteInfo.inviteCode}</Text>
@@ -491,47 +468,48 @@ export default function FamilyPage() {
                 </View>
               </View>
               <Text className="invite-expiry">
-                有效期至 {formatExpiry(inviteInfo.expiresAt)}，卡片可分享给多位家人
+                有效期至 {formatExpiry(inviteInfo.expiresAt)}
               </Text>
               {shareEnabled && (
-              <Button className="invite-share-btn" openType="share">
-                <Text className="invite-share-btn-text">微信分享邀请卡</Text>
-              </Button>
+                <Button className="invite-share-btn" openType="share">
+                  <Text className="invite-share-btn-text">微信分享邀请卡</Text>
+                </Button>
               )}
               <View className="invite-regen" onClick={handleRegenerate}>
-                <Text className="invite-regen-text">重新生成（旧卡立即失效）</Text>
+                <Text className="invite-regen-text">重新生成（旧码立即失效）</Text>
               </View>
             </View>
           ) : (
             <View className="invite-generate-btn" onClick={() => prepareInvite()}>
-              <Text>生成邀请卡</Text>
+              <Text>{preparing ? '生成中…' : '获取邀请码'}</Text>
             </View>
           )}
         </View>
       )}
 
       {/* Join family - hidden if already bound；一键提审模式整块隐藏 */}
-      {configReady && !reviewMode && !isBound && (
+      {inviteEnabled && !isBound && (
         <View className="family-card invite-card">
           <View className="edit-label-row">
             <View className="edit-label-dot" />
-            <Text className="edit-label">输入邀请码加入</Text>
+            <Text className="edit-label">家人已建档？输入邀请码加入</Text>
           </View>
           <View className="invite-input-row">
             <Input
               className="invite-input"
               value={inputInviteCode}
               onInput={e => setInputInviteCode(e.detail.value)}
-              placeholder="请输入邀请码"
+              placeholder="输入 8 位邀请码"
               maxlength={8}
             />
-            <View className="invite-join-btn" onClick={handleAcceptInvite}>
-              <Text>加入</Text>
+            <View className="invite-join-btn" onClick={previewInvite}>
+              <Text>查看邀请</Text>
             </View>
           </View>
         </View>
       )}
 
+      {!isOwner && isBound && <FamilyScope readOnly={members.find(isSelf)?.accessLevel === 'viewer'} />}
       {/* 退出家庭 - only for members */}
       {!isOwner && isBound && (
         <View className="leave-family-btn" onClick={handleLeaveFamily}>

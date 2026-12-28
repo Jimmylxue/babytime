@@ -1,0 +1,19 @@
+.family-prompt {
+  display: flex;
+  align-items: center;
+  margin: 0 0 26px;
+  border: 1px solid #f6ded9;
+  border-radius: 24px;
+  background: linear-gradient(115deg, #fff1ec, #fff8f8);
+}
+.family-prompt-main {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 1;
+  padding: 24px 0 24px 26px;
+}
+.family-prompt-icon { width: 54px; height: 54px; flex-shrink: 0; }
+.family-prompt-copy { flex: 1; font-size: var(--fs-27); color: #513a40; line-height: 1.5; }
+.family-prompt-link { display: block; margin-top: 6px; font-size: var(--fs-25); color: #ab3959; font-weight: 600; }
+.family-prompt-close { padding: 20px 26px; font-size: var(--fs-36); color: #936f76; }

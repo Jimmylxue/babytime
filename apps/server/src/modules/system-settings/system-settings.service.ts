@@ -39,6 +39,7 @@ const REVIEW_GATED_KEYS = new Set([
   'expense.enabled',
   'record.imageUploadEnabled',
   'share.enabled',
+  'family.inviteEnabled',
 ]);
 
 // 新增设置项只需在这里加一条；后台页会按 group 自动分组渲染。
@@ -111,6 +112,15 @@ const SETTING_DEFINITIONS: SettingDefinition[] = [
     type: 'boolean',
     defaultValue: true,
     publicKey: 'recordImageUploadEnabled',
+  },
+  {
+    key: 'family.inviteEnabled',
+    group: 'share',
+    label: '允许家庭邀请与加入',
+    description: '默认关闭，待主体资质和功能范围确认后再开启。控制邀请码生成、查看与加入，微信邀请卡还需开启内容分享面板。提审模式强制关闭。关闭不解除已有成员关系，仍可管理权限和退出。',
+    type: 'boolean',
+    defaultValue: false,
+    publicKey: 'familyInviteEnabled',
   },
   {
     key: 'share.enabled',

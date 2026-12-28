@@ -1,8 +1,10 @@
-import { View, Text, Image, Button, Input } from '@tarojs/components'
-import Taro, { useDidShow, useShareAppMessage, useRouter } from '@tarojs/taro'
+import { View, Text, Image, Input } from '@tarojs/components'
+import Taro, { useDidShow, useRouter } from '@tarojs/taro'
 import { useRef, useState } from 'react'
 import { useAuthStore } from '../../stores/authStore'
-import { familyApi } from '../../utils/request'
+import { useBabyStore } from '../../stores/babyStore'
+import FamilyScope from '../../components/FamilyInvite/Scope'
+import { familyApi, trackEvent } from '../../utils/request'
 import { getSystemConfig } from '../../utils/systemConfig'
 import babyFacePink from '../../assets/icons/baby-face-pink.svg'
 import babyFaceBlue from '../../assets/icons/baby-face-blue.svg'
@@ -17,15 +19,12 @@ import './index.scss'
 export default function FamilyJoinPage() {
   const seniorMode = useSeniorMode()
   const router = useRouter()
-  const inviteCode = router.params.invite || ''
+  const inviteCode = (router.params.invite || '').trim().toUpperCase()
   const [inputCode, setInputCode] = useState('')
 
   const { isLoggedIn } = useAuthStore()
-  // 一键提审模式：家庭共享整块关闭，邀请落地页也不再允许加入。
-  // 默认按关闭处理，配置确认不是提审模式后才展示邀请内容
-  const [reviewMode, setReviewMode] = useState(true)
-  const [shareEnabled, setShareEnabled] = useState(false)
-  const [configReady, setConfigReady] = useState(false)
+  const [available, setAvailable] = useState(false)
+  const requestId = useRef(0)
   const [loading, setLoading] = useState(false)
   const [joining, setJoining] = useState(false)
   const joiningRef = useRef(false)
@@ -35,54 +34,43 @@ export default function FamilyJoinPage() {
     inviterNickname: string
     babyName: string
     babyGender?: 'male' | 'female'
+    accessLevel?: 'editor' | 'viewer'
   } | null>(null)
 
-  // 转发不断链：卡片可继续转给其他家人
-  useShareAppMessage(() => ({
-    title: `${info?.babyName || '宝宝'}的成长点滴都在这里，家人点开就能看`,
-    path: `/pages/family-join/index?invite=${inviteCode}`,
-  }))
-
   useDidShow(() => {
-    getSystemConfig()
-      .then(config => {
-        setReviewMode(config.reviewMode)
-        setConfigReady(true)
-        if (config.reviewMode) {
-          // 提审模式：不展示「暂未开放」页（仍会暴露家庭共享），直接回首页
-          Taro.hideShareMenu()
-          Taro.switchTab({ url: '/pages/index/index' })
-          return
-        }
-        void Taro.setNavigationBarTitle({ title: '加入家庭' })
-        setShareEnabled(config.shareEnabled)
-        if (!inviteCode || !config.shareEnabled) Taro.hideShareMenu()
-        if (isLoggedIn && inviteCode) fetchInviteInfo()
-      })
-      .catch(() => {
-        // 配置失败按关闭处理：同样直接回首页，避免提审期间漏出邀请信息
-        setReviewMode(true)
-        setConfigReady(true)
-        Taro.hideShareMenu()
-        Taro.switchTab({ url: '/pages/index/index' })
-      })
+    const id = ++requestId.current
+    setAvailable(false)
+    setInfo(null)
+    // 只有创建者在家庭成员页主动发送邀请。落地页不提供二次转发。
+    void Taro.hideShareMenu()
+    void getSystemConfig(true).then(config => {
+      if (id !== requestId.current) return
+      if (!config.familyInviteEnabled) {
+        goHome()
+        return
+      }
+      setAvailable(true)
+      void Taro.setNavigationBarTitle({ title: '加入家庭' })
+      if (isLoggedIn && inviteCode) void fetchInviteInfo(id)
+    })
   })
 
-  const fetchInviteInfo = async () => {
+  const fetchInviteInfo = async (id = requestId.current) => {
     setLoading(true)
     try {
+      if (!/^[A-Z0-9]{8}$/.test(inviteCode)) throw new Error('invalid')
       const res = await familyApi.getInviteInfo(inviteCode)
-      setInfo(res.data)
-    } catch (error) {
-      setInfo({ valid: false, reason: 'invalid', inviterNickname: '', babyName: '' })
+      if (id === requestId.current) setInfo(res.data)
+    } catch {
+      if (id === requestId.current) setInfo({ valid: false, reason: 'invalid', inviterNickname: '', babyName: '' })
     } finally {
-      setLoading(false)
+      if (id === requestId.current) setLoading(false)
     }
   }
 
   const goLogin = () => {
     Taro.navigateTo({
-      url: `/pages/login/index?redirect=family-join&invite=${inviteCode}`,
+      url: `/pages/login/index?redirect=family-join&invite=${encodeURIComponent(inviteCode)}`,
     })
   }
 
@@ -101,12 +89,26 @@ export default function FamilyJoinPage() {
   }
 
   const handleJoin = async () => {
-    if (joiningRef.current || reviewMode || !info?.valid) return
+    if (joiningRef.current || !available || !info?.valid) return
     joiningRef.current = true
     setJoining(true)
     try {
-      await familyApi.acceptInvite(inviteCode)
-      await Taro.switchTab({ url: '/pages/index/index' })
+      const res = await familyApi.acceptInvite(inviteCode)
+      void trackEvent('family_join_success')
+      // 已自行建档的成员也要落在刚加入的宝宝上，保留其他档案。
+      await useBabyStore.getState().fetchBabies()
+      const { babies, setCurrentBaby } = useBabyStore.getState()
+      const joined = babies.find(baby => baby.id === res.data.babyId)
+      if (!joined) {
+        await Taro.showModal({
+          title: '已加入家庭',
+          content: '档案暂未刷新，请到「我的 → 宝贝信息」选择刚加入的宝宝再记录。',
+          showCancel: false,
+        })
+      } else {
+        setCurrentBaby(joined)
+      }
+      goHome()
       Taro.showToast({ title: '加入成功', icon: 'success' })
     } catch (error) {
       joiningRef.current = false
@@ -121,8 +123,8 @@ export default function FamilyJoinPage() {
       return (
         <View className="fj-state">
           <Text className="fj-state-icon">👶</Text>
-          <Text className="fj-state-title">登录后就能看到宝宝的日常</Text>
-          <Text className="fj-state-desc">每天的照片、喂奶睡觉的动态，家人随时都能看</Text>
+          <Text className="fj-state-title">登录后查看家庭邀请</Text>
+          <Text className="fj-state-desc">先核对宝宝和共享范围，确认后才会加入家庭。</Text>
           <View className="fj-primary-btn" onClick={goLogin}>
             <Text className="fj-primary-btn-text">微信一键登录</Text>
           </View>
@@ -149,6 +151,7 @@ export default function FamilyJoinPage() {
           <Input
             className="fj-code"
             placeholder="输入 8 位邀请码"
+            maxlength={8}
             value={inputCode}
             onInput={e => setInputCode(e.detail.value)}
             onConfirm={previewInvite}
@@ -186,12 +189,11 @@ export default function FamilyJoinPage() {
             </View>
             <Text className="fj-baby-name">{info.babyName}</Text>
           </View>
-          <Text className="fj-invite-desc">
-            加入后，{info.babyName}的照片和每天的动态，你随时都能看到
-          </Text>
+          <FamilyScope readOnly={info.accessLevel === 'viewer'} />
+          <Text className="fj-invite-desc">加入后共用这份档案。你已有的档案不会自动合并或共享。</Text>
           <View className="fj-primary-btn" onClick={handleJoin}>
             <Text className="fj-primary-btn-text">
-              {joining ? '加入中...' : '加入家庭'}
+              {joining ? '加入中...' : '确认加入家庭'}
             </Text>
           </View>
         </View>
@@ -223,7 +225,7 @@ export default function FamilyJoinPage() {
       own: {
         icon: '📎',
         title: '这是你自己分享的邀请卡',
-        desc: '把卡片发给家人，他们点开就能看宝宝日常',
+        desc: '请只发给信任的家人，确认加入后即可共同记录',
       },
       invalid: {
         icon: '🚫',
@@ -247,24 +249,13 @@ export default function FamilyJoinPage() {
   }
 
   // 配置回来前/提审模式下只显示中性加载态：提审模式会直接跳首页，既不会暴露家庭共享，也不是白屏
-  if (!configReady || reviewMode) {
+  if (!available) {
     return <PageLoading />
   }
 
   return (
     <View className={`fj-page${seniorMode ? ' senior-mode' : ''}`}>
       {renderBody()}
-      {/* 仅供微信里长按转发用，正常界面不展示分享按钮；提审模式不提供转发 */}
-      {shareEnabled && isLoggedIn && info?.valid && (
-        <Button
-          className="fj-share-fallback"
-          openType="share"
-          plain
-          size="mini"
-        >
-          转给其他家人
-        </Button>
-      )}
     </View>
   )
 }

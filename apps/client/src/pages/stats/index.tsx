@@ -1,3 +1,4 @@
+import { useFamilyInvitePrompt } from '../../components/FamilyInvite/Prompt'
 import { ChartSharing } from './components/ChartActions'
 import { usePageSharing } from '../../utils/usePageSharing'
 import { View, Text, Canvas, Image } from '@tarojs/components'
@@ -77,6 +78,11 @@ export default function StatsPage() {
 	// 当天的明细/汇总保存在本页状态：完整明细页共用 store 的 detailItems（按天数查询），
 	// 若直接读 store，从明细页返回时会把"今日总结"的次数和列表覆盖成明细页的数据
 	const [dayItems, setDayItems] = useState<DetailRecord[]>([])
+	const invitePrompt = useFamilyInvitePrompt(
+		selectedDate === formatDate(new Date()) && activeType !== 'height_weight' &&
+		dayItems.some(item => item.babyId === currentBaby?.id && item.type === activeType &&
+			formatDate(item.startTime) === selectedDate) ? 'summary' : null,
+	)
 	const [daySummary, setDaySummary] = useState<DetailSummary | null>(null)
 	// 前一日汇总，用于总结卡片的「较昨日」对比
 	const [prevDaySummary, setPrevDaySummary] = useState<DetailSummary | null>(
@@ -108,12 +114,13 @@ export default function StatsPage() {
 			fetchDetailSummary(babyId, type, { date: shiftDate(date, -1) }),
 		])
 			.then(([items, todaySummary, prevSummary]) => {
+				if (dayDetailInflight.current?.promise !== promise) return
 				setDayItems(items)
 				setDaySummary(todaySummary)
 				setPrevDaySummary(prevSummary)
 			})
 			.finally(() => {
-				if (dayDetailInflight.current?.key === key) dayDetailInflight.current = null
+				if (dayDetailInflight.current?.promise === promise) dayDetailInflight.current = null
 			})
 		dayDetailInflight.current = { key, promise }
 		return promise
@@ -438,6 +445,7 @@ export default function StatsPage() {
 					items={displayItems}
 					summary={summary}
 					prevDaySummary={prevDaySummary}
+					invitePrompt={invitePrompt}
 					onOpenDetail={goToFullDetail}
 					onRecordClick={handleRecordClick}
 				/>

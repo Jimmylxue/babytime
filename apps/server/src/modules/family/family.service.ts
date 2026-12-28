@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { randomInt } from 'crypto';
 import {
   FamilyMember,
@@ -84,12 +84,9 @@ export class FamilyService {
     private systemSettings: SystemSettingsService,
   ) {}
 
-  /**
-   * 一键提审模式：家庭共享 = 把宝宝记录分享给其他账号，属于审核点名的
-   * 「UGC 记录分享」面。提审期间邀请/加入接口一律拒绝，过审关闭提审模式即恢复。
-   */
+  // 独立开关默认关闭，提审模式由 SystemSettingsService 强制关闭。
   private async assertFamilyShareAvailable() {
-    if (await this.systemSettings.isEnabled('app.reviewMode')) {
+    if (!(await this.systemSettings.isEnabled('family.inviteEnabled'))) {
       throw new BadRequestException('家庭共享暂未开放');
     }
   }
@@ -107,6 +104,13 @@ export class FamilyService {
     return code;
   }
 
+  private async disableInvites(manager: EntityManager, babyId: string, inviterId: string) {
+    await manager.update(FamilyInvite, { babyId, inviterId, status: FamilyInviteStatus.ACTIVE },
+      { status: FamilyInviteStatus.DISABLED });
+    await manager.update(FamilyMember, { babyId, inviterId, status: InviteStatus.PENDING },
+      { status: InviteStatus.REJECTED });
+  }
+
   // 创建（或复用）邀请卡：一张卡在有效期内可让多位家人加入
   async createInvite(userId: string, createInviteDto: CreateInviteDto) {
     await this.assertFamilyShareAvailable();
@@ -117,9 +121,8 @@ export class FamilyService {
 
     // 强制重新生成：作废当前有效邀请卡
     if (force) {
-      await this.inviteRepository.update(
-        { babyId, inviterId: userId, status: FamilyInviteStatus.ACTIVE },
-        { status: FamilyInviteStatus.DISABLED },
+      await this.familyRepository.manager.transaction(manager =>
+        this.disableInvites(manager, babyId, userId),
       );
     } else {
       // 复用仍然有效的邀请卡
@@ -175,19 +178,25 @@ export class FamilyService {
     this.rateLimit.assert('family-invite-lookup', userId);
 
     // 提审模式下不暴露邀请卡信息（对外表现与无效卡一致）
-    if (await this.systemSettings.isEnabled('app.reviewMode')) {
+    if (!(await this.systemSettings.isEnabled('family.inviteEnabled'))) {
       return { valid: false, reason: 'invalid', ...FamilyService.HIDDEN_PARTY };
     }
 
-    const invite = await this.inviteRepository.findOne({
+    const card = await this.inviteRepository.findOne({
       where: { inviteCode },
       relations: ['baby', 'inviter'],
     });
 
-    if (!invite || invite.status === FamilyInviteStatus.DISABLED) {
+    // 历史一次性码也须先预览。已作废的卡不能回退到同码的历史邀请。
+    const legacy = card ? null : await this.familyRepository.findOne({
+      where: { inviteCode, status: InviteStatus.PENDING },
+      relations: ['baby', 'inviter'],
+    });
+    const invite = card ?? legacy;
+    if (!invite || card?.status === FamilyInviteStatus.DISABLED) {
       return { valid: false, reason: 'invalid', ...FamilyService.HIDDEN_PARTY };
     }
-    if (invite.expiresAt <= new Date()) {
+    if (card && card.expiresAt <= new Date()) {
       return { valid: false, reason: 'expired', ...FamilyService.HIDDEN_PARTY };
     }
 
@@ -218,7 +227,10 @@ export class FamilyService {
       return { valid: false, reason: 'full', ...base };
     }
 
-    return { valid: true, reason: null, ...base };
+    return {
+      valid: true, reason: null, ...base,
+      accessLevel: legacy?.accessLevel ?? MemberAccess.EDITOR,
+    };
   }
 
   private countAcceptedMembers(babyId: string): Promise<number> {
@@ -227,129 +239,55 @@ export class FamilyService {
     });
   }
 
-  // 检查账号是否已绑定家庭关系
-  async checkFamilyBinding(userId: string) {
-    // 1. 作为创建者，是否有家庭成员
-    const myBabies = await this.babyService.findAllByUser(userId);
-    const ownedBabyIds = myBabies.filter(b => b.isOwner).map(b => b.id);
-
-    if (ownedBabyIds.length > 0) {
-      const memberCount = await this.familyRepository.count({
-        where: ownedBabyIds.map(id => ({
-          babyId: id,
-          status: InviteStatus.ACCEPTED,
-        })),
-      });
-      if (memberCount > 0) {
-        return { isBound: true, reason: 'owner' as const };
-      }
+  // 成员表的 inviterId 就是创建者，与 getFamilyMembers 的账号范围一致。
+  async checkFamilyBinding(userId: string, members = this.familyRepository) {
+    if (await members.count({ where: { inviterId: userId, status: InviteStatus.ACCEPTED } })) {
+      return { isBound: true, reason: 'owner' as const };
     }
-
-    // 2. 作为成员，是否已加入其他家庭
-    const asMember = await this.familyRepository.count({
-      where: { userId, status: InviteStatus.ACCEPTED },
-    });
-
-    if (asMember > 0) {
+    if (await members.count({ where: { userId, status: InviteStatus.ACCEPTED } })) {
       return { isBound: true, reason: 'member' as const };
     }
-
     return { isBound: false, reason: null };
   }
 
-  // 接受邀请（新：邀请卡模型，一卡多人；兼容旧版一次性邀请码）
   async acceptInvite(userId: string, inviteCode: string, role?: MemberRole) {
-    // 命中即获得该宝宝的全部记录与照片，是爆破真正想拿的东西，所以比查询卡面限得更紧
     this.rateLimit.assert('family-invite-accept', userId);
     await this.assertFamilyShareAvailable();
 
-    const invite = await this.inviteRepository.findOne({
-      where: { inviteCode },
+    // 同一账号重复点击、多人使用同一卡，以及撤销与加入并发时，在锁内重验。
+    return this.familyRepository.manager.transaction(async manager => {
+      const lock = { mode: 'pessimistic_write' as const };
+      const user = await manager.findOne(User, { where: { id: userId }, select: { id: true }, lock });
+      if (!user) throw new NotFoundException('用户不存在');
+      const members = manager.getRepository(FamilyMember);
+      const card = await manager.findOne(FamilyInvite, { where: { inviteCode }, lock });
+      const legacy = card ? null : await members.findOne({
+        where: { inviteCode, status: InviteStatus.PENDING }, lock,
+      });
+      const invite = card ?? legacy;
+      if (!invite || card?.status === FamilyInviteStatus.DISABLED) {
+        throw new NotFoundException('邀请码无效或已使用');
+      }
+      if (card && card.expiresAt <= new Date()) {
+        throw new BadRequestException('邀请已过期，请联系邀请人重新分享');
+      }
+      if (invite.inviterId === userId) throw new BadRequestException('不能接受自己的邀请');
+      if ((await this.checkFamilyBinding(userId, members)).isBound) {
+        throw new BadRequestException('该账号已绑定家庭关系，无法重复加入');
+      }
+      const count = await members.count({ where: { babyId: invite.babyId, status: InviteStatus.ACCEPTED } });
+      if (count >= FAMILY_MEMBER_LIMIT) {
+        throw new BadRequestException(`家庭成员已满（上限 ${FAMILY_MEMBER_LIMIT} 人）`);
+      }
+
+      const member = legacy ?? members.create({ babyId: invite.babyId, inviterId: invite.inviterId });
+      member.userId = userId;
+      member.role = role || member.role || MemberRole.OTHER;
+      member.accessLevel = legacy?.accessLevel ?? MemberAccess.EDITOR;
+      member.status = InviteStatus.ACCEPTED;
+      await members.save(member);
+      return { success: true, message: '已成功加入家庭', babyId: invite.babyId };
     });
-
-    if (!invite || invite.status === FamilyInviteStatus.DISABLED) {
-      // 兼容改造前生成的旧版一次性邀请码（记录在 family_members 表，PENDING 状态）
-      return this.acceptLegacyInvite(userId, inviteCode, role);
-    }
-    if (invite.expiresAt <= new Date()) {
-      throw new BadRequestException('邀请已过期，请联系邀请人重新分享');
-    }
-    if (invite.inviterId === userId) {
-      throw new BadRequestException('不能接受自己的邀请');
-    }
-
-    // 检查是否已经是该宝宝的家庭成员
-    const existingMember = await this.familyRepository.findOne({
-      where: { userId, babyId: invite.babyId, status: InviteStatus.ACCEPTED },
-    });
-    if (existingMember) {
-      throw new BadRequestException('已经是该宝宝的家庭成员');
-    }
-
-    // 检查账号是否已绑定其他家庭关系
-    const binding = await this.checkFamilyBinding(userId);
-    if (binding.isBound) {
-      throw new BadRequestException('该账号已绑定家庭关系，无法加入其他家庭');
-    }
-
-    // 家庭人数上限
-    const memberCount = await this.countAcceptedMembers(invite.babyId);
-    if (memberCount >= FAMILY_MEMBER_LIMIT) {
-      throw new BadRequestException(`家庭成员已满（上限 ${FAMILY_MEMBER_LIMIT} 人）`);
-    }
-
-    const member = this.familyRepository.create({
-      babyId: invite.babyId,
-      inviterId: invite.inviterId,
-      userId,
-      role: role || MemberRole.OTHER,
-      status: InviteStatus.ACCEPTED,
-    });
-
-    await this.familyRepository.save(member);
-
-    return { success: true, message: '已成功加入家庭' };
-  }
-
-  // 旧版一次性邀请码（邀请记录即成员记录）的兼容入口
-  private async acceptLegacyInvite(
-    userId: string,
-    inviteCode: string,
-    role?: MemberRole,
-  ) {
-    const invite = await this.familyRepository.findOne({
-      where: { inviteCode, status: InviteStatus.PENDING },
-    });
-
-    if (!invite) {
-      throw new NotFoundException('邀请码无效或已使用');
-    }
-
-    if (invite.inviterId === userId) {
-      throw new BadRequestException('不能接受自己的邀请');
-    }
-
-    const existingMember = await this.familyRepository.findOne({
-      where: { userId, babyId: invite.babyId, status: InviteStatus.ACCEPTED },
-    });
-    if (existingMember) {
-      throw new BadRequestException('已经是该宝宝的家庭成员');
-    }
-
-    const binding = await this.checkFamilyBinding(userId);
-    if (binding.isBound) {
-      throw new BadRequestException('该账号已绑定家庭关系，无法加入其他家庭');
-    }
-
-    invite.userId = userId;
-    invite.status = InviteStatus.ACCEPTED;
-    if (role) {
-      invite.role = role;
-    }
-
-    await this.familyRepository.save(invite);
-
-    return { success: true, message: '已成功加入家庭' };
   }
 
   // 获取用户所在家庭的所有成员（账号级别）
@@ -369,7 +307,11 @@ export class FamilyService {
         role: 'owner',
         user: ownerUser,
       });
-      return this.attachAliases(userId, [ownerEntry, ...asOwner.map(toMemberEntry)]);
+      // 仅创建者需要区分不同宝宝的授权，其他家人不应获得未共享档案的 ID。
+      return this.attachAliases(userId, [
+        ownerEntry,
+        ...asOwner.map(member => ({ ...toMemberEntry(member), babyId: member.babyId })),
+      ]);
     }
 
     // 是成员，找到自己加入的那条记录，获取同一家庭的所有成员
@@ -557,15 +499,14 @@ export class FamilyService {
       throw new BadRequestException('仅家庭创建者可移除成员');
     }
 
-    await this.familyRepository.remove(member);
-
-    // 顺手清掉该成员在本家庭的备注名，避免留下孤儿数据
-    if (member.userId) {
-      await this.aliasRepository.delete({
-        familyOwnerId: member.inviterId,
-        targetUserId: member.userId,
-      });
-    }
+    // 移除后，原成员手里的多人邀请码也不能再让其加入。
+    await this.familyRepository.manager.transaction(async manager => {
+      await this.disableInvites(manager, member.babyId, userId);
+      await manager.delete(FamilyMember, member.id);
+      if (member.userId) {
+        await manager.delete(FamilyMemberAlias, { familyOwnerId: userId, targetUserId: member.userId });
+      }
+    });
 
     return { success: true };
   }
@@ -602,8 +543,11 @@ export class FamilyService {
       throw new BadRequestException('该成员还未加入家庭');
     }
 
-    member.accessLevel = level;
-    await this.familyRepository.save(member);
+    // 若同时被移除或主动退出，不得用 save 把已撤销的成员插回去。
+    const result = await this.familyRepository.update(
+      { id: memberId, inviterId: userId, status: InviteStatus.ACCEPTED }, { accessLevel: level },
+    );
+    if (!result.affected) throw new NotFoundException('成员已退出或被移除');
     return { success: true, memberId: member.id, accessLevel: level };
   }
 
