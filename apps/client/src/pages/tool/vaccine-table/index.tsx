@@ -1,6 +1,6 @@
 import { usePageSharing } from '../../../utils/usePageSharing'
 import { View, Text } from '@tarojs/components'
-import { useDidShow, useShareAppMessage } from '@tarojs/taro'
+import Taro, { useDidShow, useShareAppMessage } from '@tarojs/taro'
 import { useAuthStore } from '../../../stores/authStore'
 import { useBabyStore } from '../../../stores/babyStore'
 import {
@@ -59,6 +59,22 @@ export default function VaccineTablePage() {
 				</Text>
 			</View>
 
+			<View className="vtable-actions">
+				<View className="vtable-cta" onClick={() => void openTool('vaccine_timeline')}>
+					<Text className="vtable-cta-title">宝宝接种时间轴</Text>
+					<Text className="vtable-cta-arrow">›</Text>
+				</View>
+				{isLoggedIn && currentBaby && (
+					<View className="vtable-cta" onClick={() => {
+						void trackEvent('tool_click', { name: 'vaccine_catchup' })
+						void Taro.navigateTo({ url: '/pages/tool/vaccine-catchup/index' })
+					}}>
+						<Text className="vtable-cta-title">补种提醒</Text>
+						<Text className="vtable-cta-arrow">›</Text>
+					</View>
+				)}
+			</View>
+
 			<View className="vtable-list">
 				{groups.map((group, index) => {
 					const isCurrent = group.ageMonths === currentStageMonths
@@ -91,18 +107,6 @@ export default function VaccineTablePage() {
 						</View>
 					)
 				})}
-			</View>
-
-			<View className="vtable-cta" onClick={() => void openTool('vaccine_timeline')}>
-				<View className="vtable-cta-body">
-					<Text className="vtable-cta-title">查看宝宝的疫苗时间轴</Text>
-					<Text className="vtable-cta-sub">
-						{isLoggedIn
-							? '记录已接种疫苗，订阅接种前提醒'
-							: '登录后可记录接种、订阅提醒'}
-					</Text>
-				</View>
-				<Text className="vtable-cta-arrow">›</Text>
 			</View>
 
 			<Text className="vtable-footer">

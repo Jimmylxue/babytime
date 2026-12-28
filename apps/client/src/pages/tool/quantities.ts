@@ -14,15 +14,14 @@ export function formulaUsage(weight: string, daily: string, scoopWeight?: string
 	return { dailyGrams, days: grams / dailyGrams, cans: 30 * dailyGrams / grams }
 }
 
-export function monthlyCost(canPrice: string, canDays: string, packPrice: string, packSize: string, dailyCount: string) {
+export function monthlyCost(canPrice: string, days: number | null | undefined, packPrice: string, packSize: string, dailyCount: string) {
 	const milk = amount(canPrice, false, true)
-	const days = amount(canDays)
 	const pack = amount(packPrice, false, true)
 	const size = amount(packSize, true)
 	const count = amount(dailyCount, true)
 	const formula = milk !== null && days ? Math.round(milk * 100) * 30 / days : null
 	const diapers = pack !== null && size && count ? Math.round(pack * 100) * count * 30 / size : null
-	if ((canPrice || canDays) && formula === null) return null
+	if (canPrice && formula === null) return null
 	if ((packPrice || packSize || dailyCount) && diapers === null) return null
 	if (formula === null && diapers === null) return null
 	// 分项先取整到分，合计与页面上两项金额一致。

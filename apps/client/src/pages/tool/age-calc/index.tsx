@@ -9,12 +9,13 @@ import { useToolEntry } from '../../../utils/toolEntry'
 import TipsSheet from '../../index/components/TipsSheet'
 import { usePublicTool } from '../usePublicTool'
 import { ageTool } from '../catalog'
+import Preparation from './Preparation'
 import { calcAgeDetail } from './calendar'
 import './index.scss'
 
 export default function AgeCalcPage() {
 	const seniorMode = usePublicTool(ageTool)
-	const { isLoggedIn } = useAuthStore()
+	const { isLoggedIn, userInfo } = useAuthStore()
 	const { currentBaby, fetchBabies } = useBabyStore()
 	const openTool = useToolEntry()
 	const [selectedDate, setSelectedDate] = useState('')
@@ -124,7 +125,7 @@ export default function AgeCalcPage() {
 						)}
 						{tips && (
 							<View className="agecalc-link" onClick={() => setShowTips(true)}>
-								<Text>查看宝宝本月成长事项</Text>
+								<Text>{saved ? '本月关注与成长准备' : '本月关注'}</Text>
 								<Text className="agecalc-arrow">›</Text>
 							</View>
 						)}
@@ -134,7 +135,16 @@ export default function AgeCalcPage() {
 						</View>
 					</View>
 					{showTips && tips && (
-						<TipsSheet monthlyTips={tips} onClose={() => setShowTips(false)} />
+						<TipsSheet monthlyTips={tips} onClose={() => setShowTips(false)}>
+							{saved && currentBaby && (
+								<Preparation
+									key={`${userInfo?.id}:${currentBaby.id}:${result.months}`}
+									userId={userInfo?.id}
+									babyId={currentBaby.id}
+									months={result.months}
+								/>
+							)}
+						</TipsSheet>
 					)}
 				</>
 			)}

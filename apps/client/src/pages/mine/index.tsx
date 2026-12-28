@@ -11,6 +11,7 @@ import babySmileIcon from '../../assets/icons/baby-smile.svg'
 import familyFilledIcon from '../../assets/icons/family-filled.svg'
 import agreementFilledIcon from '../../assets/icons/agreement-filled.svg'
 import privacyFilledIcon from '../../assets/icons/privacy-filled.svg'
+import featureRequestIcon from '../../assets/tool-icons/tool-feature-request.svg'
 import feedbackFilledIcon from '../../assets/icons/feedback-filled.svg'
 import headsetPurpleIcon from '../../assets/icons/headset-purple.svg'
 import logoutCoralIcon from '../../assets/icons/logout-coral.svg'
@@ -69,6 +70,7 @@ export default function MinePage() {
 	const [announcementCount, setAnnouncementCount] = useState(0)
 	const unreadCount = announcementCount + replies.total
 	const [familyAvailable, setFamilyAvailable] = useState(false)
+	const [featureRequestEnabled, setFeatureRequestEnabled] = useState(false)
 	const deleteSubmittingRef = useRef(false)
 	const deletePreviewLoadingRef = useRef(false)
 	const deleteConfirmingRef = useRef(false)
@@ -76,7 +78,9 @@ export default function MinePage() {
 	useDidShow(() => {
 		fetchUnreadCount()
 		setFamilyAvailable(false)
+		setFeatureRequestEnabled(false)
 		void getSystemConfig().then(async config => {
+			setFeatureRequestEnabled(!config.reviewMode && config.featureRequestEnabled)
 			if (config.reviewMode) return
 			// 独立关闭新增邀请时，已有家庭仍需要改权限、移除成员和退出。
 			const available = config.familyInviteEnabled ||
@@ -321,6 +325,24 @@ export default function MinePage() {
 		}
 	}
 
+	const featureRequestEntry = featureRequestEnabled && (
+		<View className="mine-item" onClick={() => {
+			void trackEvent('tool_click', { name: 'feature_request' })
+			void Taro.navigateTo({ url: '/pages/feature-requests/index' })
+		}}>
+			<View className="mi-icon mi-icon-5">
+				<Image className="mi-icon-img" src={featureRequestIcon} />
+			</View>
+			<View className="mi-copy">
+				<Text className="mi-title">需求征集</Text>
+				<Text className="mi-sub">公开提建议，查看功能进度</Text>
+			</View>
+			<View className="mi-right">
+				<Text className="mi-arrow">›</Text>
+			</View>
+		</View>
+	)
+
 	if (!isLoggedIn) {
 		return (
 			<View className={`mine-page${seniorMode ? ' senior-mode' : ''}`}>
@@ -383,6 +405,7 @@ export default function MinePage() {
 							<Text className="mi-arrow">›</Text>
 						</View>
 					</View>
+					{featureRequestEntry}
 				</View>
 
 				{/* 大字模式：未登录也可用，本机生效 */}
@@ -632,6 +655,7 @@ export default function MinePage() {
 				<Text className="section-label-text">帮助与反馈</Text>
 			</View>
 			<View className="mine-card">
+				{featureRequestEntry}
 				<Button
 					className="mine-item mi-native-btn"
 					hoverClass="none"
@@ -642,7 +666,7 @@ export default function MinePage() {
 					</View>
 					<View className="mi-copy">
 						<Text className="mi-title">意见反馈</Text>
-						<Text className="mi-sub">提出建议与意见</Text>
+						<Text className="mi-sub">向开发者反馈使用问题</Text>
 					</View>
 					<View className="mi-right">
 						<Text className="mi-arrow">›</Text>

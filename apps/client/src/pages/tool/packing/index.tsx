@@ -1,4 +1,9 @@
-import { View } from '@tarojs/components'
+import { View, Text, Button } from '@tarojs/components'
+import Taro from '@tarojs/taro'
+import { useAuthStore } from '../../../stores/authStore'
+import { useBabyStore } from '../../../stores/babyStore'
+import { dailyTools } from '../catalog'
+import { trackEvent } from '../../../utils/request'
 import { useSeniorMode } from '../../../stores/settingsStore'
 import icon from '../../../assets/tool-icons/tool-packing.svg'
 import PackingList from '../components/PackingList'
@@ -27,6 +32,8 @@ const templates: Record<string, string[]> = {
 
 export default function PackingPage() {
 	const seniorMode = useSeniorMode()
+	const { isLoggedIn } = useAuthStore()
+	const { currentBaby } = useBabyStore()
 	return (
 		<View className={`care-tool care-tool--packing${seniorMode ? ' senior-mode' : ''}`}>
 			<PackingList
@@ -36,6 +43,15 @@ export default function PackingPage() {
 				templates={templates}
 				storageKey="packing:v1"
 			/>
+			{isLoggedIn && currentBaby && (
+				<Button className="care-tool__link" hoverClass="care-tool__pressed" onClick={() => {
+					void trackEvent('tool_click', { name: dailyTools.bag.key })
+					void Taro.navigateTo({ url: dailyTools.bag.path })
+				}}>
+					<Text>待产包清单</Text>
+					<Text>›</Text>
+				</Button>
+			)}
 		</View>
 	)
 }

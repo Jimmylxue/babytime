@@ -15,8 +15,7 @@
   }
 }
 
-.calc-field,
-.calc-times {
+.calc-field {
   display: flex;
   gap: 16px;
   align-items: center;
@@ -32,22 +31,8 @@
   margin-top: 6px;
 }
 
-.calc-times { margin: 12px 0; }
-.calc-time { flex: 1; min-width: 0; }
-.calc-time__inner {
-  padding: 14px 18px;
-  border-radius: 16px;
-  background: #f8f5f5;
-}
-
-.calc-time__value {
-  display: block;
-  color: var(--care-accent);
-  font-size: var(--fs-36);
-  font-weight: 700;
-}
-
 .calc-section {
+  display: block;
   margin-bottom: 18px;
   color: var(--care-accent);
 }

@@ -1,5 +1,4 @@
-import { Input, Picker, Text, View } from '@tarojs/components'
-import { formatHM } from '../../../utils/date'
+import { Input, Text, View } from '@tarojs/components'
 import { amount } from '../quantities'
 import './calculator.scss'
 
@@ -46,16 +45,5 @@ export function NumberField({ label, unit, value, example, onChange, integer, al
 				</Text>
 			)}
 		</View>
-	)
-}
-
-export function TimeField({ label, value, onChange }: FieldProps) {
-	return (
-		<Picker className="calc-time" mode="time" value={value || formatHM(new Date())} onChange={e => onChange(e.detail.value)}>
-			<View className="calc-time__inner">
-				<Text className="care-tool__muted">{label}</Text>
-				<Text className="calc-time__value">{value || '请选择'} ▾</Text>
-			</View>
-		</Picker>
 	)
 }

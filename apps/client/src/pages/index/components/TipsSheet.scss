@@ -50,19 +50,13 @@
   font-size: var(--fs-23);
 }
 
-.tips-sheet-count {
-  padding: 7px 12px;
-  border-radius: 12px;
-  background: #f3f6e8;
-  color: #788f57;
-  font-size: var(--fs-21);
-  font-weight: 600;
-}
-
 .tips-sheet-list {
   max-height: 56vh;
+}
+
+.tips-sheet-body {
   box-sizing: border-box;
-  padding: 8px 32px calc(40px + env(safe-area-inset-bottom));
+  padding: 20px 32px calc(40px + env(safe-area-inset-bottom));
 }
 
 .tips-sheet-item {

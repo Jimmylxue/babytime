@@ -1,4 +1,5 @@
 import { View, Text, ScrollView } from '@tarojs/components'
+import type { ReactNode } from 'react'
 import './TipsSheet.scss'
 
 interface MonthlyTips {
@@ -8,11 +9,12 @@ interface MonthlyTips {
 
 interface TipsSheetProps {
 	monthlyTips: MonthlyTips
+	children?: ReactNode
 	onClose: () => void
 }
 
 // 本月关注小贴士底部面板
-export default function TipsSheet({ monthlyTips, onClose }: TipsSheetProps) {
+export default function TipsSheet({ monthlyTips, onClose, children }: TipsSheetProps) {
 	return (
 		<View className="sheet-overlay" onClick={onClose}>
 			<View
@@ -29,23 +31,23 @@ export default function TipsSheet({ monthlyTips, onClose }: TipsSheetProps) {
 							每个宝宝的成长节奏都不一样
 						</Text>
 					</View>
-					<View className="tips-sheet-count">
-						<Text>{monthlyTips.tips.length} 条</Text>
-					</View>
 				</View>
 				<ScrollView className="tips-sheet-list" scrollY>
-					{monthlyTips.tips.map((tip, index) => (
-						<View key={tip.category} className="tips-sheet-item">
-							<Text className="tips-sheet-index">0{index + 1}</Text>
-							<View className="tips-sheet-copy">
-								<Text className="tips-sheet-category">{tip.category}</Text>
-								<Text className="tips-sheet-content">{tip.content}</Text>
+					<View className="tips-sheet-body">
+						{children}
+						{monthlyTips.tips.map((tip, index) => (
+							<View key={tip.category} className="tips-sheet-item">
+								<Text className="tips-sheet-index">0{index + 1}</Text>
+								<View className="tips-sheet-copy">
+									<Text className="tips-sheet-category">{tip.category}</Text>
+									<Text className="tips-sheet-content">{tip.content}</Text>
+								</View>
 							</View>
-						</View>
-					))}
-					<Text className="tips-sheet-disclaimer">
-						小贴士仅供日常参考，如有不适或喂养疑问请咨询儿科医生。
-					</Text>
+						))}
+						<Text className="tips-sheet-disclaimer">
+							小贴士仅供日常参考，如有不适或喂养疑问请咨询儿科医生。
+						</Text>
+					</View>
 				</ScrollView>
 			</View>
 		</View>

@@ -7,9 +7,7 @@ export interface MonthlyTipGroup {
   ageLabel: string
   /**
    * 覆盖的月龄区间 [minMonth, maxMonth)，单位月，右开。
-   * 之前是「靠数组下标当月龄」取内容，表只写到 12 个月，满 12 个月后直接返回 null，
-   * 发现页的「本月关注」整格消失。改成显式区间后可以跨月龄加粗粒度分组（1 岁以上按半岁/整岁分），
-   * 也不会因为中间补一组就把后面全部错位。
+   * 支持跨月龄分组，1 岁以上按半岁或整岁划分。
    */
   minMonth: number
   maxMonth: number
@@ -250,7 +248,7 @@ export const MONTHLY_TIPS: MonthlyTipGroup[] = [
 /**
  * 按宝宝月龄取「本月关注」。
  * 用区间匹配而不是数组下标：满 12 个月后仍有内容，且以后在中间插入分组不会让后面全部错位。
- * 超过最大分组（6 岁）返回最后一组，避免大龄宝宝进来看到「本月关注」整格消失。
+ * 超过最大分组（6 岁）返回最后一组。
  */
 export function getMonthlyTips(ageInMonths: number): MonthlyTipGroup | null {
   if (!Number.isFinite(ageInMonths) || ageInMonths < 0) {
